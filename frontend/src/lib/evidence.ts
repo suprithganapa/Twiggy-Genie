@@ -11,6 +11,6 @@ export function evidence(text: string, c: Record<string, any>): Evidence[] {
   for (const a of c.exclude_allergens ?? []) find(`no-${a}`, new RegExp(`\\b(?:${SYNONYMS[a] ?? String(a).replace(/[^a-z ]/gi, ".?")})\\b`, "i"));
   if (c.diet) find("diet", { veg: /\b(?:pure )?veg(?:etarian|gie)?\b/i, jain: /\bjain\b/i, eggetarian: /\beggetarian\b/i, nonveg: /\bnon[- ]?veg(?:etarian)?\b/i }[c.diet as "veg"] ?? /$^/);
   if (c.min_spice !== undefined || c.max_spice !== undefined) find("spice", /\b(?:less |very |extra |kam |not )?(?:spic(?:y|ier)|spice|teekha|tikha|hot|mild(?:er)?)\b/i);
-  if (c.cuisine) find("want", new RegExp(c.cuisine, "i")); else if (c.query) find("want", new RegExp(String(c.query).replace(/[^\w ]/g, "."), "i"));
+  if (c.cuisine) find("want", new RegExp(c.cuisine, "i")); else if (c.query) find("want", new RegExp(`${String(c.query).replace(/[^\w ]/g, ".")}s?`, "i"));
   return out.sort((a, b) => a.from - b.from);
 }

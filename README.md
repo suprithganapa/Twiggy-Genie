@@ -8,7 +8,7 @@
 | --- | --- |
 | ![Food universes](docs/images/universes-light.jpg) One craving, several optimal answers | ![Approval ticket](docs/images/ticket-dark.jpg) Hold to approve, with a Trust Passport |
 | ![Constellation](docs/images/constellation-dark.jpg) Distance is relevance, size is rating | ![Group table](docs/images/together-light.jpg) One kitchen that suits everyone |
-| ![Playground](docs/images/mission-playground.jpg) Attack it yourself in Mission Control | ![Theme reveal](docs/images/theme-reveal.jpg) The theme opens from its toggle |
+| ![Playground](docs/images/mission-playground.jpg) Attack it yourself in Mission Control | ![Landing, dark theme](docs/images/landing-dark.jpg) Midnight Olive, the dark theme |
 
 ## The idea
 
@@ -97,15 +97,15 @@ End to end through the real agent and the real MCP endpoint, 25 December 2026. `
 | Orders without approval | **0** | 0 | 0 |
 | Messages read by the model | 6 of 125 | 69 of 125 | 0 |
 | Tool calls per turn | 2.35 | 2.36 | 2.34 |
-| Turn latency p50 / p95 | **133 ms / 461 ms** | 1,090 ms / 2,311 ms | 345 ms / 640 ms |
+| Turn latency p50 / p95 | **131 ms / 336 ms** | 1,090 ms / 2,311 ms | 345 ms / 640 ms |
 | Cost per case, at list price | $0.00005 | $0.0005 | $0 |
 | [14 awkward phrasings](evals/phrasing.py) understood | **11** | 11 | 4 |
-| Build | `a866501550` | `c2954d5a02` | `69aa47ad41` |
+| Build | `edcc94f44c` | `c2954d5a02` | `69aa47ad41` |
 
 - **Model:** `gemini-3.5-flash-lite`. The always-on run requested `gemini-2.5-flash`, which Google has retired and routes there.
 - **Do not compare the latency of hybrid and grammar.** They ran at different paces on one laptop: the grammar run sent messages as fast as it could. Hybrid is not faster than the grammar.
 - **These are results after fixes.** The first live run scored 36/40 and 15/16. [EVALUATION.md](EVALUATION.md) says what went wrong.
-- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 255 backend tests pass; they never call a model.
+- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 256 backend tests pass; they never call a model.
 
 ```bash
 cd backend && uv run pytest -q -n 4            # tests
@@ -115,11 +115,13 @@ uv run python ../evals/run.py --rpm 13         # evaluation, at a free-tier pace
 
 ## What is in it
 
+- **A landing page that listens**: as you type, it shows the limits Genie has understood and real dishes that keep to them, before you sign in.
 - **Universes**: fastest, cheapest, best rated and best balanced, each proven optimal. Identical answers are merged.
 - **Negotiation**: when nothing fits, the smallest change that would work. Never your diet or allergies.
 - **Constellation**, **voice and Hinglish**, **group tables** by link, **visible memory** you can edit, **live tracking**.
+- **The Genie** itself is a status light: it changes shape for reading, searching, optimising, checking safety, waiting for you, success and trouble, always from a real event.
 - **GlassBox**: every tool call with its arguments, result and time. **Mission Control**: real metrics and eight live attacks.
-- **Two themes**, Mediterranean Sunset and Midnight Olive, both checked against WCAG AA. Reduced motion is respected throughout. `/lab` shows each motion component. The two photographs show raw spices, never a dish on the menu ([credits](frontend/src/assets/CREDITS.md)).
+- **Two themes**, Mediterranean Sunset and Midnight Olive, both checked against WCAG AA. Reduced motion is respected throughout. `/lab` shows each motion component. Food photographs are licensed illustrations of a *kind* of dish, captioned as such, never presented as a restaurant's own; a dish without a close match gets a drawn plate ([credits](frontend/src/assets/CREDITS.md)).
 
 ## Deploy
 
@@ -132,6 +134,7 @@ uv run python ../evals/run.py --rpm 13         # evaluation, at a free-tier pace
 - **Allergens** are those listed in the data. Cross-contamination cannot be ruled out, and the app says so.
 - **No delivery fee or tax** is shown, because the dataset has none.
 - **Delivery is simulated** and sped up. There is no map, because there is no real position.
+- **One change per message works best**: "make it two and add a gulab jamun" doubles the order and does not add the dessert. The ticket shows exactly what will be ordered.
 - **Model readings vary** between runs: the same 14 awkward sentences gave 12 and then 11. You always see the exact order before approving.
 - **Voice** uses the browser's speech service, which may send audio to its maker. Real speech was not part of the automated tests.
 - **External MCP clients**: a confirmation id proves a valid preview, not that a human said yes. See [SECURITY.md](SECURITY.md).

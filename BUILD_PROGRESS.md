@@ -13,7 +13,8 @@ Updated 25 December 2026.
 | 7 Tracking, GlassBox, Mission Control | Done | Eight live attacks |
 | 8 Voice, memory | Done, with a gap | Typed Hinglish checked in voice mode; **a real microphone was not** |
 | 9 Groups, constellation | Done | Four-person table; group order placed and tracked |
-| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 255 tests |
+| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 256 tests |
+| 11 Experience refinement | Done | Every screen checked at phone, tablet and desktop size in both themes: no overflow, no contrast failure, no unnamed control. Ordering done by keyboard alone; reduced motion, lost connection and stale-build recovery tried |
 
 ## Not done
 
@@ -32,7 +33,8 @@ Updated 25 December 2026.
 | Final palettes replaced Ember Intelligence | Owner's art direction; four values adjusted for AA |
 | Challenge files stay out of git | No redistribution terms are stated; a script fetches and verifies the dataset |
 | Model for meaning, either reader for limits | A model may misread taste, but must not lose a limit |
-| Photographs show raw spices only | The dataset has no pictures, so a photo of a dish would misrepresent it |
+| Food photos are matched by kind and captioned as illustrations; 16 of 46 dish names get a drawn plate | The dataset has no pictures. Replaces "raw spices only", at the owner's request |
+| Technical detail is folded away while ordering | Customers see plain sentences; evaluators open the trace or Mission Control |
 | Hold to approve, with a two-click alternative | Deliberate, and usable without holding |
 
 ## Fixed during the live-model run
@@ -42,3 +44,7 @@ Tests would have used the real key once `.env` existed · rate limits were retri
 ## Fixed during the interface review
 
 "Yes, replace it" not understood · wrong claim after a lost connection · dessert-only group dinners · seat at a table surviving sign-out · voice transcript overlapping the reply · cramped mobile suggestions · a crash when the pointer type changed (a hook behind `&&`; CI now lints for this).
+
+## Fixed during the experience refinement
+
+Blank page when a tab outlived a rebuild · slow model replies looked stuck · a long reply opened at its end instead of its start · constellation off-centre on phones · small touch targets.

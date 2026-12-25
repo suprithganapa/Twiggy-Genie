@@ -30,15 +30,15 @@ No run had a diet, allergen, restaurant or budget violation, or an order without
 
 ## Hybrid mode
 
-Measured separately, on build `a866501550` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. Run in two parts with `--resume`.
+Measured separately, on build `edcc94f44c` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. A time limit stopped the run after 55 of 56 cases; `--resume` finished the last one. An [earlier run](evals/results/history/hybrid-a866501550.md) on build `a866501550` gave the same scores. Since then only two read-only landing page endpoints were added.
 
 | | Hybrid | Always on |
 | --- | --- | --- |
 | Messages read by the model | 6 of 125 | 69 of 125 |
-| Median turn | 133 ms | 1,090 ms |
-| Median when the model reads | 1,423 ms | 1,395 ms |
+| Median turn | 131 ms | 1,090 ms |
+| Median when the model reads | 1,314 ms (6 turns) | 1,395 ms |
 | Tokens in / out | 7,255 / 138 | 83,635 / 1,984 |
-| Awkward phrasings understood | 11 of 14, asking the model for 13 | 11 of 14 |
+| Awkward phrasings understood | 11 of 14, asking the model for 13 (measured on `a866501550`) | 11 of 14 |
 
 The danger of hybrid is a grammar that is wrong and sure of it, because then nobody asks the model. Two sentences did that: "anything but seafood" was read as *seafood*, and "whatever gets here first" as *option one*. The grammar now also doubts itself when a "but" or "not" led to no exclusion, and when a choice of option comes with a new wish. `is_unsure()` holds the rule, and 17 tests pin which sentences go to the model and which do not.
 
@@ -62,7 +62,7 @@ The phrasing score is from one run. The previous one gave 12, on a build where t
 
 ## Limits of this evaluation
 
-- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `a866501550`, reports `83559ea051` in a clean checkout, because git normalises line endings.
+- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `edcc94f44c`, reports `5ec1b58735` in a clean checkout, because git normalises line endings.
 - The code was fixed using failures from these same cases, so 40/40 is not a prediction for unseen requests.
 - Models vary between runs. This is one complete run of the final build.
 - Our 16 scenarios were written by the same hands as the code.

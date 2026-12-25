@@ -4,7 +4,8 @@ import { inr } from "../lib/api";
 import { ease, spring } from "../lib/motion/tokens";
 import { useGenie } from "../lib/store";
 import type { Universe, UniverseName } from "../lib/types";
-import { Favourite, Spice, VegMark } from "./bits";
+import { allergenLine, Favourite, Spice, VegMark } from "./bits";
+import { DishPhoto } from "./DishPhoto";
 import { Rolling } from "./motion/surfaces";
 
 const ORDER: UniverseName[] = ["VELOCITY", "EQUILIBRIUM", "INDULGENCE", "VALUE"];
@@ -46,13 +47,15 @@ export function FoodUniverse({ universes, valid, considered, active }: { univers
           );
         })}
       </div>
-      <div role="tabpanel"
-        className="grid md:grid-cols-[1.1fr_1fr] gap-x-8 gap-y-5 p-4 sm:p-5 bg-raise border-t border-line">
+      <div role="tabpanel" className="bg-raise border-t border-line">
+      <div className="relative h-44 sm:h-60 overflow-hidden"><AnimatePresence initial={false}><motion.div key={shown.items.map((i) => i.dish_id).join()} className="absolute inset-0 flex gap-1" initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={ease("shared")}>
+        {shown.items.slice(0, 3).map((i) => <DishPhoto key={i.dish_id} dish={i} wide className="flex-1 min-w-0 h-full" />)}</motion.div></AnimatePresence></div>
+      <div className="grid md:grid-cols-[1.1fr_1fr] gap-x-8 gap-y-5 p-4 sm:p-5">
         <div>
           <ul className="relative"><AnimatePresence mode="popLayout" initial={false}>{shown.items.map((i) => (
             <motion.li key={i.dish_id} layout data-dish={i.dish_id} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ ...spring("settle"), opacity: ease("micro") }} className="mb-2 flex justify-between gap-2">
-              <div><h3 className="text-xl font-semibold flex items-center gap-2"><VegMark type={i.veg_type} />{i.quantity > 1 && <span className="num">{i.quantity} ×</span>}{i.name}</h3>
-                <p className="text-sm text-soft flex items-center gap-3 mt-1"><Spice level={i.spice_level} />{i.restaurant_name}</p></div><Favourite name={i.name} />
+              <div><h3 className="text-xl font-semibold flex items-baseline gap-2"><VegMark type={i.veg_type} />{i.quantity > 1 && <span className="num">{i.quantity} ×</span>}{i.name}</h3>
+                <p className="text-sm text-soft flex flex-wrap items-center gap-x-3 mt-1"><Spice level={i.spice_level} /><span>{i.restaurant_name}</span><span>{allergenLine(i)}</span></p></div><Favourite name={i.name} />
             </motion.li>))}</AnimatePresence></ul>
           <dl className="flex gap-6 mt-4">
             {([["Total", shown.total_inr, inr], ["Arrives", shown.eta_minutes, (n) => `${n} min`], ["Rated", shown.rating, (n) => n.toFixed(1)]] as [string, number, (n: number) => string][]).map(([k, v, f]) => (
@@ -75,8 +78,8 @@ export function FoodUniverse({ universes, valid, considered, active }: { univers
               <td className={`num w-16 text-right text-xs leading-4 ${i === sorted.length - 1 ? "pb-4" : ""} ${u.option === open ? "text-ink" : "text-soft"}`}>{text(u)}</td>
             </tr>)))}</tbody>
         </table>
-      </div>
-      <p className="text-xs text-soft px-4 sm:px-5 py-2.5 bg-raise border-t border-line">{valid} of {considered} dishes pass every rule. Each option is the best of those {valid} by its own measure{sorted.every((u) => u.proven_optimal) ? ", proven optimal" : ""}.</p>
+      </div></div>
+      <p className="text-xs text-soft px-4 sm:px-5 py-2.5 bg-raise border-t border-line">{valid} of {considered} dishes pass every rule. Each option is the best of those {valid} by its own measure{sorted.every((u) => u.proven_optimal) ? ", proven optimal" : ""}. Photos show the kind of dish, not the restaurant's own.</p>
     </section>
   );
 }

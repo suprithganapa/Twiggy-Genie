@@ -21,7 +21,7 @@ export function Ribbon() {
   const budget = limits.max_total ? `Under ${inr(limits.max_total)}` : me.budget_inr ? `Usual ${inr(me.budget_inr)}` : "Any budget", time = limits.max_eta_minutes ? `Within ${limits.max_eta_minutes} min` : "Any time";
   return (
     <motion.div layoutScroll initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={ease("shared")} className="relative border-b border-line px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto shrink-0 [scrollbar-width:none]" role="group" aria-label="Rules for this order">
-      <button className="text-sm text-soft shrink-0 pr-1 hover:text-ink" onClick={() => go("profile")} title="Change your city in your profile">{me.city}</button>
+      <button className="text-sm text-soft shrink-0 pr-1 min-h-9 hover:text-ink" onClick={() => go("profile")} title="Change your city in your profile">{me.city}</button>
       {locked.map(([k, l]) => <span key={k} data-chip={k} className={`${pill} shrink-0 text-mint`} style={{ background: "color-mix(in srgb, var(--mint) 12%, transparent)" }} title="From your profile. Can't be changed in chat."><Lock size={12} aria-label="Locked" />{l}</span>)}
       <span className="w-px h-5 bg-line shrink-0 mx-1" />
       <AnimatePresence mode="popLayout" initial={false}>

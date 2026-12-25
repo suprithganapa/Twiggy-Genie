@@ -1,0 +1,2 @@
+/** The Genie in one stroke, drawn with the theme's own clay. */
+export const Wordmark = ({ small }: { small?: boolean }) => <span className={`inline-flex items-center gap-2.5 font-display font-medium ${small ? "text-xl" : "text-2xl"}`}><svg width="24" height="24" viewBox="5 5 22 22" aria-hidden><circle cx="16" cy="16" r="10" fill="var(--clay)" /><path d="M12 7.2c-4 4.6-3 12 1.6 17.9M17 6.2c-3.2 5.4-2 13.4 3 18.5M22 8.2c-2 4.6-1 9.6 2.5 13" fill="none" stroke="var(--clay-lo)" strokeOpacity=".6" strokeWidth="1.3" /></svg>Twiggy Genie</span>;

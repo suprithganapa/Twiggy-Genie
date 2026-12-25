@@ -106,6 +106,10 @@ All colour lives in `frontend/src/index.css` as semantic variables. Four values 
 
 `#B96548` stays as the brand accent for shapes. Chart colours were checked for colour-blind separation in both themes and always carry a label. The orb is a fragment shader on one shared WebGL context, copied into each canvas, with a 2D fallback.
 
+**The Genie's states come from events, not timers.** Typing, listening and speaking come from the page. Searching, optimising and safety checks follow the MCP tool that is running. Waiting for approval, success, "nothing fits" and unavailable follow the server's answer. Real steps can take 30 ms, so each is held on screen for at least 260 ms; none is invented. With reduced motion the shape still changes, without moving.
+
+**Landing page endpoints.** `POST /api/read` runs the ordinary grammar over what is being typed and returns the limits it found. `GET /api/showcase` returns a few well-rated or cheap dishes from open kitchens. Both are public, rate limited and read-only. Neither calls the model, stores the text or returns a description.
+
 Motion timing lives in `lib/motion/tokens.ts`. Each animation follows a real event: chips fly from words the parser used, dishes fly only after the server's cart contains them, and "Order placed" appears only once an order exists.
 
 ## Data

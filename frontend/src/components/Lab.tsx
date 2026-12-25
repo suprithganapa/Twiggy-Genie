@@ -9,7 +9,7 @@ import { ActionButton, GlideTabs, HoldButton, LiquidHeart, Stepper, Switch, type
 import { Handoff, Magnetic, Popover, Rolling, Sheet } from "./motion/surfaces";
 import { Orb } from "./Orb";
 
-const ORBS: OrbState[] = ["idle", "listening", "speech", "processing", "search", "tools", "validate", "confirm", "speaking", "success", "error"];
+const ORBS: OrbState[] = ["idle", "typing", "listening", "speech", "processing", "search", "optimize", "tools", "validate", "confirm", "speaking", "success", "unmet", "error"];
 const DISH: Dish = { dish_id: "sample", name: "Sample dish", restaurant_id: "", restaurant_name: "Not a real restaurant", cuisine: "South Indian", price_inr: 100, veg_type: "veg", jain_friendly: true, spice_level: 3, allergens: [], rating: 4, restaurant_rating: 4, prep_minutes: 10, eta_minutes: 20, compatible: true, blocked_reasons: [] };
 const SCAN = { checks: (["pass", "pass", "unknown", "fail"] as const).map((status, i) => ({ check: `c${i}`, label: `Sample check ${i + 1}`, status, code: "SAMPLE", detail: "Sample data" })), cart_version: 0, cart_hash: "", passport_hash: "sample", total_inr: 0, eta_minutes: 0, validated_at: new Date().toISOString(), disclaimer: "Sample data." } satisfies Passport;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -26,7 +26,7 @@ export default function Lab() {
         <label className="text-sm text-soft w-52">Speed <b className="num text-ink">{speed}×</b><input type="range" min={0.2} max={2} step={0.1} value={speed} onChange={(e) => set({ speed: +e.target.value })} className="w-full mt-1 accent-(--ember)" /></label>
         <label className="text-sm text-soft w-52">Spring intensity <b className="num text-ink">{spring}×</b><input type="range" min={0} max={4} step={0.25} value={spring} onChange={(e) => set({ spring: +e.target.value })} className="w-full mt-1 accent-(--ember)" /></label>
         <Switch label="Reduced motion" on={calm} onChange={(v) => set({ calm: v })} /><button className="btn btn-quiet" onClick={() => set({ speed: 1, spring: 1, calm: false })}>Reset</button></div>
-      <Piece name="Genie orb states"><div className="flex flex-wrap items-center gap-8"><Orb state={orb} size={200} level={orb === "speech" ? 0.6 : 0} /><div className="flex flex-wrap gap-2 flex-1 min-w-64">{ORBS.map((o) => <button key={o} aria-pressed={o === orb} className={`btn ${o === orb ? "bg-selected text-ink border border-(--brand)" : "btn-line"}`} onClick={() => setOrb(o)}>{o}</button>)}</div></div></Piece>
+      <Piece name="Genie orb states"><div className="flex flex-wrap items-center gap-8"><Orb state={orb} size={260} level={orb === "speech" ? 0.6 : 0} /><div className="flex flex-wrap gap-2 flex-1 min-w-64">{ORBS.map((o) => <button key={o} aria-pressed={o === orb} className={`btn ${o === orb ? "bg-selected text-ink border border-(--brand)" : "btn-line"}`} onClick={() => setOrb(o)}>{o}</button>)}</div></div></Piece>
       <div className="grid md:grid-cols-2 gap-x-12">
         <Piece name="Toggle Squash"><Switch label="Sample setting" on={on} onChange={setOn} /></Piece>
         <Piece name="Tap Pill Glide"><GlideTabs label="Sample" value={tab} onChange={setTab} options={[["one", "First"], ["two", "Second option"], ["three", "Third"]]} /></Piece>

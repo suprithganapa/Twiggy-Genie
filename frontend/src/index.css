@@ -14,6 +14,8 @@
   --c0: #3b78b5; --c1: #c05f2e; --c2: #148c73; --c3: #b0811a; --c4: #b9537f; --c5: #5c8a2e; --c6: #7a62b5; --c7: #b8433f;
   --clay: #b96548; --clay-hi: #eebf9f; --clay-lo: #6b3425; --cast: #6b3425;
   --shadow: 0 1px 2px rgb(71 58 50 / .06), 0 12px 32px -12px rgb(71 58 50 / .22);
+  /* Glazes for the Genie, the same in both themes: honey, olive, oxblood, cream. */
+  --glaze-honey: #cf8a2c; --glaze-olive: #7f9a4e; --glaze-oxblood: #a03a2e; --glaze-cream: #e8cfae;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -80,3 +82,8 @@
 
 /* One photograph per theme. */
 :root:not([data-theme="dark"]) [data-shot="dark"], :root[data-theme="dark"] [data-shot="light"] { display: none; }
+
+/* Dishes on the landing drift a few pixels. Pointing at or tabbing into any of them holds them all still. */
+@keyframes drift { 50% { translate: 0 -7px; } }
+.drift { animation: drift 7s ease-in-out infinite; }
+.floats:hover .drift, .floats:focus-within .drift { animation-play-state: paused; }

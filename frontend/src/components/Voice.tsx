@@ -9,7 +9,7 @@ import { ConfirmationPanel } from "./Generative";
 import type { Confirmation } from "../lib/types";
 
 const Recognition: any = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
-const WORDS: Partial<Record<OrbState, string>> = { idle: "Tap the mic and talk", listening: "Listening", speech: "Listening", processing: "Thinking", search: "Searching menus", tools: "Building your order", validate: "Checking your rules", success: "Order placed", speaking: "Speaking", confirm: "Say “confirm order” or tap approve", error: "That did not work" };
+const WORDS: Partial<Record<OrbState, string>> = { idle: "Tap the mic and talk", listening: "Listening", speech: "Listening", typing: "Tap the mic and talk", processing: "Understanding", search: "Searching menus", optimize: "Comparing meals", unmet: "Nothing meets every limit", tools: "Building your order", validate: "Checking your rules", success: "Order placed", speaking: "Speaking", confirm: "Say “confirm order” or tap approve", error: "That did not work" };
 
 export function Voice() {
   const { set, send, orb, messages, busy, pending } = useGenie();

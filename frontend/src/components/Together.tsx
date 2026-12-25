@@ -1,13 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { ALLERGENS, api, ApiError, CUISINES, DIETS, inr, nice, paise, stream } from "../lib/api";
 import { ease, spring } from "../lib/motion/tokens";
 import { useGenie } from "../lib/store";
 import type { Confirmation, Diet, Dish, Order } from "../lib/types";
 import { allergenLine, Notice, Spice, VegMark } from "./bits";
-import { Photo } from "./Photo";
+import { photoOf, TABLE } from "../lib/photos";
+import { DishPhoto } from "./DishPhoto";
 import { OrderTimeline, TrustScan } from "./Generative";
 import { ActionButton, HoldButton, Switch, type Phase } from "./motion/controls";
 import { Rolling } from "./motion/surfaces";
@@ -34,7 +35,7 @@ function SeatForm({ title, note, submit, busy, error, action, hosting }: { title
     <fieldset><legend className="label">Never serve me</legend><div className="flex flex-wrap gap-2">{[...new Set([...ALLERGENS, ...s.allergens])].map((a) => <button type="button" key={a} aria-pressed={s.allergens.includes(a)} className={chip(s.allergens.includes(a))} onClick={() => setS({ ...s, allergens: s.allergens.includes(a) ? s.allergens.filter((x) => x !== a) : [...s.allergens, a] })}>{nice(a)}</button>)}</div></fieldset>
     <div className="grid grid-cols-2 gap-4"><div><label className="label" htmlFor="cu">Favourite cuisine</label><select id="cu" className="field" value={s.cuisine ?? ""} onChange={(e) => setS({ ...s, cuisine: e.target.value || null })}><option value="">No preference</option>{CUISINES.map((c) => <option key={c}>{c}</option>)}</select></div><div><label className="label" htmlFor="sp">Spice</label><select id="sp" className="field" value={s.spice ?? ""} onChange={(e) => setS({ ...s, spice: e.target.value === "" ? null : +e.target.value })}><option value="">No preference</option><option value="1">Mild</option><option value="3">Medium</option><option value="5">Hot</option></select></div></div>
     {error && <Notice>{error}</Notice>}<button className="btn btn-ember w-full min-h-12 text-base" disabled={busy}>{action}</button></form>
-    <Photo className="hidden lg:block sticky top-10 h-[32rem] lg:mt-24" /></div>;
+    <figure className="hidden lg:block sticky top-10 lg:mt-24"><img src={TABLE.large} alt={`Illustration: ${TABLE.shows}`} width={880} height={600} loading="lazy" decoding="async" className="w-full h-[32rem] object-cover" style={{ objectPosition: TABLE.at }} /><figcaption className="text-xs text-soft mt-2">Illustrative photo of a thali. By <a className="underline underline-offset-2" href={TABLE.href} target="_blank" rel="noreferrer">{TABLE.by}</a>, Unsplash.</figcaption></figure></div>;
 }
 
 export default function Together() {
@@ -78,16 +79,16 @@ function Table({ g, seat, setG, leave }: { g: Group; seat: Saved; setG: (g: Grou
       {g.order && <div className="mt-6"><OrderTimeline order={{ ...g.order, can_cancel: false }} /></div>}
       <div className="grid lg:grid-cols-2 gap-10 mt-6">
         <div><Round g={g} name={name} />
-          {open && g.you.is_host && <div className="flex flex-wrap justify-center gap-3"><ActionButton className="btn btn-line" disabled={busy} act={solve} busy="Solving" done="Table set">Let Genie set the table</ActionButton><ActionButton disabled={busy || !g.lines.length} act={review} busy="Checking everyone">Review {inr(g.total_inr)}</ActionButton></div>}
+          {open && g.you.is_host && <div className="flex flex-wrap justify-center gap-3 mt-4"><ActionButton className="btn btn-line" disabled={busy} act={solve} busy="Solving" done="Table set">Let Genie set the table</ActionButton><ActionButton disabled={busy || !g.lines.length} act={review} busy="Checking everyone">Review {inr(g.total_inr)}</ActionButton></div>}
           {open && !g.you.is_host && <p className="text-center text-soft">The host reviews and places the order.</p>}{solved && <p role="status" className="text-sm text-soft text-center mt-3">{solved}</p>}
           {preview && <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="ticket p-6 mt-6" aria-label="Group order awaiting your approval"><div className="flex justify-between items-baseline"><span className="text-soft">{extra ? "Second approval" : `${preview.restaurant_name}, ${preview.eta_minutes} min`}</span><span className="num text-3xl font-semibold">{inr(preview.total_inr)}</span></div>
             {preview.reasons?.map((r) => <Notice key={r.code} tone="amber">{r.message}</Notice>)}<div className="mt-4"><HoldButton phase={phase} disabled={busy && phase !== "pending"} onConfirm={() => void place()} pending="Placing order" done="Order placed" label={extra ? "Hold to approve again" : "Hold to order for the table"} again={`Press again to approve ${inr(preview.total_inr)}`} /></div>{preview.passport && <TrustScan passport={preview.passport} />}</motion.section>}
         </div>
-        <div><h2 className="text-xl font-medium">On the table</h2><ul className="mt-2">{g.lines.map((l) => <li key={l.line_id} className="flex gap-3 items-start border-t border-line py-3"><span className="mt-1"><VegMark type={l.dish.veg_type} /></span><div className="flex-1"><p className="font-medium">{l.quantity > 1 && `${l.quantity} × `}{l.dish.name}</p><p className="text-sm text-soft">{l.shared_by.length === g.people.length && l.shared_by.length > 1 ? "Shared by everyone" : l.shared_by.map(name).join(", ")}</p></div><span className="num">{inr(l.line_total_inr)}</span>
+        <div><h2 className="text-xl font-medium">On the table</h2><ul className="mt-2">{g.lines.map((l) => <li key={l.line_id} className="flex gap-3 items-center border-t border-line py-3"><DishPhoto dish={l.dish} className="size-14" /><div className="flex-1 min-w-0"><p className="font-medium flex items-center gap-2"><VegMark type={l.dish.veg_type} />{l.quantity > 1 && `${l.quantity} × `}{l.dish.name}</p><p className="text-sm text-soft">{l.shared_by.length === g.people.length && l.shared_by.length > 1 ? "Shared by everyone" : l.shared_by.map(name).join(", ")}</p></div><span className="num">{inr(l.line_total_inr)}</span>
             {open && (g.you.is_host || l.shared_by.includes(g.you.id)) && <button className="size-8 grid place-items-center text-soft hover:text-red" aria-label={`Remove ${l.dish.name}`} disabled={busy} onClick={() => void drop(l.line_id)}><Trash2 size={15} /></button>}</li>)}{!g.lines.length && <li className="text-soft border-t border-line py-3">Empty. {g.you.is_host ? "Pick something below, or let Genie set it." : "Pick something below."}</li>}</ul>
           {open && <><div className="flex flex-wrap justify-between items-center gap-2 mt-8"><h2 className="text-xl font-medium">Fits you</h2>{g.people.length > 1 && <Switch label="Add for everyone to share" on={together} onChange={setTogether} />}</div>
             <p className="text-sm text-soft flex flex-wrap items-center gap-x-1"><Rolling value={g.you.remaining_paise} format={paise} /> left of your {inr(g.you.budget_inr)}. {DIETS[g.you.diet]}{g.you.allergens.length ? `, no ${g.you.allergens.map(nice).join(" or ")}` : ""}.</p>
-            <ul className="mt-2 max-h-[420px] overflow-y-auto">{menu.isPending && <li className="skeleton h-24" />}{menu.data?.map((d) => <li key={d.dish_id} className="flex items-center gap-3 border-t border-line py-2.5"><VegMark type={d.veg_type} /><div className="flex-1 min-w-0"><p className="font-medium truncate">{d.name}</p><p className="text-sm text-soft flex flex-wrap items-center gap-x-3">{!g.restaurant_name && <span>{d.restaurant_name}</span>}<Spice level={d.spice_level} /><span>{allergenLine(d)}</span></p></div><span className="num">{inr(d.price_inr)}</span><button className="btn btn-line min-h-8 px-3" disabled={busy} aria-label={`Add ${d.name}`} onClick={() => void add(d)}>Add</button></li>)}{menu.data?.length === 0 && <li className="text-soft py-3 border-t border-line">Nothing left here within your budget and rules.</li>}</ul></>}</div>
+            <ul className="mt-2 max-h-[420px] overflow-y-auto">{menu.isPending && <li className="skeleton h-24" />}{menu.data?.map((d) => <li key={d.dish_id} className="flex items-center gap-3 border-t border-line py-2.5"><DishPhoto dish={d} className="size-12" /><div className="flex-1 min-w-0"><p className="font-medium flex items-center gap-2"><VegMark type={d.veg_type} /><span className="truncate">{d.name}</span></p><p className="text-sm text-soft flex flex-wrap items-center gap-x-3">{!g.restaurant_name && <span>{d.restaurant_name}</span>}<Spice level={d.spice_level} /><span>{allergenLine(d)}</span></p></div><span className="num">{inr(d.price_inr)}</span><button className="btn btn-line min-h-8 px-3" disabled={busy} aria-label={`Add ${d.name}`} onClick={() => void add(d)}>Add</button></li>)}{menu.data?.length === 0 && <li className="text-soft py-3 border-t border-line">Nothing left here within your budget and rules.</li>}</ul></>}</div>
       </div>
     </div>
   );
@@ -95,13 +96,20 @@ function Table({ g, seat, setG, leave }: { g: Group; seat: Saved; setG: (g: Grou
 
 /** The table from above: people around the rim, dishes in the middle, a line from each dish to whoever eats it. */
 function Round({ g, name }: { g: Group; name: (id: string) => string }) {
-  const seats = g.people.map((p, i) => { const a = Math.PI / 2 + (i / g.people.length) * Math.PI * 2; return { ...p, x: 250 + Math.cos(a) * 178, y: 230 + Math.sin(a) * 168 }; });
+  const seats = g.people.map((p, i) => { const a = Math.PI / 2 + (i / g.people.length) * Math.PI * 2; return { ...p, x: 250 + Math.cos(a) * 206, y: 230 + Math.sin(a) * 168 }; });
   const plates = g.lines.map((l, i) => { const own = seats.filter((s) => l.shared_by.includes(s.id)), all = own.length > 1; const n = own.length || 1; const mx = own.reduce((t, s) => t + s.x, 0) / n, my = own.reduce((t, s) => t + s.y, 0) / n;
-    const k = all ? 0 : 0.5, spin = i * 2.4, off = all ? 22 : 16; return { ...l, own, x: 250 + (mx - 250) * k + Math.cos(spin) * off, y: 230 + (my - 230) * k + Math.sin(spin) * off }; });
+    const k = all ? 0 : 0.5, spin = i * 2.4, off = all ? 30 : 18; return { ...l, own, x: 250 + (mx - 250) * k + Math.cos(spin) * off, y: 230 + (my - 230) * k + Math.sin(spin) * off }; });
   return <svg viewBox="0 0 500 460" className="w-full max-w-lg mx-auto" role="img" aria-label={`${g.people.length} people at the table: ${g.people.map((p) => `${name(p.id)} owes ${paise(p.owes_paise)}`).join(", ")}`}>
     <circle cx="250" cy="230" r="134" fill="var(--raise)" stroke="var(--line-strong)" /><circle cx="250" cy="230" r="124" fill="none" stroke="var(--line)" />
-    {plates.flatMap((p) => p.own.map((s) => <motion.line key={p.line_id + s.id} initial={{ opacity: 0 }} animate={{ x1: p.x, y1: p.y, x2: 250 + (s.x - 250) * 0.82, y2: 230 + (s.y - 230) * 0.82, opacity: 0.5 }} transition={spring("travel")} stroke="var(--ember)" strokeWidth="1.5" />))}
-    <AnimatePresence>{plates.map((p) => <motion.g key={p.line_id} initial={{ opacity: 0, scale: 0.4, x: p.x, y: p.y }} animate={{ opacity: 1, scale: 1, x: p.x, y: p.y }} exit={{ opacity: 0, scale: 0.4 }} transition={spring("travel")}><title>{p.dish.name}</title><circle r={p.own.length > 1 ? 21 : 15} fill="var(--bg)" stroke="var(--ember)" strokeWidth="2" /><circle r={p.own.length > 1 ? 12 : 8} fill="var(--ember)" /></motion.g>)}</AnimatePresence>
+    {plates.flatMap((p) => p.own.map((s) => <motion.line key={p.line_id + s.id} initial={{ opacity: 0 }} animate={{ x1: p.x, y1: p.y, x2: 250 + (s.x - 250) * 0.86, y2: 230 + (s.y - 230) * 0.86, opacity: 0.5 }} transition={spring("travel")} stroke="var(--ember)" strokeWidth="1.5" />))}
+    <AnimatePresence>{plates.map((p) => <motion.g key={p.line_id} initial={{ opacity: 0, scale: 0.4, x: p.x, y: p.y }} animate={{ opacity: 1, scale: 1, x: p.x, y: p.y }} exit={{ opacity: 0, scale: 0.4 }} transition={spring("travel")}><title>{p.dish.name}</title><Dishful name={p.dish.name} r={p.own.length > 1 ? 32 : 24} /></motion.g>)}</AnimatePresence>
     <AnimatePresence>{seats.map((s) => <motion.g key={s.id} initial={{ opacity: 0, x: 250 + (s.x - 250) * 1.4, y: 230 + (s.y - 230) * 1.4 }} animate={{ opacity: 1, x: s.x, y: s.y }} exit={{ opacity: 0, scale: 0.6 }} transition={{ ...spring("travel"), opacity: ease("component") }}><circle r="25" fill={s.ready ? "var(--ink)" : "var(--bg)"} stroke="var(--ink)" strokeWidth="1.5" /><text y="6" textAnchor="middle" fontSize="17" fontWeight="700" fill={s.ready ? "var(--bg)" : "var(--ink)"}>{s.name.slice(0, 1).toUpperCase()}</text><text y={s.y < 120 ? -50 : 42} textAnchor="middle" fontSize="13" fill="var(--ink)">{name(s.id).slice(0, 14)}</text><text y={s.y < 120 ? -34 : 58} textAnchor="middle" fontSize="13" fill="var(--soft)">{paise(s.owes_paise)}</text></motion.g>)}</AnimatePresence>
   </svg>;
+}
+
+/** A plate seen from above, with the same illustrative photo the menu uses. */
+function Dishful({ name, r }: { name: string; r: number }) {
+  const p = photoOf({ name }), id = useId();
+  return <><circle r={r} fill="var(--bg)" stroke="var(--line-strong)" /><clipPath id={id}><circle r={r - 4} /></clipPath>
+    {p ? <image href={p.small} x={-r + 4} y={-r + 4} width={2 * r - 8} height={2 * r - 8} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} /> : <circle r={r * 0.5} fill="var(--ember)" />}</>;
 }

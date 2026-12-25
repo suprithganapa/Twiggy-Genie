@@ -7,6 +7,7 @@ import { fly, visible } from "../lib/motion/flight";
 import { ease, spring } from "../lib/motion/tokens";
 import { useGenie } from "../lib/store";
 import { Notice, VegMark } from "./bits";
+import { DishPhoto } from "./DishPhoto";
 import { OrderTimeline } from "./Generative";
 import { Stepper } from "./motion/controls";
 import { Rolling, Sheet } from "./motion/surfaces";
@@ -21,9 +22,9 @@ function Body() {
       {!!cart?.items.length && <motion.section key="cart" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -16 }} transition={ease("shared")} aria-label="Cart">
         <div className="flex justify-between items-baseline"><h2 className="text-lg font-medium">{cart.restaurant_name}</h2><span className="num text-sm text-soft">{cart.eta_minutes} min</span></div>
         <ul className="mt-2"><AnimatePresence initial={false}>{cart.items.map((i) => (
-          <motion.li key={i.dish_id} layout initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={spring("settle")} className="py-3 border-b border-line">
-            <div className="flex justify-between gap-3"><span className="flex gap-2 font-medium"><span className="mt-1"><VegMark type={i.veg_type} /></span>{i.name}</span><Rolling value={i.line_total_inr} /></div>
-            <div className="flex justify-between items-center mt-2"><Stepper value={i.quantity} label={i.name} disabled={busy} busy={!!cartBusy} onChange={(q) => void setQuantity(i.dish_id, q)} /><button className="text-soft hover:text-red size-9 grid place-items-center" disabled={busy || !!cartBusy} aria-label={`Remove ${i.name}`} onClick={() => void setQuantity(i.dish_id, 0)}><Trash2 size={16} /></button></div>
+          <motion.li key={i.dish_id} layout initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={spring("settle")} className="py-3 border-b border-line flex gap-3">
+            <DishPhoto dish={i} className="size-16" /><div className="flex-1 min-w-0"><div className="flex justify-between gap-3"><span className="flex gap-2 font-medium"><span className="mt-1"><VegMark type={i.veg_type} /></span>{i.name}</span><Rolling value={i.line_total_inr} /></div>
+            <div className="flex justify-between items-center mt-2"><Stepper value={i.quantity} label={i.name} disabled={busy} busy={!!cartBusy} onChange={(q) => void setQuantity(i.dish_id, q)} /><button className="text-soft hover:text-red size-9 grid place-items-center" disabled={busy || !!cartBusy} aria-label={`Remove ${i.name}`} onClick={() => void setQuantity(i.dish_id, 0)}><Trash2 size={16} /></button></div></div>
           </motion.li>))}</AnimatePresence></ul>
         <div className="flex justify-between items-baseline mt-4"><span className="text-soft">Total</span><Rolling value={cart.total_inr} className="text-3xl font-semibold" /></div>
         {cap && Number.isFinite(cap) && <div className="mt-2"><div className="h-1.5 bg-raise2 rounded-full overflow-hidden"><motion.div className="h-full w-full origin-left" initial={false} animate={{ scaleX: Math.min(1, cart.total_inr / cap) }} transition={spring("travel")} style={{ background: cart.total_inr > cap ? "var(--red)" : "var(--ember)" }} /></div>

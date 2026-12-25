@@ -15,7 +15,7 @@ from sqlalchemy import text
 
 from . import orders
 from .agent import llm
-from .api import auth, chat, commerce, groups, mission
+from .api import auth, chat, commerce, groups, landing, mission
 from .config import settings
 from .db import Session, engine
 from .errors import DomainError
@@ -67,7 +67,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 api = FastAPI(title="Twiggy Genie", version="1.0.0", lifespan=lifespan, docs_url="/api/docs",
               openapi_url="/api/openapi.json", redoc_url=None)
-for module in (auth, commerce, chat, groups, mission):
+for module in (auth, commerce, chat, groups, landing, mission):
     api.include_router(module.router)
 
 

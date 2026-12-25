@@ -442,3 +442,19 @@ async def test_a_rate_limit_pauses_the_model_without_retrying(monkeypatch):
         with pytest.raises(llm.LLMUnavailable):
             await llm.understand("hi", "empty", httpx.MockTransport(handler))
     assert len(calls) == 1 and 25 < llm._resume_at - time.monotonic() < 31
+
+
+async def test_the_landing_page_reads_and_shows_without_an_account(base_url):
+    async with httpx.AsyncClient(base_url=base_url) as web:
+        shown = (await web.get("/api/showcase", params={"city": "Pune"})).json()
+        assert len(shown) > 20 and [d["rating"] for d in shown] == sorted((d["rating"] for d in shown), reverse=True)
+        for d in shown:
+            raw = DISHES[d["dish_id"]]
+            place = RESTAURANTS[raw["restaurant_id"]]
+            assert (d["name"], d["price_inr"], d["rating"]) == (raw["name"], raw["price"], raw["rating"])
+            assert place["is_open"] and place["city"] == "Pune"
+        read = (await web.post("/api/read", json={"text": "spicy veg under three hundred, no peanuts, in 30 minutes"})).json()
+        assert read["constraints"] == {"min_spice": 3, "max_total": 300, "max_eta_minutes": 30,
+                                       "exclude_allergens": ["peanut"], "diet": "veg"}
+        assert (await web.post("/api/read", json={"text": ""})).json()["constraints"] == {}
+        assert (await web.post("/api/read", json={"text": "x" * 601})).status_code == 422

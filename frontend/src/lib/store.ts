@@ -4,15 +4,15 @@ import { api, ApiError, stream } from "./api";
 import type { Action, Cart, Limits, Me, Message, Order } from "./types";
 
 export type View = "genie" | "explore" | "together" | "orders" | "mission" | "profile" | "lab";
-export type OrbState = "idle" | "listening" | "speech" | "processing" | "search" | "tools" | "validate" | "speaking" | "confirm" | "success" | "error";
+export type OrbState = "idle" | "typing" | "listening" | "speech" | "processing" | "search" | "optimize" | "tools" | "validate" | "speaking" | "confirm" | "success" | "unmet" | "error";
 const VIEWS: View[] = ["genie", "explore", "together", "orders", "mission", "profile", "lab"];
 const readView = (): View => { const v = location.pathname.slice(1).split("/")[0] as View; return VIEWS.includes(v) ? v : "genie"; };
 
 interface State {
   me: Me | null | undefined; view: View; theme: Theme; messages: Message[]; conversation: string | null;
   cart: Cart | null; limits: Limits; craving: Record<string, any>; pending: string | null; busy: boolean; orb: OrbState;
-  order: Order | null; onboarding: string | null; voice: boolean; cartOpen: boolean; cartBusy: string | null; wave: { x: number; y: number; id: number } | null; notice: string | null;
-  boot: () => Promise<void>; go: (v: View) => void; setTheme: (t: Theme, from?: Element | null) => void; set: (p: Partial<State>) => void;
+  order: Order | null; onboarding: string | null; voice: boolean; cartOpen: boolean; cartBusy: string | null; wave: { x: number; y: number; id: number } | null; notice: string | null; stroke: number;
+  typed: () => void; boot: () => Promise<void>; go: (v: View) => void; setTheme: (t: Theme, from?: Element | null) => void; set: (p: Partial<State>) => void;
   send: (text: string, action?: Action, source?: "text" | "voice") => Promise<string>; ask: (text: string) => void;
   refreshCart: () => Promise<void>; reconcile: () => Promise<"placed" | "not_placed" | "unknown">; setQuantity: (dish: string, q: number) => Promise<void>; follow: (order: Order) => void;
   newChat: () => void; openChat: (id: string) => Promise<void>; signedIn: (me: Me) => void;
@@ -31,15 +31,25 @@ function understood(s: State, c: Record<string, any>): Partial<State> {
 
 let follower: AbortController | null = null;
 let quiet: number | undefined;
-const SEARCHING = ["search_restaurants", "get_menu", "optimize_meal", "explain_constraints"], CHECKING = ["preview_order", "set_order_limits"];
+/** What the Genie does while each real tool runs. */
+const DOING: Record<string, OrbState> = { search_restaurants: "search", get_menu: "search", optimize_meal: "optimize", explain_constraints: "optimize", preview_order: "validate", set_order_limits: "validate" };
+let resting: number | undefined;
 
 export const useGenie = create<State>((set, get) => ({
   me: undefined, view: readView(), theme: currentTheme(), messages: [], conversation: null,
-  cart: null, limits: {}, craving: {}, pending: null, busy: false, orb: "idle", order: null, onboarding: null, voice: false, cartOpen: false, cartBusy: null, wave: null, notice: null,
+  cart: null, limits: {}, craving: {}, pending: null, busy: false, orb: "idle", order: null, onboarding: null, voice: false, cartOpen: false, cartBusy: null, wave: null, notice: null, stroke: 0,
 
   set: (p) => set(p),
   setTheme: (theme, from) => choose(theme, (t) => set({ theme: t }), from),
   go: (view) => { history.pushState(null, "", view === "genie" ? "/" : `/${view}`); set({ view }); },
+
+  /** Called on each keystroke. The Genie reads along, then goes back to what it was doing. */
+  typed: () => {
+    if (get().busy) return;
+    window.clearTimeout(resting);
+    set({ stroke: performance.now(), orb: "typing" });
+    resting = window.setTimeout(() => { if (get().orb === "typing") set({ orb: get().pending === "approval" ? "confirm" : "idle" }); }, 1400);
+  },
 
   boot: async () => {
     followSystem((theme) => set({ theme }));
@@ -66,7 +76,7 @@ export const useGenie = create<State>((set, get) => ({
 
   send: async (text, action, source = "text") => {
     if (get().busy) return "";
-    window.clearTimeout(quiet);
+    window.clearTimeout(quiet); window.clearTimeout(resting);
     const id = crypto.randomUUID();
     if (!get().messages.length) { // Genie Awakening: the wave starts where the orb is now
       const orb = document.querySelector("[data-orb]")?.getBoundingClientRect();
@@ -90,7 +100,7 @@ export const useGenie = create<State>((set, get) => ({
           patch((m) => ({ components: [...m.components, d] }));
           if (d.name === "OrderTimeline") get().follow(d.props.order as Order);
         } else if (event === "tool") {
-          if (d.status === "running") set({ orb: SEARCHING.includes(d.name) ? "search" : CHECKING.includes(d.name) ? "validate" : "tools" });
+          if (d.status === "running") set({ orb: DOING[d.name] ?? "tools" });
           patch((m) => ({ tools: [...m.tools.filter((t) => t.id !== d.id), d] }));
         } else if (event === "state") set({ cart: d.cart, limits: d.limits, craving: d.craving, pending: d.pending });
         else if (event === "error") failed = true;
@@ -102,8 +112,9 @@ export const useGenie = create<State>((set, get) => ({
       if (e instanceof ApiError && e.status === 401) set({ me: null });
     }
     const placed = action?.type === "approve" && !!get().messages.at(-1)?.components.some((c) => c.name === "OrderTimeline");
-    set({ busy: false, orb: failed ? "error" : placed ? "success" : get().pending === "approval" ? "confirm" : "idle" });
-    if (failed || placed) quiet = window.setTimeout(() => set({ orb: "idle" }), placed ? 1800 : 3000);
+    const said = get().messages.at(-1), unmet = !!said?.components.some((c) => c.name === "ConstraintNegotiation") || !!said?.tools.some((t) => t.status === "blocked");
+    set({ busy: false, orb: failed ? "error" : placed ? "success" : get().pending === "approval" ? "confirm" : unmet ? "unmet" : "idle" });
+    if (failed || placed) quiet = window.setTimeout(() => { if (["error", "success"].includes(get().orb)) set({ orb: "idle" }); }, placed ? 2600 : 4000);
     return get().messages.find((m) => m.id === id)?.text.join(" ") ?? "";
   },
 

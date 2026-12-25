@@ -23,6 +23,8 @@ Working assumption: the language model can be wrong, or can be talked into anyth
 
 **Evaluation endpoint.** `POST /api/eval/token` is open by contract. It only creates new, empty, expiring users, is rate limited, and can be disabled with `EVAL_TOKEN_ENABLED=false`.
 
+**Landing page endpoints.** `POST /api/read` and `GET /api/showcase` work without an account. They are read-only and rate limited, never call the model, and expose catalogue fields only.
+
 **Secrets** come from the environment. Only error types and status codes from the model provider are logged, never headers or bodies. The provider receives the message and the cart's state in a few words, never the profile, address or catalogue. `.env` is ignored by git and by Docker, and the database password in compose is for local use only.
 
 ## Known limits

@@ -4,8 +4,8 @@ Open the app signed out. Set `LLM_MODE=hybrid` for quick replies. Have Mission C
 
 | # | Do | Say |
 | --- | --- | --- |
-| 1 | Type "something spicy, vegetarian, under ₹300, no peanuts". Continue as guest | The words that lit up are the ones the parser used |
-| 2 | Switch between universes | Four objectives over the same safe dishes, each proven optimal |
+| 1 | Type "something spicy, vegetarian, under ₹300, no peanuts" slowly. Continue as guest | Each limit appears as it is understood, and the dishes around the Genie change to fit. No model is called |
+| 2 | Open "How Genie chose", then switch between universes | Four objectives over the same safe dishes, each proven optimal |
 | 3 | "make it two", then "something less spicy" | Limits survive every change |
 | 4 | "veg biryani for 12 people" | Bengaluru has none. It says so and offers the nearest real option |
 | 5 | Open the Trust Passport, then **hold** to approve | The approval is a secret the server issued. The model cannot invent one |

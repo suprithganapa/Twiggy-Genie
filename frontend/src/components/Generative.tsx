@@ -8,16 +8,18 @@ import { ease, spring, stagger } from "../lib/motion/tokens";
 import { useGenie } from "../lib/store";
 import type { Cart, Confirmation, Dish, Meal, Order, Passport, Status, Suggestion, UiComponent } from "../lib/types";
 import { allergenLine, Favourite, Notice, Spice, STATUS, StatusRow, VegMark } from "./bits";
+import { DishPhoto, PhotoCredit } from "./DishPhoto";
 import { ActionButton, HoldButton, type Phase } from "./motion/controls";
 import { BorderTrace, TiltCard } from "./motion/surfaces";
 import { FoodUniverse } from "./Universe";
 
-/** Shared Element Card Morph: the card's own name and price travel into the detail view and back. */
+/** Shared Element Card Morph: the card's own picture, name and price travel into the detail view and back. */
 export function DishCard({ dish, active, onAdd }: { dish: Dish; active: boolean; onAdd?: () => void }) {
   const { send, busy } = useGenie(), id = useId(), [open, setOpen] = useState(false);
   const choose = () => { setOpen(false); (onAdd ?? (() => void send("", { type: "add", dish_id: dish.dish_id, replace: true })))(); };
   return (
     <TiltCard><article className="flex gap-4 py-3" data-dish={dish.dish_id}>
+      <DishPhoto dish={dish} share={`${id}photo`} className="size-[4.5rem] sm:size-20 self-center" />
       <button className="flex-1 min-w-0 text-left" onClick={() => setOpen(true)} aria-label={`Details of ${dish.name}`}>
         <motion.h3 layoutId={`${id}name`} transition={spring("settle")} className="font-semibold flex items-center gap-2 w-fit"><VegMark type={dish.veg_type} />{dish.name}</motion.h3>
         <span className="block text-sm text-soft">{dish.restaurant_name}, {dish.cuisine}</span>
@@ -34,11 +36,13 @@ function DishDetail({ id, dish, close, choose }: { id: string; dish: Dish; close
   useDialog(box, close);
   const facts: [string, string][] = [["Restaurant", `${dish.restaurant_name}, rated ${dish.restaurant_rating}`], ["Cuisine", dish.cuisine], ["Dish rating", String(dish.rating)], ["Arrives", dish.eta_minutes ? `${dish.eta_minutes} min, ${dish.prep_minutes} of them cooking` : "Unknown"], ["Allergens", allergenLine(dish)]];
   return <motion.div layoutRoot className="fixed inset-0 z-50 grid place-items-center p-4"><motion.div className="absolute inset-0 bg-black/65" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={ease("component")} onClick={close} />
-    <motion.div ref={box} role="dialog" aria-modal="true" aria-label={dish.name} className="relative w-full max-w-md bg-bg border border-strong rounded-lg p-6" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={ease("component")}>
-      <div className="flex justify-between gap-3"><motion.h3 layoutId={`${id}name`} transition={spring("settle")} className="text-2xl font-semibold flex items-center gap-2 w-fit"><VegMark type={dish.veg_type} />{dish.name}</motion.h3><button aria-label="Close" className="size-9 grid place-items-center text-soft shrink-0" onClick={close}><X size={18} /></button></div>
+    <motion.div ref={box} role="dialog" aria-modal="true" aria-label={dish.name} className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-bg rounded-lg shadow-soft" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={ease("component")}>
+      <DishPhoto dish={dish} wide share={`${id}photo`} className="h-52 sm:h-60 w-full" />
+      <button aria-label="Close" className="absolute top-3 right-3 size-11 grid place-items-center rounded-full bg-bg text-ink" onClick={close}><X size={18} /></button>
+      <div className="p-6 pt-4"><PhotoCredit dish={dish} className="mb-3" /><motion.h3 layoutId={`${id}name`} transition={spring("settle")} className="text-2xl font-semibold flex items-center gap-2 w-fit"><VegMark type={dish.veg_type} />{dish.name}</motion.h3>
       <div className="flex items-center justify-between mt-3"><motion.p layoutId={`${id}price`} transition={spring("settle")} className="num text-3xl font-semibold w-fit">{inr(dish.price_inr)}</motion.p><span className="flex items-center gap-3"><Spice level={dish.spice_level} /><Favourite name={dish.name} /></span></div>
       <dl className="mt-4 text-sm">{facts.map(([k, v]) => <div key={k} className="grid grid-cols-[96px_1fr] border-t border-line py-2"><dt className="text-soft">{k}</dt><dd>{v}</dd></div>)}</dl>
-      {choose && <button className="btn btn-ember w-full mt-4 min-h-12" onClick={choose}>Choose this dish</button>}</motion.div></motion.div>;
+      {choose && <button className="btn btn-ember w-full mt-4 min-h-12" onClick={choose}>Choose this dish</button>}</div></motion.div></motion.div>;
 }
 
 function MealComparison({ meals, active }: { meals: Meal[]; active: boolean }) {
@@ -60,7 +64,7 @@ function Negotiation({ suggestions, protected: kept, active }: { suggestions: Su
           <svg width="44" className="shrink-0 self-stretch overflow-visible" preserveAspectRatio="none" viewBox="0 0 44 100" aria-hidden>
             <motion.path d={i === suggestions.length - 1 ? "M6 0V42Q6 50 14 50H40" : "M6 0V100M6 42Q6 50 14 50H40"} fill="none" stroke="var(--amber)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={ease("shared", i * 0.09)} /></svg>
           <motion.button initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={ease("component", 0.12 + i * 0.09)} disabled={!active || busy} onClick={() => void send("", { type: "accept", index: i })} className="group flex-1 text-left py-3 flex items-center gap-4 border-b border-line">
-            <span className="flex-1"><span className="font-semibold group-enabled:group-hover:text-emberink">{s.label}</span>
+            {s.example && <DishPhoto dish={s.example.items[0]} className="size-14" />}<span className="flex-1"><span className="font-semibold group-enabled:group-hover:text-emberink">{s.label}</span>
               {s.example && <span className="block text-sm text-soft">{s.example.items.map((x) => (x.quantity > 1 ? `${x.quantity} × ` : "") + x.name).join(", ")}, {inr(s.example.total_inr)}, {s.example.eta_minutes} min, rated {s.example.rating}</span>}</span>
             <ArrowRight size={18} className="text-soft group-enabled:group-hover:text-emberink group-hover:translate-x-1 transition" /></motion.button>
         </li>))}</ul>
@@ -76,7 +80,7 @@ export function TrustScan({ passport }: { passport: Passport }) {
     <div className="relative overflow-hidden"><motion.span aria-hidden className="absolute inset-x-0 h-px bg-ember" initial={{ top: "0%", opacity: 1 }} animate={{ top: "100%", opacity: [1, 1, 0] }} transition={{ duration: n * step, ease: "linear" }} />
       <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">{passport.checks.map((c, i) => { const s = STATUS[c.status], Icon = s.icon; return <motion.li key={c.check} className="flex items-center gap-2" title={c.detail} initial={{ opacity: 0.25 }} animate={{ opacity: 1 }} transition={ease("micro", i * step)}>
         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...spring("snappy"), delay: i * step }} style={{ color: s.color }}><Icon size={15} aria-hidden /></motion.span>{c.label}{c.status !== "pass" && <span className="text-xs" style={{ color: s.color }}>{s.word}</span>}</motion.li>; })}</ul></div>
-    <button className="flex items-center gap-2 text-sm font-semibold mt-3" style={{ color: passed === n ? "var(--mint)" : "var(--amber)" }} aria-expanded={open} onClick={() => setOpen(!open)}>Trust Passport: {passed} of {n} checks passed<ChevronDown size={16} className={`transition ${open ? "rotate-180" : ""}`} /></button>
+    <button className="flex items-center gap-2 text-sm font-semibold mt-2 min-h-9" style={{ color: passed === n ? "var(--mint)" : "var(--amber)" }} aria-expanded={open} onClick={() => setOpen(!open)}>Trust Passport: {passed} of {n} checks passed<ChevronDown size={16} className={`transition ${open ? "rotate-180" : ""}`} /></button>
     <AnimatePresence initial={false}>{open && <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={ease("component")}><TrustPassport passport={passport} /></motion.div>}</AnimatePresence></div>;
 }
 
@@ -145,6 +149,9 @@ export function ConfirmationPanel({ active, ...p }: Confirmation & { active: boo
 
 const STAGES: [Status, string, typeof House][] = [["PLACED", "Placed", ReceiptText], ["ACCEPTED", "Accepted", ThumbsUp], ["PREPARING", "Cooking", CookingPot], ["OUT_FOR_DELIVERY", "On the way", Bike], ["DELIVERED", "Delivered", House]];
 
+/** Said about the simulator's own state, which the note below the line spells out. */
+const NOW: Record<Status, string> = { PLACED: "Waiting for the kitchen to accept.", ACCEPTED: "The kitchen has it.", PREPARING: "It's being cooked.", OUT_FOR_DELIVERY: "It has left the kitchen.", DELIVERED: "Enjoy your meal.", CANCELLED: "Nothing will be delivered." };
+
 /** Follows the live order when there is one; the props are only the starting snapshot. */
 export function OrderTimeline({ order: first }: { order: Order }) {
   const { order: live, send, busy } = useGenie();
@@ -156,11 +163,10 @@ export function OrderTimeline({ order: first }: { order: Order }) {
   const part = next && to > from ? Math.min(1, Math.max(0, (now - from) / (to - from))) : 0;
   const progress = cancelled ? 0 : ((at + part) / 4) * 100;
   return (
-    <section aria-label="Order status" className="border-y border-line py-4">
-      <div className="flex flex-wrap justify-between items-baseline gap-2">
-        <h3 className="text-lg font-semibold" aria-live="polite">{cancelled ? "Cancelled" : STAGES[at][1]}</h3>
-        <p className="text-sm text-soft">{order.restaurant_name}, <span className="num">{inr(order.total_inr)}</span></p></div>
-      <motion.p initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={ease("shared")} className="mono text-soft mt-1">{order.order_id}</motion.p>
+    <section aria-label="Order status" className="border-y border-line py-4 @container">
+      <div className="flex gap-4 items-center"><span className="flex shrink-0 [&>*+*]:-ml-8">{order.items.slice(0, 3).map((i) => <DishPhoto key={i.dish_id} dish={i} className="size-16 ring-2 ring-bg" />)}</span>
+        <div className="min-w-0"><div aria-live="polite"><AnimatePresence mode="wait" initial={false}><motion.div key={order.status} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={ease("micro")}><h3 className="font-display text-2xl font-medium">{cancelled ? "Cancelled" : STAGES[at][1]}</h3><p>{NOW[order.status]}</p></motion.div></AnimatePresence></div>
+          <p className="text-sm text-soft">{order.restaurant_name}, <span className="num">{inr(order.total_inr)}</span></p></div></div>
       {!cancelled && <div className="relative mt-6 mb-2 mx-2">
         <div className="h-[3px] bg-line rounded-full" /><motion.div className="absolute top-0 left-0 h-[3px] rounded-full bg-ember" animate={{ width: `${progress}%` }} transition={{ ease: "linear", duration: 0.5 }} />
         <motion.span className="absolute -top-[6px] size-[15px] -ml-[7px] rounded-full bg-ember" animate={{ left: `${progress}%` }} transition={{ ease: "linear", duration: 0.5 }} />
@@ -168,8 +174,8 @@ export function OrderTimeline({ order: first }: { order: Order }) {
           const done = order.timeline.find((t) => t.status === s);
           return <li key={s} className={`text-xs text-center w-16 ${i <= at ? "text-ink" : "text-faint"}`}><motion.span className="grid place-items-center mb-1" initial={false} animate={{ scale: i === at ? 1.2 : 1, color: i <= at ? "var(--ember)" : "var(--faint)" }} transition={{ ...spring("settle"), color: ease("component") }}><Icon size={17} aria-hidden /></motion.span>{label}{done && <span className="block num text-soft">{new Date(done.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}</li>;
         })}</ol></div>}
-      <div className="flex justify-between items-center gap-3 mt-3"><p className="text-xs text-soft">Simulated delivery, sped up. Not real GPS.</p>
-        {order.can_cancel && <button className="btn btn-quiet" disabled={busy} onClick={() => void send("", { type: "cancel", order_id: order.order_id })}>Cancel order</button>}</div>
+      <div className="flex justify-between items-center gap-3 mt-3"><p className="text-xs text-soft">Simulated delivery, sped up. Not real GPS.<span className="block mono mt-0.5">{order.order_id}</span></p>
+        {order.can_cancel && <button className="btn btn-quiet whitespace-nowrap" disabled={busy} onClick={() => void send("", { type: "cancel", order_id: order.order_id })}>Cancel order</button>}</div>
     </section>
   );
 }

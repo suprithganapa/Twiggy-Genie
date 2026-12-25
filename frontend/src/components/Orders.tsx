@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useGenie } from "../lib/store";
 import type { Order } from "../lib/types";
 import { Notice } from "./bits";
+import { DishPhoto } from "./DishPhoto";
 import { OrderTimeline } from "./Generative";
 import { Photo } from "./Photo";
 
@@ -20,8 +21,8 @@ export default function Orders() {
         <Photo className="order-1 md:order-2 h-56 sm:h-80 md:h-[26rem]" />
       </div>}
       <div className="mt-6 space-y-6">{active.map((o) => <OrderTimeline key={o.order_id} order={o} />)}</div>
-      {past.length > 0 && <ul className="mt-6">{past.map((o) => <li key={o.order_id} className="border-t border-line py-4 flex justify-between gap-4">
-        <div><h2 className="font-medium">{o.restaurant_name}</h2><p className="text-sm text-soft">{o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</p><p className="text-sm text-soft">{new Date(o.placed_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, {o.status === "CANCELLED" ? "cancelled" : "delivered"}</p></div>
+      {past.length > 0 && <ul className="mt-6">{past.map((o) => <li key={o.order_id} className="border-t border-line py-4 flex gap-4">
+        <DishPhoto dish={o.items[0]} className="size-16" /><div className="flex-1 min-w-0"><h2 className="font-medium">{o.restaurant_name}</h2><p className="text-sm text-soft">{o.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</p><p className="text-sm text-soft">{new Date(o.placed_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, {o.status === "CANCELLED" ? "cancelled" : "delivered"}</p></div>
         <p className="num text-lg font-semibold">{inr(o.total_inr)}</p></li>)}</ul>}
     </div>
   );
