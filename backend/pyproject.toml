@@ -1,0 +1,37 @@
+[project]
+name = "twiggy-genie"
+version = "1.0.0"
+description = "Twiggy Genie: autonomous food intelligence engine"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "mcp",
+  "langgraph",
+  "sqlalchemy[asyncio]",
+  "asyncpg",
+  "alembic",
+  "pydantic[email]",
+  "pydantic-settings",
+  "ortools",
+  "argon2-cffi",
+  "httpx",
+  "tzdata",
+]
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "pytest-xdist", "ruff"]
+[tool.uv]
+package = false
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-n 12 --dist worksteal"
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "ASYNC", "S"]
+ignore = ["E501", "B008", "S101"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "ASYNC210"]

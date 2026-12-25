@@ -1,0 +1,34 @@
+# Local stack: `docker compose up --build` -> http://localhost:8000
+# Development only needs the database: `docker compose up -d db`
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-twiggy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-twiggy_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-twiggy}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5544}:5432"
+    volumes:
+      - twiggy_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-twiggy}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-twiggy}:${POSTGRES_PASSWORD:-twiggy_local_only}@db:5432/${POSTGRES_DB:-twiggy}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}  # empty falls back to the default
+      LLM_MODE: ${LLM_MODE:-}
+      SECURE_COOKIES: "false"
+    ports:
+      - "${APP_PORT:-8000}:8000"
+volumes:
+  twiggy_pg:

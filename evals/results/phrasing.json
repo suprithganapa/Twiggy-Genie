@@ -1,0 +1,191 @@
+{
+ "created_at": "2026-12-25T09:39:26+00:00",
+ "model": "gemini-3.5-flash-lite",
+ "cases": 14,
+ "grammar": 4,
+ "with_model": 11,
+ "hybrid": 11,
+ "hybrid_model_calls": 13,
+ "not_answered": 0,
+ "rows": [
+  {
+   "text": "anything but seafood",
+   "expected": "avoid seafood",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "exclude_words": [
+     "seafood"
+    ]
+   }
+  },
+  {
+   "text": "my mouth should be on fire",
+   "expected": "very spicy",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "min_spice": 4
+   }
+  },
+  {
+   "text": "my stomach is upset, nothing that burns",
+   "expected": "mild",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "max_spice": 1
+   }
+  },
+  {
+   "text": "I don't eat meat",
+   "expected": "vegetarian",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "diet": "veg"
+   }
+  },
+  {
+   "text": "I have three hundred bucks on me",
+   "expected": "budget 300",
+   "grammar": true,
+   "with_model": true,
+   "hybrid_asks": false,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "max_total": 300
+   }
+  },
+  {
+   "text": "I'm starving, can't wait more than half an hour",
+   "expected": "within 30 minutes",
+   "grammar": true,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "max_eta_minutes": 30,
+    "prefer": "VELOCITY"
+   }
+  },
+  {
+   "text": "cashews make my throat swell up",
+   "expected": "avoid cashew",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "exclude_allergens": [
+     "tree_nut"
+    ]
+   }
+  },
+  {
+   "text": "scrap the whole order",
+   "expected": "ask before cancelling",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "notes": [
+     "did_you_mean_clear_cart"
+    ]
+   }
+  },
+  {
+   "text": "whatever gets here first",
+   "expected": "fastest",
+   "grammar": false,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "order",
+    "prefer": "VELOCITY",
+    "delegated": true
+   }
+  },
+  {
+   "text": "I'm broke this week, sort me out",
+   "expected": "cheapest",
+   "grammar": false,
+   "with_model": false,
+   "hybrid_asks": true,
+   "hybrid": false,
+   "reading": {
+    "intent": "order"
+   }
+  },
+  {
+   "text": "yaar aaj dosa khane ka mann hai",
+   "expected": "dosa",
+   "grammar": true,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "order",
+    "query": "dosa",
+    "cuisine": "South Indian"
+   }
+  },
+  {
+   "text": "pet halka rakhna hai, mirch se door",
+   "expected": "mild",
+   "grammar": true,
+   "with_model": true,
+   "hybrid_asks": true,
+   "hybrid": true,
+   "reading": {
+    "intent": "refine",
+    "max_spice": 0
+   }
+  },
+  {
+   "text": "dilli style chole bhature, make that a pair",
+   "expected": "2 chole bhature",
+   "grammar": false,
+   "with_model": false,
+   "hybrid_asks": true,
+   "hybrid": false,
+   "reading": {
+    "intent": "add",
+    "query": "dilli style chole bhature",
+    "target": "dilli style chole bhature"
+   }
+  },
+  {
+   "text": "what's the weather like?",
+   "expected": "not about food",
+   "grammar": false,
+   "with_model": false,
+   "hybrid_asks": true,
+   "hybrid": false,
+   "reading": {
+    "intent": "order",
+    "query": "weather",
+    "unexplained": [
+     "weather"
+    ]
+   }
+  }
+ ]
+}

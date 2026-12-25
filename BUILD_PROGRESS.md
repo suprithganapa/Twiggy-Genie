@@ -1,0 +1,44 @@
+# Build progress
+
+Updated 25 December 2026.
+
+| Phase | State | Evidence |
+| --- | --- | --- |
+| 1 Data, auth, commerce | Done | 120 restaurants and 3,000 dishes loaded with original ids |
+| 2 MCP contract | Done | Official SDK client in tests; MCP Inspector 2.20.0 listed and called tools |
+| 3 Genie Shield | Done | Expiry, replay, mutation, cross-user, race and injection tests |
+| 4 Agent | Done | Multi-turn and Hinglish tests; live with `gemini-3.5-flash-lite` |
+| 5 Optimiser | Done | Compared with brute force on real dishes |
+| 6 Frontend | Done | Main flows used in a browser, desktop and mobile, both themes |
+| 7 Tracking, GlassBox, Mission Control | Done | Eight live attacks |
+| 8 Voice, memory | Done, with a gap | Typed Hinglish checked in voice mode; **a real microphone was not** |
+| 9 Groups, constellation | Done | Four-person table; group order placed and tracked |
+| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 255 tests |
+
+## Not done
+
+- **Public repository and deployment**: need the owner's accounts.
+- **Real clients other than Inspector** (Claude, Cursor): configured in the README, not tried.
+- **Screen reader** pass by a person.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| `is_open` decides, listed hours warn | Intents carry no time, and strict hours would make results depend on when they run |
+| Over profile budget → second approval; over a stated limit → refused | A habit is softer than an instruction |
+| Descriptions never leave the database layer | Cannot be bypassed by new wording |
+| Limits attach to the cart | A reload once dropped an allergy exclusion |
+| Final palettes replaced Ember Intelligence | Owner's art direction; four values adjusted for AA |
+| Challenge files stay out of git | No redistribution terms are stated; a script fetches and verifies the dataset |
+| Model for meaning, either reader for limits | A model may misread taste, but must not lose a limit |
+| Photographs show raw spices only | The dataset has no pictures, so a photo of a dish would misrepresent it |
+| Hold to approve, with a two-click alternative | Deliberate, and usable without holding |
+
+## Fixed during the live-model run
+
+Tests would have used the real key once `.env` existed · rate limits were retried at once · the report named a retired model · empty readings erased good ones · "less spicy" led nowhere · strict MCP clients saw a schema error instead of our refusal reason.
+
+## Fixed during the interface review
+
+"Yes, replace it" not understood · wrong claim after a lost connection · dessert-only group dinners · seat at a table surviving sign-out · voice transcript overlapping the reply · cramped mobile suggestions · a crash when the pointer type changed (a hook behind `&&`; CI now lints for this).

@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: twiggy, POSTGRES_PASSWORD: twiggy_local_only, POSTGRES_DB: twiggy }
+        ports: ["5544:5432"]
+        options: --health-cmd "pg_isready -U twiggy" --health-interval 2s --health-timeout 3s --health-retries 30
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: python3 ../scripts/get_data.py
+      - run: uv sync --frozen
+      - run: uv run ruff check . ../evals ../scripts
+      - run: uv run alembic upgrade head && uv run alembic check
+      - run: uv run pytest -q -n 4
+      - name: Evaluate the agent on all 40 intents
+        run: |
+          uv run uvicorn app.main:app --port 8000 --log-level warning &
+          for i in $(seq 60); do curl -sf localhost:8000/api/health && break || sleep 1; done
+          uv run python ../evals/run.py
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t twiggy-genie .

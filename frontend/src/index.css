@@ -1,0 +1,82 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+/* Every colour in the product lives here. Light is Mediterranean Sunset, dark is Midnight Olive.
+   Values marked AA replace a brief colour that fell below 4.5:1 for text; the hue is kept, only lightness moved. */
+:root {
+  --bg: #faf3e9; --raise: #fffbf5; --raise2: #f5e8dc; --selected: #f2d8c8; --line: #e5d6c5; --line-strong: #a08268;
+  --ink: #473a32; --soft: #7a5643 /* AA, brief #946c56 */; --faint: #83593f;
+  --brand: #b96548; --sand: #d7b28c;
+  --ember: #b96548; --ember-ink: #944730; --action: #b05c40 /* AA, brief #b96548 */; --action-hover: #a45238; --on-action: #fffbf5;
+  --mint: #4a6636; --amber: #855408; --red: #a3243b;
+  --velocity: #17709f; --equilibrium: #b05c40; --indulgence: #8353ad; --value: #4f7226; --on-universe: #fffbf5;
+  --c0: #3b78b5; --c1: #c05f2e; --c2: #148c73; --c3: #b0811a; --c4: #b9537f; --c5: #5c8a2e; --c6: #7a62b5; --c7: #b8433f;
+  --clay: #b96548; --clay-hi: #eebf9f; --clay-lo: #6b3425; --cast: #6b3425;
+  --shadow: 0 1px 2px rgb(71 58 50 / .06), 0 12px 32px -12px rgb(71 58 50 / .22);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #20251f; --raise: #2c332a; --raise2: #363e33; --selected: #414d3a; --line: #414a3d; --line-strong: #7c8a74;
+  --ink: #e9e6d9; --soft: #a3b09b; --faint: #a3b09b;
+  --brand: #8d9e80; --sand: #d7b28c;
+  --ember: #ce9873; --ember-ink: #e0af8c; --action: #ce9873; --action-hover: #dba985; --on-action: #20251f;
+  --mint: #a6cf8e; --amber: #e7be6a; --red: #f2a0a6;
+  --velocity: #3fa3cc; --equilibrium: #d9834f; --indulgence: #b08adb; --value: #7fae48; --on-universe: #20251f;
+  --c0: #5b95d0; --c1: #d0713a; --c2: #3ba389; --c3: #c1952f; --c4: #d16c97; --c5: #7da843; --c6: #9a82d4; --c7: #d9625b;
+  --clay: #b9704f; --clay-hi: #e6b591; --clay-lo: #4b2a1f; --cast: #0e110d;
+  --shadow: 0 1px 2px rgb(14 17 13 / .3), 0 16px 36px -12px rgb(14 17 13 / .6);
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-raise: var(--raise); --color-raise2: var(--raise2); --color-selected: var(--selected); --color-line: var(--line);
+  --color-strong: var(--line-strong); --color-ink: var(--ink); --color-soft: var(--soft); --color-faint: var(--faint);
+  --color-brand: var(--brand); --color-sand: var(--sand); --color-ember: var(--ember); --color-emberink: var(--ember-ink);
+  --color-action: var(--action); --color-onaction: var(--on-action);
+  --color-mint: var(--mint); --color-amber: var(--amber); --color-red: var(--red);
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --shadow-soft: var(--shadow);
+  --radius-md: 7px; --radius-lg: 14px;
+}
+@layer base {
+  html, body, #root { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; }
+  h1, h2 { letter-spacing: -0.018em; line-height: 1.12; text-wrap: balance; }
+  h1, h2, .font-display { font-family: var(--font-display); font-variation-settings: "SOFT" 60, "WONK" 0; font-optical-sizing: auto; }
+  h3 { letter-spacing: -0.012em; line-height: 1.2; text-wrap: balance; }
+  button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--action); color: var(--on-action); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 min-h-10 font-semibold text-sm transition-colors; }
+  .btn-ember { background: var(--action); color: var(--on-action); } .btn-ember:hover:not(:disabled) { background: var(--action-hover); }
+  .btn-line { border: 1px solid var(--line-strong); } .btn-line:hover:not(:disabled) { border-color: var(--ember); color: var(--ember-ink); }
+  .btn-quiet { color: var(--soft); } .btn-quiet:hover { color: var(--ink); background: var(--raise2); }
+  .field { @apply w-full rounded-md px-3 min-h-11 bg-raise text-ink; border: 1px solid var(--line-strong); }
+  .field::placeholder { color: var(--faint); }
+  .label { @apply block text-sm text-soft mb-1.5; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--font-sans); letter-spacing: -0.01em; }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; }
+  .rule { border-top: 1px solid var(--line); }
+  /* The order ticket: a torn-off kitchen docket. */
+  .ticket { background: var(--raise); position: relative;
+    -webkit-mask: radial-gradient(5px at 50% 0, #0000 98%, #000) 0 0/16px 51% repeat-x, radial-gradient(5px at 50% 100%, #0000 98%, #000) 0 100%/16px 51% repeat-x;
+    mask: radial-gradient(5px at 50% 0, #0000 98%, #000) 0 0/16px 51% repeat-x, radial-gradient(5px at 50% 100%, #0000 98%, #000) 0 100%/16px 51% repeat-x; }
+  .perf { border-top: 2px dotted var(--line-strong); }
+}
+.skeleton { background: linear-gradient(100deg, var(--raise) 35%, var(--raise2) 50%, var(--raise) 65%) 0 0/220% 100%; animation: sheen 1.5s linear infinite; }
+@keyframes sheen { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* Theme reveal: the new theme opens as a circle from the toggle (lib/theme.ts drives the clip path). */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 1; }
+/* Where view transitions are missing, colours cross-fade instead. */
+:root[data-fading] *, :root[data-fading] { transition: background-color .35s, color .35s, border-color .35s, fill .35s, stroke .35s !important; }
+
+/* One photograph per theme. */
+:root:not([data-theme="dark"]) [data-shot="dark"], :root[data-theme="dark"] [data-shot="light"] { display: none; }
