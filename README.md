@@ -144,4 +144,4 @@ uv run python ../evals/compound.py --rpm 13    # several instructions in one mes
 - **Voice** uses the browser's speech service, which may send audio to its maker. Real speech was not part of the automated tests.
 - **External MCP clients**: a confirmation id proves a valid preview, not that a human said yes. See [SECURITY.md](SECURITY.md).
 
-More: [RUN_GUIDE.md](RUN_GUIDE.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [EVALUATION.md](EVALUATION.md) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md) · [BUILD_PROGRESS.md](BUILD_PROGRESS.md)
+More: [RUN_GUIDE.md](RUN_GUIDE.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [EVALUATION.md](EVALUATION.md) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md) · [BUILD_PROGRESS.md](BUILD_PROGRESS.md) · [AI_USAGE.md](AI_USAGE.md)
