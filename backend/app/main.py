@@ -19,7 +19,7 @@ from .api import auth, chat, commerce, groups, landing, mission
 from .config import settings
 from .db import Session, engine
 from .errors import DomainError
-from .mcp_server import McpGateway, server
+from .mcp_server import BodyLimit, McpGateway, server
 from .seed import seed
 
 
@@ -44,20 +44,11 @@ log = logging.getLogger("twiggy")
 BUILD = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.rglob("*.py")))).hexdigest()[:10]
 
 
-async def simulator() -> None:
-    while True:
-        try:
-            await orders.simulator_tick()
-        except Exception:
-            log.exception("simulator tick failed")
-        await asyncio.sleep(1)
-
-
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     if settings.seed_on_start:
         log.info("dataset ready", extra={"fields": await seed()})
-    task, naming = asyncio.create_task(simulator()), asyncio.create_task(llm.identify())
+    task, naming = asyncio.create_task(orders.run_simulator()), asyncio.create_task(llm.identify())
     async with server.session_manager.run():
         yield
     task.cancel()
@@ -91,14 +82,22 @@ async def observe(request: Request, call_next: Any) -> Any:
     response.headers.update({
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin",
         "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)"})
+    if settings.secure_cookies:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if not request.url.path.startswith("/api/docs"):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; "
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
-    if request.url.path.startswith("/api") and request.url.path != "/api/health":
+    if request.url.path.startswith("/api") and request.url.path not in ("/api/health", "/api/live"):
         log.info("request", extra={"fields": {"method": request.method, "path": request.url.path, "status":
                  response.status_code, "ms": round((time.perf_counter() - started) * 1000, 1)}})
     return response
+
+
+@api.api_route("/api/live", methods=["GET", "HEAD"], tags=["system"])
+async def live() -> dict[str, str]:
+    """For the host's health check and uptime monitors, which ask all day. Must not touch, and so wake, the database."""
+    return {"status": "ok"}
 
 
 @api.get("/api/health", tags=["system"])
@@ -124,4 +123,4 @@ async def web(path: str) -> Any:
     return JSONResponse({"service": "twiggy-genie", "web": "not built", "docs": "/api/docs", "mcp": "/mcp"})
 
 
-app = McpGateway(api)
+app = BodyLimit(McpGateway(api))

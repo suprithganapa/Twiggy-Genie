@@ -30,13 +30,13 @@ No run had a diet, allergen, restaurant or budget violation, or an order without
 
 ## Hybrid mode
 
-Measured separately, on the current build `f1cdc06c7f` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. A time limit stopped the run after 55 of 56 cases; `--resume` finished the last one. Earlier runs on builds [`a866501550`](evals/results/history/hybrid-a866501550.md) and [`edcc94f44c`](evals/results/history/hybrid-edcc94f44c.md) gave the same scores.
+Measured separately, on the current build `cec6792f4b` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. Earlier runs on builds [`a866501550`](evals/results/history/hybrid-a866501550.md), [`edcc94f44c`](evals/results/history/hybrid-edcc94f44c.md), [`f1cdc06c7f`](evals/results/history/hybrid-f1cdc06c7f.md) and [`8a42851a4f`](evals/results/history/hybrid-8a42851a4f.md) gave the same scores. A time limit stopped this run after 38 of 56 cases; `--resume` finished the rest.
 
 | | Hybrid | Always on |
 | --- | --- | --- |
 | Messages read by the model | 6 of 125 | 69 of 125 |
-| Median turn | 128 ms | 1,090 ms |
-| Median when the model reads | 1,288 ms (6 turns) | 1,395 ms |
+| Median turn | 145 ms | 1,090 ms |
+| Median when the model reads | 2,411 ms (6 turns) | 1,395 ms |
 | Tokens in / out | 8,137 / 129 | 83,635 / 1,984 |
 | Awkward phrasings understood | 12 of 14, asking the model for 13 | 12 of 14 |
 
@@ -54,7 +54,7 @@ A known limitation until this build: Genie kept one instruction per message and 
 | `held_out`, not run until the code was finished | before the code | 4 of 18 | **16 of 18** | 18 of 18 |
 | `unseen`, a second fresh set | after the first fixes | | **11 of 15** | 15 of 15 |
 
-The first-run column is the honest estimate for new wording: 27 of 33. Reports: [before](evals/results/compound-before.json), [held out](evals/results/compound-held-out-first.json), [unseen](evals/results/compound-unseen-first.json), [now](evals/results/compound.json). Now: build `f1cdc06c7f`, 49 messages, 9 read by the model, median 213 ms, $0.0043 in total.
+The first-run column is the honest estimate for new wording: 27 of 33. Reports: [before](evals/results/compound-before.json), [held out](evals/results/compound-held-out-first.json), [unseen](evals/results/compound-unseen-first.json), [now](evals/results/compound.json). Now: build `cec6792f4b`, 49 messages, 9 read by the model, median 249 ms, $0.0043 in total.
 
 No run placed an order without approval or put an unsafe dish in the cart. What failed, and what changed:
 
@@ -64,6 +64,8 @@ No run placed an order without approval or put an unsafe dish in the cart. What 
 - **"Add a vada but don't add a vada"** added it. It now asks.
 - **One case was wrong, not the code.** I expected "add upma without nuts" to add upma. All 67 in the dataset list tree nut, so Genie was right to refuse. The case was corrected, and the first-run score left as it was.
 - **"Yes, and make it two"**, in answer to "Replace it?", was found by using the page. The "yes" was dropped and the old cart was doubled. The open question is now settled first.
+
+- **"Add an idli, also a coffee"** passed, and then [failed in a later run](evals/results/history/compound-550e5f787e.json) (46 of 47). The model happened to read it as a new order, and Genie offered to replace the cart. The word "add" now outranks the model.
 
 After the first run the judge was also made to count two sizes of one dish together and to require a different second dessert.
 
@@ -85,7 +87,7 @@ After the first run the judge was also made to count two sizes of one dish toget
 
 ## Limits of this evaluation
 
-- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `f1cdc06c7f`, reports `2c6a7206c4` in a clean checkout, because git normalises line endings.
+- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `cec6792f4b`, reports `c2358d1144` in a clean checkout, because git normalises line endings.
 - The code was fixed using failures from these same cases, so 40/40 is not a prediction for unseen requests.
 - Models vary between runs. This is one complete run of the final build.
 - Our 16 scenarios and 47 compound requests were written by the same hands as the code.

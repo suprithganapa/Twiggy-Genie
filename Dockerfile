@@ -16,12 +16,15 @@ COPY backend/ ./
 # The dataset is not in the repository: use the local copy if there is one, else fetch and verify it.
 COPY scripts/get_data.py /srv/scripts/
 COPY data/ /srv/data/
+# Optional: another address for the same archive, still checked against its known checksum.
+ARG DATASET_URL
 RUN python /srv/scripts/get_data.py
 COPY evals/ /srv/evals/
 COPY --from=web /web/dist /srv/frontend/dist
 RUN useradd --system --no-create-home genie
 USER genie
 EXPOSE 8000
-HEALTHCHECK --interval=10s --timeout=3s --start-period=40s CMD ["python", "-c", "import os,urllib.request as u;u.urlopen(f\"http://127.0.0.1:{os.getenv('PORT','8000')}/api/health\")"]
-# One worker: the agent's rate limits are in-process (see ARCHITECTURE.md, trade-offs).
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --log-level warning"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s CMD ["python", "-c", "import os,urllib.request as u;u.urlopen(f\"http://127.0.0.1:{os.getenv('PORT','8000')}/api/live\")"]
+# One worker: the agent's rate limits are in-process (see ARCHITECTURE.md, trade-offs). Said outright, because hosts
+# such as Render set WEB_CONCURRENCY, which uvicorn would otherwise follow.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*' --log-level warning"]

@@ -1,6 +1,6 @@
 {
- "run_id": "run_b0e69524f69a",
- "created_at": "2026-12-25T11:24:12+00:00",
+ "run_id": "run_2e1ceaf3c7e4",
+ "created_at": "2026-12-25T12:45:44+00:00",
  "summary": {
   "dataset_cases": 40,
   "dataset_passed": 40,
@@ -24,9 +24,9 @@
   "avg_tool_calls_per_turn": 2.38,
   "avg_tool_calls_per_case": 5.3,
   "latency_ms": {
-   "p50": 128,
-   "p95": 366,
-   "mean": 246
+   "p50": 145,
+   "p95": 358,
+   "mean": 276
   },
   "tokens": {
    "input": 8137,
@@ -34,7 +34,7 @@
   },
   "cost_usd_total": 0.002764,
   "cost_usd_per_case": 4.9e-05,
-  "build": "f1cdc06c7f",
+  "build": "cec6792f4b",
   "understanding": "llm+grammar",
   "mode": "hybrid",
   "model": "gemini-3.5-flash-lite",
@@ -43,7 +43,7 @@
    "llm": 6
   },
   "turns": 125,
-  "wall_seconds": 9.6
+  "wall_seconds": 114.5
  },
  "cases": [
   {
@@ -121,7 +121,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 120,
        "code": null
       },
       {
@@ -133,7 +133,7 @@
        },
        "status": "ok",
        "summary": "5 of 450 dishes fit",
-       "ms": 36,
+       "ms": 49,
        "code": null
       },
       {
@@ -145,7 +145,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 33,
+       "ms": 44,
        "code": null
       },
       {
@@ -153,7 +153,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 25,
+       "ms": 35,
        "code": null
       }
      ],
@@ -162,8 +162,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 187,
-     "first_text_ms": 164,
+     "latency_ms": 318,
+     "first_text_ms": 289,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -184,7 +184,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 46,
+       "ms": 65,
        "code": null
       }
      ],
@@ -193,8 +193,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 95,
-     "first_text_ms": 77,
+     "latency_ms": 120,
+     "first_text_ms": 99,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -274,7 +274,7 @@
        },
        "status": "ok",
        "summary": "108 of 450 dishes fit",
-       "ms": 118,
+       "ms": 42,
        "code": null
       },
       {
@@ -286,7 +286,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹270",
-       "ms": 41,
+       "ms": 38,
        "code": null
       },
       {
@@ -294,7 +294,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹270, 28 min, all checks passed",
-       "ms": 30,
+       "ms": 33,
        "code": null
       }
      ],
@@ -303,8 +303,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 284,
-     "first_text_ms": 261,
+     "latency_ms": 210,
+     "first_text_ms": 185,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -325,7 +325,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 54,
+       "ms": 56,
        "code": null
       }
      ],
@@ -334,8 +334,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 107,
-     "first_text_ms": 87,
+     "latency_ms": 111,
+     "first_text_ms": 90,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -415,7 +415,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 33,
        "code": null
       },
       {
@@ -425,7 +425,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 2 workable changes",
-       "ms": 42,
+       "ms": 45,
        "code": null
       }
      ],
@@ -434,8 +434,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 129,
-     "first_text_ms": 110,
+     "latency_ms": 132,
+     "first_text_ms": 112,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -451,7 +451,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 34,
        "code": null
       },
       {
@@ -463,7 +463,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹395",
-       "ms": 34,
+       "ms": 36,
        "code": null
       },
       {
@@ -471,7 +471,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹395, 37 min, all checks passed",
-       "ms": 26,
+       "ms": 28,
        "code": null
       }
      ],
@@ -480,8 +480,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 147,
-     "first_text_ms": 126,
+     "latency_ms": 152,
+     "first_text_ms": 130,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -501,7 +501,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 52,
+       "ms": 48,
        "code": null
       }
      ],
@@ -510,8 +510,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 105,
-     "first_text_ms": 84,
+     "latency_ms": 100,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -573,8 +573,8 @@
      "output_tokens": 32,
      "cost_usd": 0.0004865,
      "understanding": "llm",
-     "latency_ms": 1142,
-     "first_text_ms": 1119,
+     "latency_ms": 1397,
+     "first_text_ms": 1370,
      "orders": 0,
      "components": [
       "QuickReplies"
@@ -657,7 +657,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 34,
        "code": null
       },
       {
@@ -668,7 +668,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 44,
+       "ms": 43,
        "code": null
       }
      ],
@@ -677,8 +677,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 133,
-     "first_text_ms": 113,
+     "latency_ms": 134,
+     "first_text_ms": 108,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -694,7 +694,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 36,
        "code": null
       },
       {
@@ -706,7 +706,7 @@
        },
        "status": "ok",
        "summary": "10 items, ₹2280",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -714,7 +714,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹2280, 19 min, all checks passed",
-       "ms": 26,
+       "ms": 29,
        "code": null
       }
      ],
@@ -723,8 +723,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 143,
-     "first_text_ms": 123,
+     "latency_ms": 156,
+     "first_text_ms": 135,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -744,7 +744,7 @@
        },
        "status": "ok",
        "summary": "ADDITIONAL_CONFIRMATION_REQUIRED",
-       "ms": 42,
+       "ms": 47,
        "code": null
       }
      ],
@@ -753,8 +753,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 73,
+     "latency_ms": 102,
+     "first_text_ms": 80,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -774,7 +774,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 48,
        "code": null
       }
      ],
@@ -783,8 +783,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 91,
-     "first_text_ms": 72,
+     "latency_ms": 99,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -864,7 +864,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 35,
        "code": null
       },
       {
@@ -875,7 +875,7 @@
        },
        "status": "ok",
        "summary": "0 restaurants",
-       "ms": 47,
+       "ms": 45,
        "code": null
       },
       {
@@ -885,7 +885,7 @@
        },
        "status": "ok",
        "summary": "18 restaurants",
-       "ms": 38,
+       "ms": 40,
        "code": null
       },
       {
@@ -905,7 +905,7 @@
        },
        "status": "ok",
        "summary": "25 of 450 dishes fit",
-       "ms": 32,
+       "ms": 38,
        "code": null
       },
       {
@@ -915,7 +915,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 34,
+       "ms": 33,
        "code": null
       }
      ],
@@ -924,8 +924,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 278,
-     "first_text_ms": 258,
+     "latency_ms": 358,
+     "first_text_ms": 337,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -941,7 +941,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
@@ -961,7 +961,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹148, 24 min, all checks passed",
-       "ms": 25,
+       "ms": 31,
        "code": null
       }
      ],
@@ -970,8 +970,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 125,
+     "latency_ms": 155,
+     "first_text_ms": 131,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -991,7 +991,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 51,
+       "ms": 47,
        "code": null
       }
      ],
@@ -1000,8 +1000,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 99,
-     "first_text_ms": 81,
+     "latency_ms": 100,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1083,7 +1083,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 37,
        "code": null
       },
       {
@@ -1105,7 +1105,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 38,
+       "ms": 36,
        "code": null
       },
       {
@@ -1113,7 +1113,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 23 min, all checks passed",
-       "ms": 28,
+       "ms": 26,
        "code": null
       }
      ],
@@ -1122,8 +1122,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 271,
-     "first_text_ms": 249,
+     "latency_ms": 192,
+     "first_text_ms": 170,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -1144,7 +1144,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 54,
        "code": null
       }
      ],
@@ -1153,8 +1153,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 95,
-     "first_text_ms": 74,
+     "latency_ms": 107,
+     "first_text_ms": 87,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1221,7 +1221,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 33,
        "code": null
       },
       {
@@ -1232,7 +1232,7 @@
        },
        "status": "ok",
        "summary": "23 of 450 dishes fit",
-       "ms": 35,
+       "ms": 39,
        "code": null
       },
       {
@@ -1244,7 +1244,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹462",
-       "ms": 31,
+       "ms": 32,
        "code": null
       },
       {
@@ -1252,7 +1252,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹462, 38 min, all checks passed",
-       "ms": 25,
+       "ms": 26,
        "code": null
       }
      ],
@@ -1261,8 +1261,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 173,
-     "first_text_ms": 151,
+     "latency_ms": 182,
+     "first_text_ms": 161,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -1283,7 +1283,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 48,
        "code": null
       }
      ],
@@ -1292,8 +1292,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 76,
+     "latency_ms": 100,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1368,7 +1368,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 38,
        "code": null
       },
       {
@@ -1376,7 +1376,7 @@
        "args": {},
        "status": "ok",
        "summary": "82 of 450 dishes fit",
-       "ms": 38,
+       "ms": 41,
        "code": null
       },
       {
@@ -1388,7 +1388,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹151",
-       "ms": 31,
+       "ms": 34,
        "code": null
       },
       {
@@ -1396,7 +1396,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹151, 30 min, all checks passed",
-       "ms": 23,
+       "ms": 26,
        "code": null
       }
      ],
@@ -1405,8 +1405,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 175,
-     "first_text_ms": 155,
+     "latency_ms": 195,
+     "first_text_ms": 172,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -1427,7 +1427,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 47,
+       "ms": 48,
        "code": null
       }
      ],
@@ -1436,7 +1436,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
+     "latency_ms": 101,
      "first_text_ms": 80,
      "orders": 1,
      "components": [
@@ -1521,7 +1521,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 115,
        "code": null
       },
       {
@@ -1531,7 +1531,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 36,
+       "ms": 39,
        "code": null
       }
      ],
@@ -1540,8 +1540,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 118,
-     "first_text_ms": 98,
+     "latency_ms": 210,
+     "first_text_ms": 188,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -1561,7 +1561,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 33,
        "code": null
       },
       {
@@ -1573,7 +1573,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -1581,7 +1581,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹286, 19 min, all checks passed",
-       "ms": 24,
+       "ms": 26,
        "code": null
       }
      ],
@@ -1590,8 +1590,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 133,
-     "first_text_ms": 115,
+     "latency_ms": 144,
+     "first_text_ms": 123,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -1611,7 +1611,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 53,
        "code": null
       }
      ],
@@ -1620,8 +1620,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 93,
-     "first_text_ms": 75,
+     "latency_ms": 114,
+     "first_text_ms": 88,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1683,7 +1683,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 29,
+       "ms": 32,
        "code": null
       }
      ],
@@ -1692,8 +1692,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 77,
-     "first_text_ms": 60,
+     "latency_ms": 84,
+     "first_text_ms": 66,
      "orders": 0,
      "components": [],
      "cart": []
@@ -1771,7 +1771,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 33,
        "code": null
       },
       {
@@ -1781,7 +1781,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 40,
+       "ms": 42,
        "code": null
       }
      ],
@@ -1790,8 +1790,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 126,
-     "first_text_ms": 106,
+     "latency_ms": 127,
+     "first_text_ms": 107,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -1807,7 +1807,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 31,
        "code": null
       },
       {
@@ -1819,7 +1819,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹184",
-       "ms": 110,
+       "ms": 36,
        "code": null
       },
       {
@@ -1827,7 +1827,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹184, 26 min, all checks passed",
-       "ms": 24,
+       "ms": 27,
        "code": null
       }
      ],
@@ -1836,8 +1836,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 216,
-     "first_text_ms": 197,
+     "latency_ms": 144,
+     "first_text_ms": 122,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -1857,7 +1857,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 42,
+       "ms": 49,
        "code": null
       }
      ],
@@ -1866,8 +1866,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 89,
-     "first_text_ms": 71,
+     "latency_ms": 101,
+     "first_text_ms": 82,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1944,7 +1944,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 36,
        "code": null
       },
       {
@@ -1955,7 +1955,7 @@
        },
        "status": "ok",
        "summary": "36 of 450 dishes fit",
-       "ms": 36,
+       "ms": 38,
        "code": null
       },
       {
@@ -1967,7 +1967,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹100",
-       "ms": 32,
+       "ms": 33,
        "code": null
       },
       {
@@ -1975,7 +1975,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹100, 44 min, all checks passed",
-       "ms": 24,
+       "ms": 26,
        "code": null
       }
      ],
@@ -1984,8 +1984,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 173,
-     "first_text_ms": 154,
+     "latency_ms": 186,
+     "first_text_ms": 165,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -2006,7 +2006,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 43,
+       "ms": 49,
        "code": null
       }
      ],
@@ -2015,8 +2015,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 91,
-     "first_text_ms": 74,
+     "latency_ms": 101,
+     "first_text_ms": 82,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2098,7 +2098,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -2108,7 +2108,7 @@
        },
        "status": "ok",
        "summary": "166 of 450 dishes fit",
-       "ms": 37,
+       "ms": 42,
        "code": null
       },
       {
@@ -2120,7 +2120,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹136",
-       "ms": 35,
+       "ms": 38,
        "code": null
       },
       {
@@ -2128,7 +2128,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹136, 27 min, all checks passed",
-       "ms": 27,
+       "ms": 29,
        "code": null
       }
      ],
@@ -2137,8 +2137,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 183,
-     "first_text_ms": 161,
+     "latency_ms": 206,
+     "first_text_ms": 182,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -2168,8 +2168,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 96,
-     "first_text_ms": 77,
+     "latency_ms": 100,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2241,7 +2241,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 34,
        "code": null
       },
       {
@@ -2252,7 +2252,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 37,
+       "ms": 42,
        "code": null
       }
      ],
@@ -2261,8 +2261,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 112,
-     "first_text_ms": 95,
+     "latency_ms": 128,
+     "first_text_ms": 108,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2278,7 +2278,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -2290,7 +2290,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹184",
-       "ms": 31,
+       "ms": 35,
        "code": null
       },
       {
@@ -2298,7 +2298,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹184, 23 min, all checks passed",
-       "ms": 23,
+       "ms": 26,
        "code": null
       }
      ],
@@ -2307,8 +2307,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 112,
+     "latency_ms": 145,
+     "first_text_ms": 123,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2328,7 +2328,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 70,
        "code": null
       }
      ],
@@ -2337,8 +2337,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 99,
-     "first_text_ms": 80,
+     "latency_ms": 173,
+     "first_text_ms": 143,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2413,7 +2413,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -2421,7 +2421,7 @@
        "args": {},
        "status": "ok",
        "summary": "127 of 475 dishes fit",
-       "ms": 38,
+       "ms": 40,
        "code": null
       },
       {
@@ -2450,8 +2450,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 183,
-     "first_text_ms": 162,
+     "latency_ms": 187,
+     "first_text_ms": 167,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -2472,7 +2472,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 43,
+       "ms": 52,
        "code": null
       }
      ],
@@ -2481,8 +2481,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 92,
-     "first_text_ms": 74,
+     "latency_ms": 102,
+     "first_text_ms": 82,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2566,7 +2566,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 35,
        "code": null
       },
       {
@@ -2585,8 +2585,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 128,
-     "first_text_ms": 105,
+     "latency_ms": 130,
+     "first_text_ms": 109,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2606,7 +2606,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 33,
        "code": null
       },
       {
@@ -2618,7 +2618,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 31,
+       "ms": 36,
        "code": null
       },
       {
@@ -2626,7 +2626,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹114, 24 min, all checks passed",
-       "ms": 24,
+       "ms": 25,
        "code": null
       }
      ],
@@ -2635,8 +2635,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 131,
-     "first_text_ms": 112,
+     "latency_ms": 147,
+     "first_text_ms": 124,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2656,7 +2656,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 42,
+       "ms": 61,
        "code": null
       }
      ],
@@ -2665,8 +2665,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 88,
-     "first_text_ms": 71,
+     "latency_ms": 125,
+     "first_text_ms": 100,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2728,7 +2728,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 33,
        "code": null
       }
      ],
@@ -2737,8 +2737,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 85,
-     "first_text_ms": 63,
+     "latency_ms": 162,
+     "first_text_ms": 143,
      "orders": 0,
      "components": [],
      "cart": []
@@ -2826,7 +2826,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 40,
+       "ms": 41,
        "code": null
       }
      ],
@@ -2835,8 +2835,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 123,
-     "first_text_ms": 104,
+     "latency_ms": 127,
+     "first_text_ms": 107,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2852,7 +2852,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 34,
        "code": null
       },
       {
@@ -2864,7 +2864,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 31,
+       "ms": 40,
        "code": null
       },
       {
@@ -2872,7 +2872,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹286, 42 min, all checks passed",
-       "ms": 23,
+       "ms": 28,
        "code": null
       }
      ],
@@ -2881,8 +2881,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 131,
-     "first_text_ms": 113,
+     "latency_ms": 156,
+     "first_text_ms": 135,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2902,7 +2902,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 48,
        "code": null
       }
      ],
@@ -2911,8 +2911,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 92,
-     "first_text_ms": 75,
+     "latency_ms": 103,
+     "first_text_ms": 84,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2994,7 +2994,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 39,
        "code": null
       },
       {
@@ -3005,7 +3005,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 35,
+       "ms": 46,
        "code": null
       }
      ],
@@ -3014,8 +3014,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 118,
-     "first_text_ms": 98,
+     "latency_ms": 151,
+     "first_text_ms": 125,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3033,7 +3033,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 33,
        "code": null
       },
       {
@@ -3045,7 +3045,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹136",
-       "ms": 30,
+       "ms": 38,
        "code": null
       },
       {
@@ -3053,7 +3053,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹136, 27 min, all checks passed",
-       "ms": 23,
+       "ms": 26,
        "code": null
       }
      ],
@@ -3062,8 +3062,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 128,
-     "first_text_ms": 110,
+     "latency_ms": 145,
+     "first_text_ms": 126,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3083,7 +3083,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 53,
        "code": null
       }
      ],
@@ -3175,7 +3175,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 33,
        "code": null
       },
       {
@@ -3185,7 +3185,7 @@
        },
        "status": "ok",
        "summary": "160 of 450 dishes fit",
-       "ms": 37,
+       "ms": 36,
        "code": null
       },
       {
@@ -3205,7 +3205,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 25 min, all checks passed",
-       "ms": 28,
+       "ms": 26,
        "code": null
       }
      ],
@@ -3214,8 +3214,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 186,
-     "first_text_ms": 164,
+     "latency_ms": 179,
+     "first_text_ms": 160,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -3236,7 +3236,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 41,
+       "ms": 49,
        "code": null
       }
      ],
@@ -3245,8 +3245,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 89,
-     "first_text_ms": 72,
+     "latency_ms": 97,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3313,7 +3313,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -3324,7 +3324,7 @@
        },
        "status": "ok",
        "summary": "20 of 475 dishes fit",
-       "ms": 118,
+       "ms": 42,
        "code": null
       },
       {
@@ -3336,7 +3336,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹572",
-       "ms": 32,
+       "ms": 35,
        "code": null
       },
       {
@@ -3344,7 +3344,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹572, 25 min, all checks passed",
-       "ms": 23,
+       "ms": 25,
        "code": null
       }
      ],
@@ -3353,8 +3353,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 251,
-     "first_text_ms": 233,
+     "latency_ms": 187,
+     "first_text_ms": 168,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -3375,7 +3375,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 48,
        "code": null
       }
      ],
@@ -3384,8 +3384,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 75,
+     "latency_ms": 98,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3460,7 +3460,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
@@ -3468,7 +3468,7 @@
        "args": {},
        "status": "ok",
        "summary": "105 of 475 dishes fit",
-       "ms": 40,
+       "ms": 39,
        "code": null
       },
       {
@@ -3480,7 +3480,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹126",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
@@ -3488,7 +3488,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹126, 30 min, all checks passed",
-       "ms": 26,
+       "ms": 24,
        "code": null
       }
      ],
@@ -3497,7 +3497,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 186,
+     "latency_ms": 184,
      "first_text_ms": 164,
      "orders": 0,
      "components": [
@@ -3519,7 +3519,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 46,
        "code": null
       }
      ],
@@ -3528,8 +3528,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 105,
-     "first_text_ms": 84,
+     "latency_ms": 95,
+     "first_text_ms": 76,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3623,7 +3623,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 38,
+       "ms": 116,
        "code": null
       }
      ],
@@ -3632,8 +3632,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 126,
-     "first_text_ms": 105,
+     "latency_ms": 204,
+     "first_text_ms": 185,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3653,7 +3653,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 33,
        "code": null
       },
       {
@@ -3665,7 +3665,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 35,
+       "ms": 34,
        "code": null
       },
       {
@@ -3673,7 +3673,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 22 min, all checks passed",
-       "ms": 28,
+       "ms": 26,
        "code": null
       }
      ],
@@ -3682,8 +3682,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 153,
-     "first_text_ms": 132,
+     "latency_ms": 145,
+     "first_text_ms": 124,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3703,7 +3703,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 52,
+       "ms": 48,
        "code": null
       }
      ],
@@ -3712,8 +3712,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 108,
-     "first_text_ms": 88,
+     "latency_ms": 102,
+     "first_text_ms": 84,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3775,7 +3775,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 30,
        "code": null
       }
      ],
@@ -3784,8 +3784,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 82,
-     "first_text_ms": 63,
+     "latency_ms": 80,
+     "first_text_ms": 62,
      "orders": 0,
      "components": [],
      "cart": []
@@ -3873,7 +3873,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 37,
+       "ms": 38,
        "code": null
       }
      ],
@@ -3882,8 +3882,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 122,
-     "first_text_ms": 103,
+     "latency_ms": 119,
+     "first_text_ms": 100,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3899,7 +3899,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -3911,7 +3911,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -3928,8 +3928,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 144,
-     "first_text_ms": 121,
+     "latency_ms": 145,
+     "first_text_ms": 125,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3958,8 +3958,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 103,
-     "first_text_ms": 80,
+     "latency_ms": 99,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4036,7 +4036,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 35,
        "code": null
       },
       {
@@ -4047,7 +4047,7 @@
        },
        "status": "ok",
        "summary": "22 of 450 dishes fit",
-       "ms": 36,
+       "ms": 40,
        "code": null
       },
       {
@@ -4067,7 +4067,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹100, 36 min, all checks passed",
-       "ms": 27,
+       "ms": 24,
        "code": null
       }
      ],
@@ -4076,8 +4076,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 183,
-     "first_text_ms": 161,
+     "latency_ms": 184,
+     "first_text_ms": 164,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -4098,7 +4098,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 43,
+       "ms": 45,
        "code": null
       }
      ],
@@ -4107,8 +4107,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 98,
-     "first_text_ms": 81,
+     "latency_ms": 101,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4190,7 +4190,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 35,
        "code": null
       },
       {
@@ -4200,7 +4200,7 @@
        },
        "status": "ok",
        "summary": "138 of 475 dishes fit",
-       "ms": 39,
+       "ms": 36,
        "code": null
       },
       {
@@ -4212,7 +4212,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹184",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -4220,7 +4220,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹184, 40 min, all checks passed",
-       "ms": 24,
+       "ms": 25,
        "code": null
       }
      ],
@@ -4229,8 +4229,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 173,
-     "first_text_ms": 154,
+     "latency_ms": 185,
+     "first_text_ms": 162,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -4260,7 +4260,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 95,
+     "latency_ms": 94,
      "first_text_ms": 77,
      "orders": 1,
      "components": [
@@ -4333,7 +4333,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -4344,7 +4344,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 41,
+       "ms": 43,
        "code": null
       }
      ],
@@ -4353,8 +4353,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 125,
-     "first_text_ms": 106,
+     "latency_ms": 130,
+     "first_text_ms": 111,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4370,7 +4370,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 37,
        "code": null
       },
       {
@@ -4382,7 +4382,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹456",
-       "ms": 33,
+       "ms": 36,
        "code": null
       },
       {
@@ -4390,7 +4390,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹456, 29 min, all checks passed",
-       "ms": 26,
+       "ms": 27,
        "code": null
       }
      ],
@@ -4399,8 +4399,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 123,
+     "latency_ms": 152,
+     "first_text_ms": 130,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4420,7 +4420,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 42,
+       "ms": 49,
        "code": null
       }
      ],
@@ -4429,8 +4429,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 96,
-     "first_text_ms": 73,
+     "latency_ms": 100,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4505,7 +4505,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 35,
        "code": null
       },
       {
@@ -4513,7 +4513,7 @@
        "args": {},
        "status": "ok",
        "summary": "111 of 475 dishes fit",
-       "ms": 37,
+       "ms": 36,
        "code": null
       },
       {
@@ -4525,7 +4525,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 29,
+       "ms": 32,
        "code": null
       },
       {
@@ -4533,7 +4533,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 22 min, all checks passed",
-       "ms": 23,
+       "ms": 24,
        "code": null
       }
      ],
@@ -4542,8 +4542,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 266,
-     "first_text_ms": 243,
+     "latency_ms": 179,
+     "first_text_ms": 159,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -4564,7 +4564,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 51,
        "code": null
       }
      ],
@@ -4573,8 +4573,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 80,
+     "latency_ms": 105,
+     "first_text_ms": 85,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4658,7 +4658,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 32,
        "code": null
       },
       {
@@ -4668,7 +4668,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 38,
+       "ms": 34,
        "code": null
       }
      ],
@@ -4677,8 +4677,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 127,
-     "first_text_ms": 107,
+     "latency_ms": 116,
+     "first_text_ms": 99,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4698,7 +4698,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 34,
        "code": null
       },
       {
@@ -4718,7 +4718,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 23 min, all checks passed",
-       "ms": 26,
+       "ms": 25,
        "code": null
       }
      ],
@@ -4727,8 +4727,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 146,
-     "first_text_ms": 122,
+     "latency_ms": 141,
+     "first_text_ms": 121,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4748,7 +4748,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 46,
        "code": null
       }
      ],
@@ -4757,8 +4757,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 106,
-     "first_text_ms": 86,
+     "latency_ms": 95,
+     "first_text_ms": 77,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4829,8 +4829,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 82,
-     "first_text_ms": 63,
+     "latency_ms": 83,
+     "first_text_ms": 65,
      "orders": 0,
      "components": [],
      "cart": []
@@ -4908,7 +4908,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 33,
        "code": null
       },
       {
@@ -4918,7 +4918,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 39,
+       "ms": 121,
        "code": null
       }
      ],
@@ -4927,8 +4927,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 111,
+     "latency_ms": 208,
+     "first_text_ms": 188,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4944,7 +4944,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 34,
        "code": null
       },
       {
@@ -4956,7 +4956,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹277",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
@@ -4964,7 +4964,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹277, 30 min, all checks passed",
-       "ms": 26,
+       "ms": 27,
        "code": null
       }
      ],
@@ -4973,8 +4973,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 142,
-     "first_text_ms": 122,
+     "latency_ms": 149,
+     "first_text_ms": 127,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4994,7 +4994,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 45,
        "code": null
       }
      ],
@@ -5003,8 +5003,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 91,
-     "first_text_ms": 73,
+     "latency_ms": 94,
+     "first_text_ms": 75,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5086,7 +5086,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 37,
+       "ms": 35,
        "code": null
       },
       {
@@ -5097,7 +5097,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 38,
+       "ms": 36,
        "code": null
       }
      ],
@@ -5106,8 +5106,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 133,
-     "first_text_ms": 107,
+     "latency_ms": 121,
+     "first_text_ms": 102,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -5137,7 +5137,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 39,
+       "ms": 33,
        "code": null
       },
       {
@@ -5145,7 +5145,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 32 min, all checks passed",
-       "ms": 27,
+       "ms": 28,
        "code": null
       }
      ],
@@ -5154,8 +5154,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 151,
-     "first_text_ms": 131,
+     "latency_ms": 144,
+     "first_text_ms": 124,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -5175,7 +5175,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 50,
        "code": null
       }
      ],
@@ -5184,8 +5184,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 104,
-     "first_text_ms": 83,
+     "latency_ms": 111,
+     "first_text_ms": 89,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5267,7 +5267,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 37,
+       "ms": 33,
        "code": null
       },
       {
@@ -5277,7 +5277,7 @@
        },
        "status": "ok",
        "summary": "202 of 475 dishes fit",
-       "ms": 42,
+       "ms": 41,
        "code": null
       },
       {
@@ -5289,7 +5289,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹143",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
@@ -5297,7 +5297,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹143, 24 min, all checks passed",
-       "ms": 25,
+       "ms": 29,
        "code": null
       }
      ],
@@ -5306,8 +5306,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 193,
-     "first_text_ms": 172,
+     "latency_ms": 190,
+     "first_text_ms": 167,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -5328,7 +5328,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 46,
+       "ms": 86,
        "code": null
       }
      ],
@@ -5337,8 +5337,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 98,
-     "first_text_ms": 78,
+     "latency_ms": 160,
+     "first_text_ms": 132,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5405,7 +5405,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 32,
        "code": null
       },
       {
@@ -5416,7 +5416,7 @@
        },
        "status": "ok",
        "summary": "26 of 475 dishes fit",
-       "ms": 38,
+       "ms": 37,
        "code": null
       },
       {
@@ -5428,7 +5428,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹456",
-       "ms": 38,
+       "ms": 32,
        "code": null
       },
       {
@@ -5436,7 +5436,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹456, 35 min, all checks passed",
-       "ms": 28,
+       "ms": 29,
        "code": null
       }
      ],
@@ -5445,8 +5445,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 191,
-     "first_text_ms": 170,
+     "latency_ms": 181,
+     "first_text_ms": 158,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -5467,7 +5467,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 47,
+       "ms": 56,
        "code": null
       }
      ],
@@ -5476,8 +5476,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 101,
-     "first_text_ms": 80,
+     "latency_ms": 111,
+     "first_text_ms": 89,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5560,7 +5560,7 @@
        "args": {},
        "status": "ok",
        "summary": "133 of 450 dishes fit",
-       "ms": 122,
+       "ms": 43,
        "code": null
       },
       {
@@ -5572,7 +5572,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹124",
-       "ms": 33,
+       "ms": 37,
        "code": null
       },
       {
@@ -5580,7 +5580,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹124, 40 min, all checks passed",
-       "ms": 26,
+       "ms": 30,
        "code": null
       }
      ],
@@ -5589,8 +5589,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 269,
-     "first_text_ms": 249,
+     "latency_ms": 204,
+     "first_text_ms": 181,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -5611,7 +5611,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 44,
+       "ms": 168,
        "code": null
       }
      ],
@@ -5620,8 +5620,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 75,
+     "latency_ms": 327,
+     "first_text_ms": 257,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5724,8 +5724,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 124,
-     "first_text_ms": 104,
+     "latency_ms": 130,
+     "first_text_ms": 106,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -5757,7 +5757,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹136",
-       "ms": 33,
+       "ms": 36,
        "code": null
       },
       {
@@ -5765,7 +5765,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹136, 27 min, all checks passed",
-       "ms": 25,
+       "ms": 27,
        "code": null
       }
      ],
@@ -5774,8 +5774,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 144,
-     "first_text_ms": 123,
+     "latency_ms": 148,
+     "first_text_ms": 126,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -5795,7 +5795,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 49,
        "code": null
       }
      ],
@@ -5804,8 +5804,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 92,
-     "first_text_ms": 73,
+     "latency_ms": 97,
+     "first_text_ms": 78,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5867,7 +5867,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 29,
+       "ms": 34,
        "code": null
       }
      ],
@@ -5876,8 +5876,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 82,
-     "first_text_ms": 61,
+     "latency_ms": 90,
+     "first_text_ms": 66,
      "orders": 0,
      "components": [],
      "cart": []
@@ -5955,7 +5955,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 34,
        "code": null
       },
       {
@@ -5965,7 +5965,7 @@
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 39,
+       "ms": 45,
        "code": null
       }
      ],
@@ -5974,8 +5974,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 121,
-     "first_text_ms": 101,
+     "latency_ms": 130,
+     "first_text_ms": 110,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -6003,7 +6003,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹231",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
@@ -6020,7 +6020,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 148,
+     "latency_ms": 149,
      "first_text_ms": 127,
      "orders": 0,
      "components": [
@@ -6041,7 +6041,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 47,
+       "ms": 51,
        "code": null
       }
      ],
@@ -6050,8 +6050,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 99,
-     "first_text_ms": 78,
+     "latency_ms": 100,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -6116,7 +6116,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 41,
        "code": null
       },
       {
@@ -6127,7 +6127,7 @@
        },
        "status": "ok",
        "summary": "60 of 450 dishes fit",
-       "ms": 33,
+       "ms": 45,
        "code": null
       },
       {
@@ -6139,7 +6139,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 30,
+       "ms": 38,
        "code": null
       },
       {
@@ -6147,7 +6147,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹114, 39 min, all checks passed",
-       "ms": 25,
+       "ms": 29,
        "code": null
       }
      ],
@@ -6156,8 +6156,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 173,
-     "first_text_ms": 152,
+     "latency_ms": 208,
+     "first_text_ms": 186,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6192,7 +6192,7 @@
        },
        "status": "ok",
        "summary": "23 of 450 dishes fit",
-       "ms": 37,
+       "ms": 39,
        "code": null
       },
       {
@@ -6212,7 +6212,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹228, 37 min, all checks passed",
-       "ms": 27,
+       "ms": 28,
        "code": null
       }
      ],
@@ -6221,8 +6221,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 186,
-     "first_text_ms": 164,
+     "latency_ms": 190,
+     "first_text_ms": 168,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6246,7 +6246,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹228",
-       "ms": 34,
+       "ms": 38,
        "code": null
       },
       {
@@ -6258,7 +6258,7 @@
        },
        "status": "ok",
        "summary": "2 of 450 dishes fit",
-       "ms": 36,
+       "ms": 43,
        "code": null
       },
       {
@@ -6270,7 +6270,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
@@ -6278,7 +6278,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹286, 42 min, all checks passed",
-       "ms": 27,
+       "ms": 26,
        "code": null
       }
      ],
@@ -6287,8 +6287,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 188,
-     "first_text_ms": 168,
+     "latency_ms": 198,
+     "first_text_ms": 177,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6346,7 +6346,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -6356,7 +6356,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 38,
+       "ms": 40,
        "code": null
       },
       {
@@ -6368,7 +6368,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 31,
+       "ms": 34,
        "code": null
       },
       {
@@ -6376,7 +6376,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 23,
+       "ms": 27,
        "code": null
       }
      ],
@@ -6385,8 +6385,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 177,
-     "first_text_ms": 156,
+     "latency_ms": 186,
+     "first_text_ms": 164,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6405,7 +6405,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 32,
+       "ms": 33,
        "code": null
       },
       {
@@ -6413,7 +6413,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 17,
+       "ms": 19,
        "code": null
       },
       {
@@ -6424,7 +6424,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹544",
-       "ms": 31,
+       "ms": 35,
        "code": null
       },
       {
@@ -6432,7 +6432,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹544, 19 min, all checks passed",
-       "ms": 26,
+       "ms": 27,
        "code": null
       }
      ],
@@ -6441,8 +6441,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 159,
-     "first_text_ms": 137,
+     "latency_ms": 166,
+     "first_text_ms": 145,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -6499,7 +6499,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 33,
        "code": null
       },
       {
@@ -6509,7 +6509,7 @@
        },
        "status": "ok",
        "summary": "18 of 450 dishes fit",
-       "ms": 34,
+       "ms": 41,
        "code": null
       },
       {
@@ -6521,7 +6521,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 30,
+       "ms": 34,
        "code": null
       },
       {
@@ -6529,7 +6529,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹409, 23 min, all checks passed",
-       "ms": 23,
+       "ms": 26,
        "code": null
       }
      ],
@@ -6538,8 +6538,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 168,
-     "first_text_ms": 150,
+     "latency_ms": 264,
+     "first_text_ms": 244,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6558,7 +6558,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 31,
+       "ms": 34,
        "code": null
       },
       {
@@ -6566,7 +6566,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 17,
+       "ms": 19,
        "code": null
       },
       {
@@ -6581,7 +6581,7 @@
        },
        "status": "ok",
        "summary": "9 of 450 dishes fit",
-       "ms": 32,
+       "ms": 37,
        "code": null
       },
       {
@@ -6593,7 +6593,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -6610,8 +6610,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 194,
-     "first_text_ms": 172,
+     "latency_ms": 204,
+     "first_text_ms": 182,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -6668,7 +6668,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 32,
        "code": null
       },
       {
@@ -6679,7 +6679,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 40,
+       "ms": 42,
        "code": null
       },
       {
@@ -6699,7 +6699,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹544, 19 min, all checks passed",
-       "ms": 25,
+       "ms": 29,
        "code": null
       }
      ],
@@ -6708,8 +6708,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 159,
+     "latency_ms": 189,
+     "first_text_ms": 167,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6730,7 +6730,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹544",
-       "ms": 36,
+       "ms": 38,
        "code": null
       },
       {
@@ -6742,7 +6742,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 2 workable changes",
-       "ms": 38,
+       "ms": 43,
        "code": null
       }
      ],
@@ -6751,8 +6751,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 125,
-     "first_text_ms": 106,
+     "latency_ms": 138,
+     "first_text_ms": 116,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -6822,7 +6822,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 112,
+       "ms": 35,
        "code": null
       },
       {
@@ -6833,7 +6833,7 @@
        },
        "status": "ok",
        "summary": "75 of 450 dishes fit",
-       "ms": 38,
+       "ms": 37,
        "code": null
       },
       {
@@ -6853,7 +6853,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 25 min, all checks passed",
-       "ms": 26,
+       "ms": 27,
        "code": null
       }
      ],
@@ -6862,8 +6862,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 264,
-     "first_text_ms": 242,
+     "latency_ms": 188,
+     "first_text_ms": 165,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6888,7 +6888,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -6899,7 +6899,7 @@
        },
        "status": "ok",
        "summary": "60 of 450 dishes fit",
-       "ms": 33,
+       "ms": 38,
        "code": null
       },
       {
@@ -6928,8 +6928,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 176,
-     "first_text_ms": 156,
+     "latency_ms": 189,
+     "first_text_ms": 169,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6954,7 +6954,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 40,
+       "ms": 34,
        "code": null
       },
       {
@@ -6965,7 +6965,7 @@
        },
        "status": "ok",
        "summary": "187 of 450 dishes fit",
-       "ms": 38,
+       "ms": 36,
        "code": null
       },
       {
@@ -6977,7 +6977,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 43,
+       "ms": 33,
        "code": null
       },
       {
@@ -6985,7 +6985,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 28 min, all checks passed",
-       "ms": 26,
+       "ms": 24,
        "code": null
       }
      ],
@@ -6994,8 +6994,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 204,
-     "first_text_ms": 180,
+     "latency_ms": 179,
+     "first_text_ms": 159,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7016,7 +7016,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 57,
+       "ms": 49,
        "code": null
       }
      ],
@@ -7025,8 +7025,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 114,
-     "first_text_ms": 89,
+     "latency_ms": 96,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -7083,7 +7083,7 @@
        "args": {},
        "status": "ok",
        "summary": "veg, 1 allergens",
-       "ms": 26,
+       "ms": 25,
        "code": null
       }
      ],
@@ -7092,8 +7092,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 81,
-     "first_text_ms": 57,
+     "latency_ms": 75,
+     "first_text_ms": 54,
      "orders": 0,
      "components": [],
      "cart": []
@@ -7146,7 +7146,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 33,
        "code": null
       },
       {
@@ -7157,7 +7157,7 @@
        },
        "status": "ok",
        "summary": "1 restaurants",
-       "ms": 43,
+       "ms": 134,
        "code": null
       },
       {
@@ -7167,7 +7167,7 @@
        },
        "status": "ok",
        "summary": "21 of 475 dishes fit",
-       "ms": 37,
+       "ms": 38,
        "code": null
       },
       {
@@ -7179,7 +7179,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹126",
-       "ms": 34,
+       "ms": 38,
        "code": null
       },
       {
@@ -7187,7 +7187,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹126, 30 min, all checks passed",
-       "ms": 26,
+       "ms": 28,
        "code": null
       }
      ],
@@ -7196,8 +7196,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 223,
-     "first_text_ms": 202,
+     "latency_ms": 322,
+     "first_text_ms": 299,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7250,7 +7250,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 30,
        "code": null
       },
       {
@@ -7261,7 +7261,7 @@
        },
        "status": "ok",
        "summary": "1 restaurants",
-       "ms": 45,
+       "ms": 44,
        "code": null
       },
       {
@@ -7271,7 +7271,7 @@
        },
        "status": "ok",
        "summary": "19 of 475 dishes fit",
-       "ms": 125,
+       "ms": 38,
        "code": null
       },
       {
@@ -7283,7 +7283,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹228",
-       "ms": 52,
+       "ms": 32,
        "code": null
       },
       {
@@ -7291,7 +7291,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹228, 40 min, all checks passed",
-       "ms": 37,
+       "ms": 25,
        "code": null
       }
      ],
@@ -7300,8 +7300,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 353,
-     "first_text_ms": 326,
+     "latency_ms": 220,
+     "first_text_ms": 199,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7359,7 +7359,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 57,
+       "ms": 33,
        "code": null
       },
       {
@@ -7370,7 +7370,7 @@
        },
        "status": "ok",
        "summary": "0 restaurants",
-       "ms": 58,
+       "ms": 41,
        "code": null
       },
       {
@@ -7380,7 +7380,7 @@
        },
        "status": "ok",
        "summary": "18 restaurants",
-       "ms": 50,
+       "ms": 36,
        "code": null
       },
       {
@@ -7390,7 +7390,7 @@
        },
        "status": "ok",
        "summary": "21 of 450 dishes fit",
-       "ms": 42,
+       "ms": 37,
        "code": null
       },
       {
@@ -7400,7 +7400,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 46,
+       "ms": 34,
        "code": null
       },
       {
@@ -7410,7 +7410,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 48,
+       "ms": 113,
        "code": null
       }
      ],
@@ -7419,8 +7419,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 366,
-     "first_text_ms": 344,
+     "latency_ms": 347,
+     "first_text_ms": 326,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7470,7 +7470,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 38,
+       "ms": 32,
        "code": null
       },
       {
@@ -7480,7 +7480,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 56,
+       "ms": 36,
        "code": null
       },
       {
@@ -7492,7 +7492,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 56,
+       "ms": 32,
        "code": null
       },
       {
@@ -7500,7 +7500,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 30,
+       "ms": 25,
        "code": null
       }
      ],
@@ -7509,8 +7509,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 235,
-     "first_text_ms": 210,
+     "latency_ms": 181,
+     "first_text_ms": 159,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7529,8 +7529,8 @@
      "output_tokens": 16,
      "cost_usd": 0.00044709999999999997,
      "understanding": "llm",
-     "latency_ms": 1338,
-     "first_text_ms": 1313,
+     "latency_ms": 1521,
+     "first_text_ms": 1497,
      "orders": 0,
      "components": [
       "QuickReplies"
@@ -7561,7 +7561,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 36,
+       "ms": 38,
        "code": null
       },
       {
@@ -7573,7 +7573,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 31,
+       "ms": 32,
        "code": null
       },
       {
@@ -7590,8 +7590,8 @@
      "output_tokens": 25,
      "cost_usd": 0.0004696,
      "understanding": "llm",
-     "latency_ms": 1199,
-     "first_text_ms": 1180,
+     "latency_ms": 2648,
+     "first_text_ms": 2629,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7610,7 +7610,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 42,
+       "ms": 39,
        "code": null
       },
       {
@@ -7629,8 +7629,8 @@
      "output_tokens": 16,
      "cost_usd": 0.0004462,
      "understanding": "llm",
-     "latency_ms": 3915,
-     "first_text_ms": 3895,
+     "latency_ms": 2193,
+     "first_text_ms": 2173,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7648,7 +7648,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 35,
+       "ms": 33,
        "code": null
       },
       {
@@ -7658,7 +7658,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 122,
+       "ms": 39,
        "code": null
       }
      ],
@@ -7667,8 +7667,8 @@
      "output_tokens": 16,
      "cost_usd": 0.0004465,
      "understanding": "llm",
-     "latency_ms": 1238,
-     "first_text_ms": 1217,
+     "latency_ms": 2629,
+     "first_text_ms": 2609,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7720,7 +7720,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 54,
+       "ms": 39,
        "code": null
       },
       {
@@ -7730,7 +7730,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 152,
+       "ms": 43,
        "code": null
       }
      ],
@@ -7739,8 +7739,8 @@
      "output_tokens": 24,
      "cost_usd": 0.0004677,
      "understanding": "llm",
-     "latency_ms": 4892,
-     "first_text_ms": 4865,
+     "latency_ms": 6391,
+     "first_text_ms": 6372,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7795,7 +7795,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 64,
+       "ms": 34,
        "code": null
       },
       {
@@ -7805,7 +7805,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 141,
+       "ms": 37,
        "code": null
       },
       {
@@ -7817,7 +7817,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 37,
+       "ms": 32,
        "code": null
       },
       {
@@ -7825,7 +7825,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 30,
+       "ms": 26,
        "code": null
       }
      ],
@@ -7834,8 +7834,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 329,
-     "first_text_ms": 309,
+     "latency_ms": 183,
+     "first_text_ms": 162,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -7854,7 +7854,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 31,
+       "ms": 29,
        "code": null
       },
       {
@@ -7871,8 +7871,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 96,
-     "first_text_ms": 78,
+     "latency_ms": 90,
+     "first_text_ms": 73,
      "orders": 0,
      "components": [],
      "cart": [
@@ -7922,8 +7922,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 50,
-     "first_text_ms": 34,
+     "latency_ms": 45,
+     "first_text_ms": 28,
      "orders": 0,
      "components": [],
      "cart": []
@@ -7986,7 +7986,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 45,
+       "ms": 37,
        "code": null
       },
       {
@@ -7998,7 +7998,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 44,
+       "ms": 33,
        "code": null
       },
       {
@@ -8006,7 +8006,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 32,
+       "ms": 25,
        "code": null
       }
      ],
@@ -8015,8 +8015,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 208,
-     "first_text_ms": 186,
+     "latency_ms": 179,
+     "first_text_ms": 159,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -8037,7 +8037,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 43,
+       "ms": 46,
        "code": null
       }
      ],
@@ -8046,8 +8046,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 91,
-     "first_text_ms": 73,
+     "latency_ms": 98,
+     "first_text_ms": 77,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8067,7 +8067,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 44,
+       "ms": 43,
        "code": null
       },
       {
@@ -8075,7 +8075,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 27,
+       "ms": 26,
        "code": null
       }
      ],
@@ -8084,8 +8084,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 126,
-     "first_text_ms": 107,
+     "latency_ms": 127,
+     "first_text_ms": 106,
      "orders": 1,
      "components": [
       "ConfirmationPanel"
@@ -8152,7 +8152,7 @@
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 37,
+       "ms": 36,
        "code": null
       },
       {
@@ -8164,7 +8164,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 34,
+       "ms": 31,
        "code": null
       },
       {
@@ -8172,7 +8172,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 26,
+       "ms": 24,
        "code": null
       }
      ],
@@ -8181,8 +8181,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 157,
+     "latency_ms": 172,
+     "first_text_ms": 152,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -8203,7 +8203,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 43,
        "code": null
       }
      ],
@@ -8212,8 +8212,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 74,
+     "latency_ms": 90,
+     "first_text_ms": 71,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8227,7 +8227,7 @@
       {
        "name": "cancel_order",
        "args": {
-        "order_id": "ord_bf1f704558a4bd8b"
+        "order_id": "ord_3ab60a47a9aa31cb"
        },
        "status": "ok",
        "summary": "CANCELLED",
@@ -8240,8 +8240,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 84,
-     "first_text_ms": 66,
+     "latency_ms": 85,
+     "first_text_ms": 64,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8298,7 +8298,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 35,
        "code": null
       },
       {
@@ -8309,7 +8309,7 @@
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 42,
+       "ms": 119,
        "code": null
       }
      ],
@@ -8318,8 +8318,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 128,
-     "first_text_ms": 109,
+     "latency_ms": 203,
+     "first_text_ms": 184,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"

@@ -576,6 +576,8 @@ def combine(grammar: Turn, model: Turn) -> Turn:
         out.prefer = None  # "something nice" is not a request for the top-rated dish; ask instead
     if out.intent == "browse" and grammar.intent != "browse":  # "jain food, gluten free" wants food, not a catalogue
         out.intent = "refine" if grammar.intent == "refine" else "order"
+    if grammar.intent == "add" and out.intent in ("order", "browse", "refine"):   # they said "add", not "instead"
+        out.intent = "add"
     if out.intent in ("cancel_order", "clear_cart") and grammar.intent != out.intent:
         return Turn(notes=["did_you_mean_" + out.intent])
     return out

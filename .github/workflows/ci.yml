@@ -26,6 +26,7 @@ jobs:
       - name: Evaluate the agent on all 40 intents
         run: |
           uv run uvicorn app.main:app --port 8000 --log-level warning &
+          trap 'kill $!; wait' EXIT  # left running, it holds uv's cache lock and the clean-up step fails
           for i in $(seq 60); do curl -sf localhost:8000/api/health && break || sleep 1; done
           uv run python ../evals/run.py
   frontend:

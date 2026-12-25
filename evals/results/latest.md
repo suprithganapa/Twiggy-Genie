@@ -1,6 +1,6 @@
-# Evaluation run run_b0e69524f69a
+# Evaluation run run_2e1ceaf3c7e4
 
-2026-12-25T11:24:12+00:00, build `f1cdc06c7f`. Language understanding: **llm+grammar** (gemini-3.5-flash-lite, mode `hybrid`).
+2026-12-25T12:45:44+00:00, build `cec6792f4b`. Language understanding: **llm+grammar** (gemini-3.5-flash-lite, mode `hybrid`).
 
 | Metric | Result |
 | --- | --- |
@@ -9,7 +9,7 @@
 | Diet / allergen / restaurant / budget violations | 0 / 0 / 0 / 0 |
 | Orders without approval | 0 |
 | Tool calls per turn / per case | 2.38 / 5.3 |
-| Turn latency p50 / p95 | 128 ms / 366 ms |
+| Turn latency p50 / p95 | 145 ms / 358 ms |
 | Tokens in / out | 8137 / 129 |
 | Turns read by | 119 grammar, 6 llm |
 | Cost per case | $4.9e-05 |

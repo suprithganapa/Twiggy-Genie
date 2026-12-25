@@ -1,5 +1,6 @@
 """The agent, end to end over HTTP: chat stream -> LangGraph -> real MCP client -> commerce."""
 
+import asyncio
 import json
 import re
 import time
@@ -9,10 +10,12 @@ import httpx
 import pytest
 from conftest import DISHES, RESTAURANTS, Shopper
 
+from app import orders
 from app.agent import graph, llm
 from app.agent.nlu import DISH_WORDS, Turn, combine, parse, sanitize
+from app.api.deps import client_ip
 from app.catalog import words
-from app.config import settings
+from app.config import database_address, settings
 
 
 class Chat:
@@ -490,3 +493,105 @@ async def test_public_endpoints_are_rate_limited(base_url):
     async with httpx.AsyncClient(base_url=base_url) as web:
         codes = [(await web.post("/api/read", json={"text": "dosa"})).status_code for _ in range(125)]
         assert codes[0] == 200 and codes[-1] == 429
+
+
+# ---- running in public ----------------------------------------------------------------------
+
+async def test_many_people_can_chat_and_watch_at_once(base_url):
+    """Found rehearsing the deployment: each open reply kept a database connection, so 30 at once stopped the site."""
+    async with httpx.AsyncClient(base_url=base_url, timeout=60, limits=httpx.Limits(max_connections=200)) as web:
+        profile = {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 900}
+        tokens = [(await web.post("/api/eval/token", json=profile)).json()["token"] for _ in range(40)]
+
+        async def chat_once(token):
+            r = await web.post("/api/chat", json={"message": "spicy veg under 300"},
+                               headers={"Authorization": f"Bearer {token}"})
+            return "ConfirmationPanel" in r.text
+        assert all(await asyncio.gather(*map(chat_once, tokens)))
+
+        table = (await web.post("/api/groups", json={"me": {"name": "Host", "diet": "veg", "allergens": [], "budget": 900}},
+                                headers={"Authorization": f"Bearer {tokens[0]}"})).json()
+        opened = []
+
+        async def watch():
+            async with web.stream("GET", f"/api/groups/{table['group_id']}/stream",
+                                  headers={"X-Seat-Token": table["seat_token"]}) as r:
+                async for line in r.aiter_lines():
+                    if line.startswith("event: group"):
+                        opened.append(1)
+        watchers = [asyncio.create_task(watch()) for _ in range(45)]
+        for _ in range(60):
+            await asyncio.sleep(0.25)
+            if len(opened) == 45:
+                break
+        healthy = await web.get("/api/health", timeout=5)
+        for w in watchers:
+            w.cancel()
+        await asyncio.gather(*watchers, return_exceptions=True)
+        assert len(opened) == 45 and healthy.status_code == 200
+
+
+async def test_large_requests_are_refused(base_url):
+    async def endless():
+        for _ in range(40):
+            yield b"x" * 10_000
+    async with httpx.AsyncClient(base_url=base_url) as web:
+        assert (await web.post("/api/read", content=b"x" * 300_000)).status_code == 413
+        assert (await web.post("/api/read", content=endless())).status_code in (400, 413)  # cut off either way
+        assert (await web.post("/mcp", content=b"x" * 300_000)).status_code == 413
+
+
+def test_callers_are_told_apart_by_the_proxy_header(monkeypatch):
+    def seen(headers):
+        return client_ip(SimpleNamespace(headers=headers, client=SimpleNamespace(host="10.0.0.1")))
+    assert seen({"x-real-ip": "1.2.3.4"}) == "10.0.0.1"         # not trusted unless configured
+    monkeypatch.setattr(settings, "client_ip_header", "x-real-ip")
+    assert seen({"x-real-ip": "1.2.3.4", "x-forwarded-for": "6.6.6.6"}) == "1.2.3.4" and seen({}) == "10.0.0.1"
+    assert seen({"x-real-ip": "2001:db8::1"}) == seen({"x-real-ip": "2001:db8::ffff"}) != seen({"x-real-ip": "2001:db9::1"})
+
+
+async def test_the_daily_model_allowance_stops_calls(monkeypatch):
+    calls = []
+
+    def handler(_):
+        calls.append(1)
+        return reply({"intent": "order", "query": "dosa"})
+    monkeypatch.setattr(llm, "_spent", ("", 0))
+    monkeypatch.setattr(llm, "_resume_at", 0.0)
+    monkeypatch.setattr(settings, "llm_max_calls_per_day", 2)
+    for _ in range(2):
+        await llm.understand("dosa", "empty", httpx.MockTransport(handler))
+    with pytest.raises(llm.LLMUnavailable):
+        await llm.understand("dosa", "empty", httpx.MockTransport(handler))
+    assert len(calls) == 2
+
+
+def test_database_addresses_from_hosts():
+    neon = "postgresql://u:p%40w@ep-cool-1-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    assert database_address(neon) == ("postgresql+asyncpg://u:p%40w@ep-cool-1.c-2.ap-southeast-1.aws.neon.tech/neondb", "verify")
+    assert database_address("postgres://u:p@db:5432/x?sslmode=require") == ("postgresql+asyncpg://u:p@db:5432/x", "require")
+    assert database_address("postgresql://u:p@a-pooler.internal/x") == ("postgresql+asyncpg://u:p@a-pooler.internal/x", "")
+
+
+async def test_the_simulator_sleeps_until_an_order_needs_it(monkeypatch):
+    """On a serverless database every query costs compute time, so an idle site must not make any."""
+    ticks, due = [], None
+
+    async def tick():
+        ticks.append(1)
+        return due
+    monkeypatch.setattr(orders, "simulator_tick", tick)
+    task = asyncio.create_task(orders.run_simulator())
+    await asyncio.sleep(1.5)
+    assert len(ticks) == 1
+    due = orders.now()
+    orders._placed()
+    await asyncio.sleep(1.5)
+    assert len(ticks) == 3      # at once, then a second later because a step is due
+    task.cancel()
+
+
+async def test_liveness_needs_no_database(base_url):
+    async with httpx.AsyncClient(base_url=base_url) as web:
+        assert (await web.get("/api/live")).json() == {"status": "ok"}
+        assert (await web.head("/api/live")).status_code == 200     # what most uptime monitors send

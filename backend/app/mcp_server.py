@@ -17,10 +17,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import carts, catalog, memory, orders
 from .accounts import Diet, UserContext, load_context
+from .config import settings
 from .db import Session
 from .errors import DomainError
 from .optimizer import Craving, optimize
-from .security import resolve_token
+from .security import limiter, resolve_token
 from .shield import restrictions_of
 from .telemetry import audit, record_tool
 
@@ -430,6 +431,49 @@ mcp_app = server.streamable_http_app(
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
 
+class TooLarge(Exception):
+    pass
+
+
+async def refuse(send: Any, status: int, code: str, message: str, *headers: tuple[bytes, bytes]) -> None:
+    await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", b"application/json"),
+                                                                           *headers]})
+    await send({"type": "http.response.body", "body": json.dumps({"error": code, "message": message}).encode()})
+
+
+class BodyLimit:
+    """Nothing here needs a large request, so none is read into memory. Covers bodies that do not state their size."""
+
+    def __init__(self, app: Any):
+        self.app = app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        size, started = 0, False
+        stated = dict(scope["headers"]).get(b"content-length", b"0")
+
+        async def counted() -> Any:
+            nonlocal size
+            message = await receive()
+            size += len(message.get("body", b""))
+            if size > settings.max_body_bytes:
+                raise TooLarge
+            return message
+
+        async def tracked(message: Any) -> None:
+            nonlocal started
+            started = True
+            await send(message)
+        try:
+            if stated.isdigit() and int(stated) > settings.max_body_bytes:
+                raise TooLarge
+            await self.app(scope, counted, tracked)
+        except TooLarge:
+            if not started:
+                await refuse(send, 413, "too_large", "That request is too large.")
+
+
 class McpGateway:
     """Sends /mcp to the MCP app once the bearer token is verified, and everything else to the web app."""
 
@@ -446,10 +490,12 @@ class McpGateway:
             async with Session() as db:
                 found = await resolve_token(db, raw.strip())
         if not found or found[1] == "web":  # browser session tokens are not MCP credentials
-            body = json.dumps({"error": "unauthorized", "message": "Send 'Authorization: Bearer <token>'. "
-                               "Get a test token from POST /api/eval/token."}).encode()
-            await send({"type": "http.response.start", "status": 401, "headers": [
-                (b"content-type", b"application/json"), (b"www-authenticate", b'Bearer realm="twiggy-genie"')]})
-            return await send({"type": "http.response.body", "body": body})
+            return await refuse(send, 401, "unauthorized", "Send 'Authorization: Bearer <token>'. Get a test token from "
+                                "POST /api/eval/token.", (b"www-authenticate", b'Bearer realm="twiggy-genie"'))
+        if found[1] != "agent":     # Genie's own calls are bounded by the chat limit
+            try:
+                limiter.check(f"mcpcalls:{found[0].id}", settings.mcp_calls_per_minute)
+            except DomainError as e:
+                return await refuse(send, 429, "rate_limited", e.message, (b"retry-after", b"10"))
         scope = scope | {"path": "/mcp", "raw_path": b"/mcp", "twiggy_user": (found[0].id, found[1])}
         await mcp_app(scope, receive, send)

@@ -125,6 +125,7 @@ async def place(group_id: str, body: Place, user: CurrentUser, db: Db, seat: Sea
 @router.get("/{group_id}/stream")
 async def stream(group_id: str, request: Request, db: Db, seat: SeatToken = None) -> StreamingResponse:
     await groups.enter(db, group_id, seat)
+    await db.commit()  # an open table must not keep a database connection
 
     async def events() -> AsyncIterator[str]:
         last: tuple[Any, ...] | None = None

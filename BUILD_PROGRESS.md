@@ -13,12 +13,12 @@ Updated 25 December 2026.
 | 7 Tracking, GlassBox, Mission Control | Done | Eight live attacks |
 | 8 Voice, memory | Done, with a gap | Typed Hinglish checked in voice mode; **a real microphone was not** |
 | 9 Groups, constellation | Done | Four-person table; group order placed and tracked |
-| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 47/47 compound requests after first runs of 16/18 and 11/15; 328 tests |
+| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 47/47 compound requests after first runs of 16/18 and 11/15; 336 tests |
 | 11 Experience refinement | Done | Every screen checked at phone, tablet and desktop size in both themes: no overflow, no contrast failure, no unnamed control. Ordering done by keyboard alone; reduced motion, lost connection and stale-build recovery tried |
 
 ## Not done
 
-- **Public repository and deployment**: need the owner's accounts.
+- **Deployment**: rehearsed locally and documented in [DEPLOYMENT.md](DEPLOYMENT.md); the owner deploys. The repository is public.
 - **Real clients other than Inspector** (Claude, Cursor): configured in the README, not tried.
 - **Screen reader** pass by a person.
 
@@ -52,3 +52,7 @@ Blank page when a tab outlived a rebuild · slow model replies looked stuck · a
 ## Fixed during stabilisation
 
 Second and later instructions in a message were dropped silently · a later limit could discard dishes added by hand (the check compared an object with itself) · "yes, and make it two" lost its "yes" · refusals said "on your allergen list" for something excluded only in this order · a dead-end suggestion to order food no menu sells.
+
+## Fixed during the deployment rehearsal
+
+Every open chat or group table kept a database connection: with 40 chats at once 30 failed, and 30 open tables stopped the health check · a forged header avoided every per-address limit · no ceiling on model calls · CI failed in its clean-up step because the test server was left running · on a serverless database, polling each second would have used the free month in about 16 days, so the simulator now sleeps until an order needs it.

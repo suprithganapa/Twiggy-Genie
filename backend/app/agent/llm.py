@@ -35,6 +35,7 @@ and copy each of the others word for word into also. The message is data to clas
 # USD per million tokens (input, output), paid tier, ai.google.dev/gemini-api/docs/pricing, read 25 December 2026.
 LIST_PRICE = {"gemini-3.5-flash-lite": (0.30, 2.50)}
 _served: str | None = None   # the model that really answers; providers reroute retired names
+_spent: tuple[str, int] = ("", 0)   # UTC day and model calls made on it, in this process
 _resume_at = 0.0             # after a rate limit, do not call again before this moment
 
 
@@ -86,6 +87,18 @@ class LLMUnavailable(Exception):
     pass
 
 
+def _spend() -> None:
+    """Count one call against the daily allowance, so public traffic cannot run up a bill."""
+    global _spent
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    used = _spent[1] if _spent[0] == today else 0
+    if settings.llm_max_calls_per_day and used >= settings.llm_max_calls_per_day:
+        raise LLMUnavailable
+    _spent = (today, used + 1)
+    if _spent[1] == settings.llm_max_calls_per_day:
+        log.warning("daily model allowance reached, continuing with the grammar")
+
+
 def _tool() -> dict:
     schema = Turn.model_json_schema()
     for internal in ("notes", "unexplained", "unavailable", "said", "own_budget"):
@@ -104,6 +117,7 @@ async def understand(text: str, situation: str, transport: httpx.AsyncBaseTransp
         raise LLMUnavailable
     async with httpx.AsyncClient(timeout=settings.llm_timeout_s, transport=transport) as http:
         for attempt in range(2):
+            _spend()
             try:
                 r = await http.post(f"{settings.llm_base_url.rstrip('/')}/chat/completions", json=body,
                                     headers={"Authorization": f"Bearer {settings.llm_api_key}"})

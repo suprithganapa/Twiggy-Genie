@@ -1,9 +1,10 @@
 import asyncio
 
+import asyncpg
 from alembic import context
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.exc import DBAPIError
 
-from app.config import settings
+from app.db import engine
 from app.models import Base
 
 
@@ -14,8 +15,22 @@ def run(connection):
         context.run_migrations()
 
 
+async def until_ready(engine, seconds=90):
+    """On a first deployment the database, or its private address, can appear a little after this container."""
+    for left in range(seconds // 3, -1, -1):
+        try:
+            async with engine.connect():
+                return
+        except (OSError, asyncpg.CannotConnectNowError, asyncpg.ConnectionDoesNotExistError, DBAPIError) as e:
+            cause = getattr(e, "orig", None) or e
+            if not left or "InvalidPassword" in type(cause).__name__ + str(cause) or "password auth" in str(cause):
+                raise
+            print(f"Waiting for the database ({type(cause).__name__})", flush=True)
+            await asyncio.sleep(3)
+
+
 async def main():
-    engine = create_async_engine(settings.database_url)
+    await until_ready(engine)
     async with engine.connect() as connection:
         await connection.run_sync(run)
         await connection.commit()

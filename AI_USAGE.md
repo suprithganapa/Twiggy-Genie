@@ -21,7 +21,9 @@ This project was built with heavy AI assistance. This log says what the AI did, 
 | 14:47 to 15:16 | A local commit without challenge files or private notes, under the author's GitHub identity | Made the first commit, then amended it four times before anything was published | Scan of the full history | `a9d4952` |
 | 15:20 | A final design and experience pass | Reworked the screens, added licensed photographs and two public read-only endpoints | Browser checks at several sizes in both themes | `8dac3bf` |
 | 16:05 | Fix messages that hold several instructions; a last production check | Wrote test cases first, recorded the failing baseline, rebuilt the handling | 328 tests, 47 compound cases, fresh clone and image | `1c905b4` |
-| 17:09 | The author takes over all commits and pushes; keep an AI usage log | Wrote this log | Compared with the session record and Git | by the author |
+| 17:09 | The author takes over all commits and pushes; keep an AI usage log | Wrote this log | Compared with the session record and Git | `d9442f6`, by the author |
+| 17:16 | A production readiness audit for Railway, with fixes for real blockers | Rehearsed the image behind HTTPS, fixed what broke, wrote [DEPLOYMENT.md](DEPLOYMENT.md) | 333 tests, requirements audit over HTTPS, load probes, two secret scanners | by the author |
+| 17:54 | Move the plan to free hosting: Render and Neon | Read both hosts' limits, stopped idle database use, rehearsed at 0.1 CPU, rewrote [DEPLOYMENT.md](DEPLOYMENT.md) | 336 tests, 40/40 and 16/16, 47/47, requirements audit over HTTPS at 0.1 CPU | by the author |
 
 The AI ran every commit up to `1c905b4`, at the author's request, and each carries a `Co-Authored-By: Claude` line. Because `a9d4952` was amended, its author time (14:52) is earlier than its commit time (15:16). Later commits are made by the author, and may still contain AI-written code; this log will say so.
 

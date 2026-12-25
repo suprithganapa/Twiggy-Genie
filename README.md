@@ -97,17 +97,17 @@ End to end through the real agent and the real MCP endpoint, 25 December 2026. `
 | Orders without approval | **0** | 0 | 0 |
 | Messages read by the model | 6 of 125 | 69 of 125 | 0 |
 | Tool calls per turn | 2.38 | 2.36 | 2.34 |
-| Turn latency p50 / p95 | **128 ms / 366 ms** | 1,090 ms / 2,311 ms | 345 ms / 640 ms |
+| Turn latency p50 / p95 | **145 ms / 358 ms** | 1,090 ms / 2,311 ms | 345 ms / 640 ms |
 | Cost per case, at list price | $0.00005 | $0.0005 | $0 |
 | [14 awkward phrasings](evals/phrasing.py) understood | **12** | 12 | 4 |
 | [47 compound requests](evals/compound.py), several instructions each | **47** | not run | not run |
-| Build | `f1cdc06c7f` | `c2954d5a02` | `69aa47ad41` |
+| Build | `cec6792f4b` | `c2954d5a02` | `69aa47ad41` |
 
 - **The compound score is after fixes.** Before this work 8 of the first 32 passed. On their first run, two sets the code had not seen scored 16 of 18 and 11 of 15. [Details](EVALUATION.md#several-instructions-in-one-message).
 - **Model:** `gemini-3.5-flash-lite`. The always-on run requested `gemini-2.5-flash`, which Google has retired and routes there.
 - **Do not compare the latency of hybrid and grammar.** They ran at different paces on one laptop: the grammar run sent messages as fast as it could. Hybrid is not faster than the grammar.
 - **These are results after fixes.** The first live run scored 36/40 and 15/16. [EVALUATION.md](EVALUATION.md) says what went wrong.
-- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 328 backend tests pass; they never call a model.
+- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 336 backend tests pass; they never call a model.
 
 ```bash
 cd backend && uv run pytest -q -n 4            # tests
@@ -129,7 +129,7 @@ uv run python ../evals/compound.py --rpm 13    # several instructions in one mes
 
 ## Deploy
 
-`railway.json` and `render.yaml` are included. Provide `DATABASE_URL` (PostgreSQL) and set `SECURE_COOKIES=true`. Health check: `/api/health`. The image has been built and booted against an empty database locally; it has not yet been deployed to either host.
+[DEPLOYMENT.md](DEPLOYMENT.md) has exact steps for a free deployment, Render for the app and Neon for PostgreSQL: settings, limits, checks and what to do when something fails. It was rehearsed locally with the free plans' 0.1 CPU and 512 MB, behind HTTPS. The latencies above were measured on a laptop; at 0.1 CPU one chat takes about 4 s.
 
 ## Known limits
 

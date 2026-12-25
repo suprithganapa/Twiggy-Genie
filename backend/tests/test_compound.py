@@ -8,7 +8,7 @@ import pytest
 from conftest import DISHES, RESTAURANTS
 from test_agent import Chat
 
-from app.agent.nlu import parse
+from app.agent.nlu import Turn, combine, parse
 from app.agent.plan import fold, read, resolve, split
 
 
@@ -274,3 +274,10 @@ def test_yes_to_an_approval_plus_a_change_is_not_an_approval(table):
         c(text)
         assert "place_order" not in c.tools and not c.orders() and "ConfirmationPanel" in c.shown
     assert holds(c) == {DOSA: 2}
+
+
+def test_the_word_add_outranks_the_model():
+    """One live run read "add an idli, also a coffee" as a new order and offered to replace the cart."""
+    grammar = parse("add an idli, also a coffee, and keep everything under 900")
+    merged = combine(grammar, Turn(intent="order", query="idli"))
+    assert (merged.intent, merged.query, merged.max_total) == ("add", "idli", 900)

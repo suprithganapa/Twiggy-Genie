@@ -5,11 +5,13 @@ cannot produce a 256-bit secret that this module never issued. `place` re-derive
 database under row locks, so the only thing a caller can influence is *which* valid preview it redeems.
 """
 
+import asyncio
+import logging
 import secrets
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .accounts import UserContext
@@ -21,6 +23,7 @@ from .models import Cart, CartItem, Confirmation, GroupSession, Order, OrderItem
 from .security import digest
 from .shield import Assessment, assess, build_passport, cart_fingerprint
 
+log = logging.getLogger("twiggy")
 LIFECYCLE = ("PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED")
 CANCELLABLE = ("PLACED", "ACCEPTED")  # once the kitchen starts cooking, the order is committed
 
@@ -113,6 +116,7 @@ async def place(db: AsyncSession, ctx: UserContext, confirmation_id: str,
                   delivery_address={"line": ctx.address_line, "city": ctx.city, "lat": ctx.lat, "lng": ctx.lng},
                   placed_at=placed, next_transition_at=placed + timedelta(seconds=settings.sim_accept_after_s))
     db.add(order)
+    event.listen(db.sync_session, "after_commit", _placed, once=True)   # start the simulator once the order is real
     await db.flush()
     db.add_all([OrderItem(order_id=order.id, dish_id=i.dish_id, name=i.dish.name, unit_price_inr=i.dish.price_inr,
                           quantity=i.quantity) for i in items])
@@ -171,13 +175,44 @@ async def advance(db: AsyncSession, o: Order) -> bool:
     return changed
 
 
-async def simulator_tick() -> int:
+_wake: asyncio.Event | None = None
+
+
+def _placed(_: Any = None) -> None:
+    if _wake:
+        _wake.set()
+
+
+async def run_simulator() -> None:
+    """Move orders along when they are due, and sleep in between.
+
+    With nothing on the way it makes no queries at all. A serverless database can then sleep too: polling each second
+    would use up Neon's free monthly hours in about 16 days.
+    """
+    global _wake
+    _wake = asyncio.Event()
+    while True:
+        _wake.clear()
+        try:
+            due = await simulator_tick()
+            wait = None if due is None else max(1.0, (due - now()).total_seconds())
+        except Exception:
+            log.exception("simulator tick failed")
+            wait = 10.0
+        try:
+            await asyncio.wait_for(_wake.wait(), wait)
+        except TimeoutError:
+            pass
+
+
+async def simulator_tick() -> datetime | None:
+    """Apply what is due. Returns when the next step of any order is due, or None if there is none."""
     async with Session.begin() as db:
         due = (await db.scalars(select(Order).where(Order.next_transition_at <= now()).limit(200)
                                 .with_for_update(skip_locked=True, of=Order))).unique().all()
         for o in due:
             await advance(db, o)
-        return len(due)
+        return await db.scalar(select(func.min(Order.next_transition_at)))
 
 
 async def _own_order(db: AsyncSession, ctx: UserContext, order_id: str | None) -> Order:
