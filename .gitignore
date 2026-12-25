@@ -11,12 +11,10 @@ __pycache__/
 .ruff_cache/
 .dev-server.log*
 .claude/
+Claude.md
+MOTION_DESIGN.md
 evals/results/.partial.jsonl
-# Challenge material: no redistribution permission is stated, so it stays local. scripts/get_data.py fetches the dataset.
 /dataset/
 /problem statement/
 /data/*
 !/data/.gitkeep
-# Private working notes
-/Claude.md
-/MOTION_DESIGN.md
