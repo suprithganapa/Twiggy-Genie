@@ -354,6 +354,7 @@ async def optimize_meal(
                                                      "replaces query, portions and dish_count")] = None,
     exclude_dish_ids: Annotated[list[str] | None, Field(max_length=100)] = None,
     exclude_words: Annotated[list[str] | None, Field(max_length=5, description="Skip dishes named with these")] = None,
+    exclude_restaurant_ids: Annotated[list[str] | None, Field(max_length=20)] = None,
 ) -> Annotated[CallToolResult, OptimizeOut]:
     """Best valid meals under the constraints (fastest, cheapest, top rated, balanced). If nothing fits, returns the
     smallest changes that would work. Never proposes relaxing diet or allergens."""
@@ -367,7 +368,8 @@ async def optimize_meal(
                           max_eta_minutes or limits.get("max_eta_minutes"), min_rating, portions, dish_count,
                           tuple(exclude_dish_ids or ()), tuple(exclude_words or ()),
                           tuple((d.query, d.quantity) for d in dishes or ()))
-        return optimize(await catalog.city_offers(db, u), restrictions_of(u, limits), craving,
+        offers = [o for o in await catalog.city_offers(db, u) if o.dish.restaurant_id not in (exclude_restaurant_ids or ())]
+        return optimize(offers, restrictions_of(u, limits), craving,
                         await memory.taste(db, u)).view()
     return await run("optimize_meal", ctx, go, OptimizeOut)
 

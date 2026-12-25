@@ -32,6 +32,9 @@ stateDiagram-v2
   Understand --> Clarify: nothing to act on
   Understand --> Recommend: a craving or a limit
   Understand --> Edit: change, swap, add, remove
+  Understand --> Several: more than one instruction
+  Several --> [*]: a contradiction or an unclear "it", ask and change nothing
+  Several --> Preview: every change made, one new approval
   Understand --> Place: a yes to a pending approval
   Recommend --> Negotiate: nothing fits
   Negotiate --> Recommend: person accepts a change
@@ -46,6 +49,7 @@ stateDiagram-v2
 - **Understanding** produces a typed `Turn`. A grammar reads English and Hinglish first. A configured model reads the message too, when the grammar doubts its own reading (`hybrid`, see `is_unsure`) or always (`always`), and can fill in that schema and nothing else.
 - **Two readings, one meaning.** The model decides taste and intent. Limits and exclusions found by either reader stand. An empty reading never erases a real one. A model alone cannot approve, cancel or empty anything; Genie asks first.
 - **Ask or act.** Act when there is at least one usable constraint: a draft is free to change. Ask when there is nothing to go on, when "that one" could mean two things, or when acting would discard something the person picked by hand.
+- **Several instructions** ([plan.py](backend/app/agent/plan.py)). A message is *split* into instructions, limits are *folded* into the order, and every "it" is *resolved* against the cart before anything changes. Then the changes run in a fixed order (remove, count, swap, move, add) through the same tools as single edits, with one preview at the end. A question holds the whole message until it is answered. Anything not done is named. Splitting, folding and resolving are pure functions; at most two unclear parts go to the model.
 - **Limits belong to the order, not the chat.** A new conversation, another MCP client and the web catalogue all inherit the limits on the cart. Exclusions only grow.
 - Turns have a tool-call cap, timeouts and bounded retries. If the model fails or is rate limited, the grammar carries on at once and the model is left alone until the provider's stated retry time.
 

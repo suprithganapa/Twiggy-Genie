@@ -1,13 +1,14 @@
 """Genie's state machine (LangGraph).
 
-    understand -> clarify | recommend | edit | checkout | place | track | cancel | usual | inform
+    understand -> clarify | recommend | edit | several | checkout | place | track | cancel | usual | inform
 
 The model, when there is one, only helps `understand`. Every later node is ordinary code acting on tool results, so
 Genie cannot claim something a tool did not return. `place` is reachable from an explicit approval and nowhere else.
 
 Ask or act? Genie acts when the request has at least one usable constraint, because a draft costs nothing until it is
 approved. It asks when there is nothing to act on, when a word points at more than one thing, or when acting would
-throw away work the user did by hand.
+throw away work the user did by hand. A message with several instructions goes to `several` (see plan.py): all of them
+are matched to the cart first, a question comes before any change, and whatever is not done is named in the reply.
 """
 
 import logging
@@ -22,12 +23,13 @@ from langgraph.runtime import Runtime
 
 from ..accounts import UserContext
 from ..allergens import DATASET_ALLERGENS
-from ..catalog import base_name, matches, stem
+from ..catalog import base_name, stem, words
 from ..config import settings
 from ..errors import DomainError
 from . import llm
-from .nlu import VOICE_CONFIRM, Turn, combine, is_unsure, parse
-from .tools import Toolbox
+from .nlu import DISH_WORDS, VOICE_CONFIRM, Turn, Wanted, combine, is_unsure, parse, tidy
+from .plan import COMMANDS, MOST, ORDERS, answer, fold, leading, read, resolve, split
+from .tools import MAX_CALLS_SEVERAL, Toolbox
 
 log = logging.getLogger("twiggy.agent")
 
@@ -47,6 +49,8 @@ class Deps:
     stats: dict[str, Any] = field(default_factory=lambda: {"understanding": "grammar", "input_tokens": 0,
                                                            "output_tokens": 0, "cost_usd": 0.0, "injection": False})
     said: list[str] = field(default_factory=list)
+    hold: bool = False          # more instructions follow, so no preview yet
+    model_calls: int = 0
 
     def say(self, text: str) -> None:
         self.said.append(text)
@@ -64,12 +68,13 @@ class Deps:
 class Genie(TypedDict, total=False):
     text: str
     turn: dict[str, Any]
+    plan: dict[str, Any] | None  # several instructions: {"turns", "unknown", "clash", "answers"}
     # Memory of the conversation, persisted between turns.
     limits: dict[str, Any]       # hard: max_total, max_eta_minutes, exclude_allergens, diet
     craving: dict[str, Any]      # what is being looked for
     options: list[dict[str, Any]]      # meals last shown, in order
     suggestions: list[dict[str, Any]]  # counterfactuals waiting for a yes
-    pending: dict[str, Any] | None     # {"kind": "approval" | "suggestion" | "replace"}
+    pending: dict[str, Any] | None     # {"kind": "approval" | "suggestion" | "replace" | "which"}
     drafted: list[str]           # dish ids Genie put in the cart, so hand-picked items are never discarded silently
     order_id: str | None
     inherited: bool              # limits came from the cart, not from this conversation (first turn only)
@@ -99,18 +104,54 @@ async def understand(s: Genie, runtime: R) -> Genie:
     if d.action:
         d.trace("Understand", f"Button: {d.action['type']}")
         return {"turn": Turn().model_dump()}
-    turn = parse(s["text"])
-    if settings.llm_enabled and turn.intent not in ("confirm", "deny", "override") and \
-            (settings.llm_mode == "always" or is_unsure(s["text"], turn)):
-        situation = f"cart lines: {len(s.get('drafted') or [])}; waiting for: {(s.get('pending') or {}).get('kind')}"
-        try:
-            read, usage = await llm.understand(s["text"], situation)
-            d.stats |= {"understanding": "llm", "input_tokens": usage.input_tokens, "output_tokens":
-                        usage.output_tokens, "cost_usd": usage.cost_usd}
-            turn = combine(turn, read)
-        except llm.LLMUnavailable:
-            d.stats["understanding"] = "grammar_fallback"
-            d.trace("Model", "Model unavailable, continuing with the built-in grammar")
+    waiting = s.get("pending") or {}
+    if waiting.get("kind") == "which":
+        if meant := answer(s["text"], waiting["among"]):
+            plan = waiting["plan"] | {"answers": {**waiting["plan"].get("answers", {}), str(waiting["at"]): meant}}
+            d.stats["intent"] = "several"
+            d.trace("Understand", "That answers which dish was meant")
+            return {"turn": Turn().model_dump(), "plan": plan}
+        s["pending"] = None
+        if parse(s["text"]).intent != "deny":
+            d.say("I have set aside “" + "”, “".join(t["said"] for t in waiting["plan"]["turns"] if t["said"]) + "”.")
+    parts, settle = read(s["text"]), None
+    if waiting.get("kind") in ("replace", "suggestion") and parts[0][1].intent not in ("override", "confirm", "deny"):
+        # "Yes, and make it two": the open question is settled first, then the rest applies to the cart that leaves.
+        first, rest = leading(s["text"])
+        settle = "confirm" if parse(first).intent == "confirm" or REPLACE_YES.fullmatch(first) else \
+            "deny" if parse(first).intent == "deny" or REPLACE_NO.fullmatch(first) else None
+        whole = re.sub(r"[^\w ]", "", s["text"].lower()).strip()
+        only_answer = REPLACE_YES.fullmatch(whole) or REPLACE_NO.fullmatch(whole)
+        after = read(rest) if settle and rest and not only_answer else []
+        if any(t.has_request or t.spice_shift or t.intent in COMMANDS - {"checkout"} for _, t in after) and (settle == "confirm" or any(t.intent in COMMANDS for _, t in after)):
+            parts = after
+        else:
+            settle = None
+    if len(parts) == 1:
+        turn = await with_model(d, s, *parts[0])
+        extra = [parse(a).model_copy(update={"said": a}) for a in turn.also if tidy(a) in tidy(s["text"])
+                 and tidy(a) != tidy(s["text"]).strip(" .!?")]
+        turns = [turn, *(t for t in extra if t.intent in COMMANDS or t.unexplained)] if turn.intent in COMMANDS else [turn]
+    else:
+        turns = []
+        for n, (said, t) in enumerate(parts):    # the model reads at most two of them, and only the doubtful ones
+            asked = n < MOST and d.model_calls < 2
+            turns.append((await with_model(d, s, said, t) if asked else t).model_copy(update={"said": said}))
+    if len(turns) > 1 or settle:
+        reading = fold([t.model_copy(update={"said": t.said or s["text"]}) for t in turns] if settle else turns)
+        if not settle and len(reading.turns) == 1 and not reading.unknown and not reading.clash:
+            turn = reading.turns[0]
+        elif reading.turns or reading.unknown or settle:
+            d.stats["intent"] = "several"
+            limits: dict[str, Any] = {}
+            for t in reading.turns:
+                limits = merge_limits({"limits": limits}, t, d.user.budget_inr)
+            d.trace("Understand", f"{len(turns)} instructions", reader=d.stats["understanding"], constraints=limits,
+                    instructions=[t.said for t in turns], ms=round((time.perf_counter() - started) * 1000, 1))
+            return {"turn": Turn().model_dump(), "plan": reading.model_dump() | {"answers": {}, "settle": settle},
+                    "pending": s.get("pending")}
+        else:
+            turn = Turn(intent="checkout")
     if turn.intent == "confirm" and d.source == "voice" and not VOICE_CONFIRM.fullmatch(
             re.sub(r"[.!?]", "", s["text"].lower()).strip()) and (s.get("pending") or {}).get("kind") == "approval":
         turn = Turn(intent="unknown", notes=["voice_approval"])
@@ -126,13 +167,35 @@ async def understand(s: Genie, runtime: R) -> Genie:
     d.trace("Understand", turn.intent.replace("_", " "), reader=d.stats["understanding"],
             constraints={k: v for k, v in turn.model_dump(exclude_defaults=True).items() if k != "intent"},
             ms=round((time.perf_counter() - started) * 1000, 1))
-    return {"turn": turn.model_dump()}
+    return {"turn": turn.model_dump(), "pending": s.get("pending")}
 
 
+async def with_model(d: Deps, s: Genie, text: str, turn: Turn) -> Turn:
+    """The grammar's reading, with the model's help when the mode calls for it."""
+    if not settings.llm_enabled or turn.intent in ("confirm", "deny", "override") or \
+            settings.llm_mode != "always" and not is_unsure(text, turn):
+        return turn
+    situation = f"cart lines: {len(s.get('drafted') or [])}; waiting for: {(s.get('pending') or {}).get('kind')}"
+    d.model_calls += 1
+    try:
+        reading, usage = await llm.understand(text, situation)
+    except llm.LLMUnavailable:
+        if d.stats["understanding"] != "llm":
+            d.stats["understanding"] = "grammar_fallback"
+        d.trace("Model", "Model unavailable, continuing with the built-in grammar")
+        return turn
+    d.stats |= {"understanding": "llm", "input_tokens": d.stats.get("input_tokens", 0) + usage.input_tokens,
+                "output_tokens": d.stats.get("output_tokens", 0) + usage.output_tokens,
+                "cost_usd": d.stats.get("cost_usd", 0.0) + usage.cost_usd}
+    return combine(turn, reading)
+
+
+ABOUT_CART = re.compile(r"\b(?:it|this|that|these|those|them|my (?:cart|order)|the (?:cart|order|total|dish)|isko|ise)\b")
 REPLACE_YES = re.compile(r"(yes|yeah|yep|ok|okay|sure|haan|ha)? ?(please )?(replace|swap|switch|change)( it| that| them)?( please)?")
 REPLACE_NO = re.compile(r"(no|nope|nahi)? ?(keep|leave) (it|that|mine|my cart|the cart|my order|what i have)( please)?")
 
-Route = Literal["clarify", "recommend", "edit", "checkout", "place", "track", "cancel", "usual", "inform", "accept"]
+Route = Literal["clarify", "recommend", "edit", "checkout", "place", "track", "cancel", "usual", "inform", "accept",
+                "several"]
 
 
 def route(s: Genie, runtime: R) -> Route:
@@ -140,11 +203,13 @@ def route(s: Genie, runtime: R) -> Route:
     if d.action:
         return {"approve": "place", "accept": "accept", "choose": "edit", "add": "edit", "checkout": "checkout",
                 "track": "track", "cancel": "cancel"}[d.action["type"]]
+    if s.get("plan"):
+        return "several"
     match turn.intent:
         case "confirm":
             return {"approval": "place", "suggestion": "accept", "replace": "accept"}.get(pending.get("kind", ""),
                                                                                          "checkout")
-        case "deny" | "override" | "help" | "show_cart" | "clear_cart":
+        case "deny" | "override" | "help" | "show_cart" | "clear_cart" | "keep":
             return "inform"
         case "track":
             return "track"
@@ -154,7 +219,7 @@ def route(s: Genie, runtime: R) -> Route:
             return "usual"
         case "checkout":
             return "checkout"
-        case "set_quantity" | "swap" | "remove" | "add" | "pick":
+        case "set_quantity" | "swap" | "remove" | "add" | "pick" | "change_restaurant":
             return "edit"
     if turn.notes == ["voice_approval"] or turn.notes and turn.notes[0].startswith("did_you_mean_"):
         return "inform"
@@ -165,12 +230,14 @@ def route(s: Genie, runtime: R) -> Route:
 
 # ---- shared steps ---------------------------------------------------------------------------
 
-def merge_limits(s: Genie, turn: Turn) -> dict[str, Any]:
+def merge_limits(s: Genie, turn: Turn, usual_budget: int | None = None) -> dict[str, Any]:
     """Limits accumulate over the conversation. Exclusions only ever grow; the rest change when restated."""
     limits = dict(s.get("limits") or {})
     for key in ("max_total", "max_eta_minutes", "diet"):
         if getattr(turn, key) is not None:
             limits[key] = getattr(turn, key)
+    if turn.own_budget and turn.max_total is None and (cap := limits.get("max_total") or usual_budget):
+        limits["max_total"] = cap
     if turn.exclude_allergens:
         limits["exclude_allergens"] = sorted({*limits.get("exclude_allergens", []), *turn.exclude_allergens})
     return limits
@@ -182,6 +249,8 @@ async def apply_limits(d: Deps, limits: dict[str, Any]) -> dict[str, Any]:
 
 async def offer_approval(d: Deps, s: Genie, lead: str = "") -> Genie:
     """Preview the cart and wait. Nothing is ordered here."""
+    if d.hold:
+        return {}
     try:
         p = await d.tool("preview_order")
     except DomainError as e:
@@ -275,9 +344,11 @@ async def recommend(s: Genie, runtime: R) -> Genie:
     new_subject = bool(turn.query or turn.cuisine or turn.restaurant or turn.dishes or turn.delegated or turn.feast)
     if s.get("inherited") and new_subject:  # a fresh craving gets a fresh budget and deadline, never fewer exclusions
         s["limits"] = {k: v for k, v in s["limits"].items() if k in ("exclude_allergens", "diet")}
-    limits = merge_limits(s, turn)
+    limits = merge_limits(s, turn, d.user.budget_inr)
+    if turn.own_budget and "max_total" not in limits:
+        d.say(NO_BUDGET)
     # A new dish or cuisine replaces the old one. Budget, time and exclusions carry over (they are in `limits`).
-    craving = {} if new_subject else old
+    craving = {} if new_subject else dict(old)
     if turn.query:
         craving["query"] = turn.query
     if turn.cuisine:
@@ -323,8 +394,19 @@ async def recommend(s: Genie, runtime: R) -> Genie:
         craving |= {"restaurant_id": found["exact"]["restaurant_id"], "restaurant_name": found["exact"]["name"]}
 
     refining = not new_subject and bool(cart["items"])
-    if refining and not old and not cart["problems"] and turn.intent == "refine":
-        d.say("Noted.")  # hand-built cart that already satisfies the new limit
+    by_genie = all(i["dish_id"] in (s.get("drafted") or []) for i in cart["items"])
+    # Searching again is right only while the cart is exactly what the last search drafted. Once it holds anything else,
+    # a new search would throw that away.
+    redraft = bool(old and s.get("options")) and {i["dish_id"] for i in cart["items"]} == \
+        {i["dish_id"] for i in s["options"][0]["items"]}
+    taste = turn.min_spice is not None or turn.max_spice is not None or bool(turn.prefer)
+    # "Make it mild" is about the cart. "Spicy veg under 200" describes something new.
+    if refining and not redraft and (turn.spice_shift or taste and turn.intent == "refine" and ABOUT_CART.search(
+            s["text"].lower())):
+        return await carry_out(s, runtime, [turn.model_copy(update={"intent": "swap"})])
+    if refining and not redraft and not taste and turn.intent == "refine" and (by_genie or not cart["problems"]):
+        if not cart["problems"]:
+            d.say("Noted.")  # a cart that was put together piece by piece and already satisfies the new limit
         return {"limits": limits} | await offer_approval(d, s)
 
     out = await optimize(d, s, craving, limits)
@@ -336,7 +418,7 @@ async def recommend(s: Genie, runtime: R) -> Genie:
     options = [meal, *(u for u in out["universes"] if u is not meal)]
     for n, u in enumerate(options):
         u["option"] = n  # what a tap on it, or "the second one", refers to
-    if len(out["universes"]) > 1:
+    if len(out["universes"]) > 1 and not d.hold:
         d.show("FoodUniverse", universes=out["universes"], chosen=meal["universes"][0], valid=out["valid"],
                considered=out["considered"])
     if turn.intent == "browse":
@@ -487,12 +569,6 @@ async def accept(s: Genie, runtime: R) -> Genie:
     return base | {"options": [chosen["example"]]} | await draft(d, s, chosen["example"], meal_reason(chosen["example"]))
 
 
-def locate(target: str | None, cart: dict[str, Any]) -> list[dict[str, Any]]:
-    if not target:
-        return cart["items"] if len(cart["items"]) == 1 else []
-    return [i for i in cart["items"] if matches(target, i["name"])]
-
-
 async def edit(s: Genie, runtime: R) -> Genie:
     d, turn, action = runtime.context, Turn(**s["turn"]), runtime.context.action or {}
     if action.get("type") == "choose" or turn.intent == "pick":
@@ -505,9 +581,11 @@ async def edit(s: Genie, runtime: R) -> Genie:
         await d.tool("add_to_cart", dish_id=action["dish_id"], replace_cart=action.get("replace") or None)
         return await offer_approval(d, s)
 
-    limits = merge_limits(s, turn)
     cart = await d.tool("view_cart")
     if not cart["items"]:
+        if turn.intent in ("add", "set_quantity") and turn.quantity_shift and turn.target:   # "another dosa"
+            turn = Turn(intent="add", query=turn.target, quantity=turn.quantity_shift)
+            s["turn"] = turn.model_dump()
         if turn.intent == "add" and turn.has_request:
             return await recommend(s, runtime)
         if turn.intent == "set_quantity" and (s.get("suggestions") or s.get("options")) and turn.quantity:
@@ -517,59 +595,213 @@ async def edit(s: Genie, runtime: R) -> Genie:
         d.trace("Decide", "Ask: there is nothing in the cart to change")
         d.say({"set_quantity": f"{turn.quantity or 'That many'} of what? Your cart is empty, so tell me which dish.",
                "swap": "Your cart is empty, so there is nothing to swap yet. What are you craving?",
+               "change_restaurant": "Your cart is empty, so there is no restaurant to change yet. What are you craving?",
                "remove": "Your cart is already empty."}.get(turn.intent, "Your cart is empty. Which dish shall I add?"))
         return {}
-    if limits != (s.get("limits") or {}):
+    return await carry_out(s, runtime, [turn])
+
+
+async def several(s: Genie, runtime: R) -> Genie:
+    """More than one instruction in the message, or the answer to a question about one of them."""
+    plan = s["plan"] or {}
+    turns = [Turn(**t) for t in plan["turns"]]
+    if plan.get("clash"):
+        runtime.context.trace("Decide", "Ask: two instructions contradict each other")
+        runtime.context.say(f"{plan['clash']} I have not changed anything yet.")
+        return {"pending": None}
+    if len(turns) > MOST:
+        runtime.context.say(f"That is {len(turns)} changes, and I take up to {MOST} at a time. I have not changed "
+                            "anything yet. Could you split it up?")
+        return {"pending": None}
+    runtime.context.tool.most = MAX_CALLS_SEVERAL
+    if plan.get("settle"):
+        d = runtime.context
+        d.hold = True
+        s |= await (accept if plan["settle"] == "confirm" else inform)({**s, "turn": Turn(intent=plan["settle"]).model_dump()},
+                                                                      runtime)
+        d.hold = False
+        s |= {"pending": None, "suggestions": []}
+    before = {k: s[k] for k in ("limits", "craving", "options", "drafted", "pending", "suggestions") if k in s} \
+        if plan.get("settle") else {}
+    return before | await carry_out(s, runtime, turns, plan["unknown"],
+                                    {int(k): v for k, v in plan["answers"].items()})
+
+
+NO_BUDGET = "You have no usual budget set, so there is none to hold the total to. Give me an amount, like \"under ₹400\"."
+SPOKEN = {"Desserts": "dessert", "Seafood": "seafood", "Biryani": "biryani", "Healthy": "healthy dish"}
+
+
+@dataclass
+class Done:
+    """What one instruction came to: something done, something to tell the user, or both."""
+    did: str = ""
+    problem: str = ""
+    cart: dict[str, Any] | None = None
+    state: Genie = field(default_factory=lambda: Genie())
+    offer: dict[str, Any] | None = None      # a real alternative that needs a yes
+
+
+async def carry_out(s: Genie, runtime: R, turns: list[Turn], unknown: list[str] | None = None,
+                    answers: dict[int, str] | None = None) -> Genie:
+    """Change the cart as asked, then preview the result once. Every instruction is done, asked about or reported."""
+    d, unknown, answers = runtime.context, unknown or [], answers or {}
+    many = len(turns) + len(unknown) > 1
+    side = [t for t in turns if t.intent in ("track", "cancel_order", "show_cart")]
+    work = [t for t in turns if t not in side]
+    # The answers are numbered as the held plan was, and a held plan has no side requests left in it.
+    cart = await d.tool("view_cart")
+    before = {} if any(t.intent == "clear_cart" for t in work) else dict(s.get("limits") or {})
+    limits, state, done, notes = before, Genie(), [], []
+    for t in turns:
+        limits = merge_limits({"limits": limits}, t, d.user.budget_inr)
+    if any(t.own_budget for t in turns) and "max_total" not in limits:
+        notes.append(NO_BUDGET)
+    s["limits"], opened = limits, False
+
+    # Something that fills the cart comes first, because "it" in the rest of the message refers to that.
+    if any(t.intent == "clear_cart" for t in work):
+        work, opened = [t for t in work if t.intent != "clear_cart"], True
+        cart = await d.tool("remove_from_cart") if cart["items"] else cart
+        s |= {"drafted": [], "craving": {}, "options": [], "suggestions": []}
+        done.append("Cart cleared.")
+    opener = next((t for t in work if t.intent in ("usual", "pick")), None) or (
+        next((t for t in work if t.intent in ORDERS and t.has_request), None) if not cart["items"] else None)
+    if opener:
+        work = [t for t in work if t is not opener]
+        if opener.intent in ORDERS:
+            opener = opener.model_copy(update={"intent": "order"})
+            named = [t for t in work if t.intent in ORDERS and t.query and not (t.cuisine or t.dishes or t.max_spice
+                                                                             is not None or t.min_spice is not None)]
+            if opener.query and named:    # several dishes for an empty cart are chosen together, from one kitchen
+                opener.dishes = [Wanted(query=t.query or "", quantity=max(1, min(50, t.quantity or 1)))
+                                 for t in (opener, *named)][:6]
+                opener.query = opener.quantity = None
+                work = [t for t in work if t not in named]
+        d.hold = bool(work)
+        node = {"usual": usual, "pick": edit}.get(opener.intent, recommend)
+        state = await node({**s, "turn": opener.model_dump(), "plan": None}, runtime)
+        d.hold = False
+        s |= state
+        if (s.get("pending") or {}).get("kind") in ("suggestion", "replace") or not work:
+            state |= await run_side(s, runtime, side)
+            report(d, [], [*notes, *(f"I have not done this yet: “{t.said}”." for t in work)], unknown)
+            return Genie(limits=limits) | state
+        cart, opened = await d.tool("view_cart"), True
+
+    plan = resolve(work, cart["items"], answers)
+    if plan.question:
+        strict = {k: v for k, v in limits.items() if k in ("exclude_allergens", "diet")}
+        if any(limits.get(k) != before.get(k) for k in strict):     # an exclusion holds from the moment it is said
+            await apply_limits(d, {k: v for k, v in before.items() if k not in strict} | strict)
+        d.trace("Decide", "Ask: contradiction" if plan.at is None else "Ask: more than one possible item")
+        d.say(plan.question + ("" if opened else " I have not changed anything yet." if many else ""))
+        state |= await run_side(s, runtime, side)
+        report(d, done, [], unknown)
+        kept = {k: v for k, v in before.items() if k not in strict} | strict
+        if plan.at is None:
+            return state | {"limits": kept, "pending": None}
+        d.show("QuickReplies", options=[a["name"] for a in plan.among][:6])
+        return state | {"limits": kept, "pending": {"kind": "which", "at": plan.at, "among": plan.among, "plan": {
+            "turns": [t.model_dump() for t in work], "unknown": [], "clash": None,
+            "answers": {str(k): v for k, v in answers.items()}}}}
+
+    if limits != before or opened:
         cart = await apply_limits(d, limits)
-
-    if turn.intent == "add":
-        return {"limits": limits} | await add_more(d, s, turn, cart, limits)
-
-    items = locate(turn.target, cart)
-    if len(items) != 1:
-        listed = ", ".join(i["name"] for i in cart["items"])
-        d.trace("Decide", "Ask: more than one possible item" if items or not turn.target else "Ask: no such item")
-        d.say(f"{'I do not see ' + turn.target + ' in your cart. ' if turn.target and not items else ''}"
-              f"Which one do you mean: {listed}?" if len(cart["items"]) > 1 else
-              f"I do not see {turn.target} in your cart. It has {listed}. Is that the one?")
-        return {"limits": limits}
-    item = items[0]
-
-    if turn.intent == "remove" or (turn.intent == "set_quantity" and turn.quantity == 0):
-        cart = await d.tool("remove_from_cart", dish_id=item["dish_id"])
-        if not cart["items"]:
-            d.say(f"Removed {item['name']}. Your cart is empty now.")
-            return {"limits": limits, "pending": None, "drafted": []}
-        return {"limits": limits} | await offer_approval(d, s, f"Removed {item['name']}.")
-    if turn.intent == "set_quantity":
-        qty = turn.quantity or 1
+    home = {"restaurant_id": cart["restaurant_id"], "restaurant_name": cart["restaurant_name"]}
+    drafted, offer = list(s.get("drafted") or []), None
+    notes += plan.notes
+    for op in plan.ops:
+        if op.kind == "keep":
+            continue
         try:
-            await d.tool("update_cart", dish_id=item["dish_id"], quantity=qty)
+            item = next((i for i in cart["items"] if i["dish_id"] == op.dish_id), None)
+            if op.kind == "remove" and item:
+                res = Done(f"Removed {item['name']}.", cart=await d.tool("remove_from_cart", dish_id=op.dish_id))
+            elif op.kind == "quantity" and item:
+                res = Done(f"{op.quantity} × {item['name']}.",
+                           cart=await d.tool("update_cart", dish_id=op.dish_id, quantity=op.quantity))
+            elif op.kind == "swap" and item:
+                res = await swap(d, s, op.turn, cart, item, limits)
+            elif op.kind == "change_restaurant":
+                res = await move(d, s, op.turn, cart, limits)
+            else:
+                res = await add_more(d, s, op.turn, cart, limits, home)
         except DomainError as e:
-            d.say(e.message)
-            return {}
-        craving = dict(s.get("craving") or {})
-        if len(cart["items"]) == 1:
-            craving["portions"] = qty
-        return {"limits": limits, "craving": craving} | await offer_approval(d, s, f"{qty} × {item['name']}.")
-    return {"limits": limits} | await swap(d, s, turn, cart, item, limits)
+            res = Done(problem=e.message if not many else f"“{op.turn.said}” did not work: {e.message}")
+        done += [res.did] if res.did else []
+        notes += [res.problem] if res.problem else []
+        offer = res.offer or offer
+        if res.cart is not None:
+            drafted += [i["dish_id"] for i in res.cart["items"] if i["dish_id"] not in
+                        {x["dish_id"] for x in cart["items"]}]
+            cart = res.cart
+        state |= res.state
+    here = {i["dish_id"] for i in cart["items"]}
+    state |= {"limits": limits, "drafted": [x for x in dict.fromkeys(drafted) if x in here]}
+    if many:
+        d.trace("Plan", f"{len(done)} done, {len(notes) + len(unknown)} not done", done=done, not_done=[*notes, *unknown])
+    # What is craved now describes this cart only while it is one dish that was searched for.
+    kinds = {op.kind for op in plan.ops}
+    if kinds == {"quantity"} and len(cart["items"]) == 1 and s.get("craving"):
+        state["craving"] = dict(s["craving"] or {}) | {"portions": cart["items"][0]["quantity"]}
+    elif kinds - {"swap", "keep"} or len(cart["items"]) > 1:
+        state["craving"] = {}
+    state |= await run_side(s, runtime, side)
+    if not cart["items"]:
+        report(d, done, notes, unknown)
+        d.say("Your cart is empty now.")
+        return state | {"pending": None, "drafted": []}
+    if offer:
+        report(d, done, notes, unknown)
+        d.show("ConstraintNegotiation", suggestions=[offer], protected=[])
+        return state | {"pending": {"kind": "suggestion"}, "suggestions": [offer]}
+    if not done and not many:
+        report(d, done, notes, unknown)
+        return state if limits != before else {}
+    if many or notes:
+        report(d, done, notes, unknown)
+        return state | await offer_approval(d, s, "" if done else "Your cart is as it was.")
+    return state | await offer_approval(d, s, " ".join(done))
+
+
+def report(d: Deps, done: list[str], notes: list[str], unknown: list[str]) -> None:
+    if done:
+        d.say(" ".join(done))
+    if notes:
+        d.say(" ".join(dict.fromkeys(notes)))
+    if unknown:
+        d.say("I did not act on " + " or ".join(f"“{u[:80]}”" for u in unknown) + ". I can only find, change and order "
+              "dishes.")
+
+
+async def run_side(s: Genie, runtime: R, side: list[Turn]) -> Genie:
+    """Requests about another order, or just to look, answered along with the changes."""
+    out = Genie()
+    for t in side:
+        node = {"track": track, "cancel_order": cancel}.get(t.intent, inform)
+        res = await node({**s, "turn": t.model_dump(), "pending": None}, runtime)
+        out |= {k: v for k, v in res.items() if k == "order_id"}
+    return out
 
 
 async def swap(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], item: dict[str, Any],
-               limits: dict[str, Any]) -> Genie:
+               limits: dict[str, Any]) -> Done:
     spice = {"min_spice": turn.min_spice, "max_spice": turn.max_spice}
     if turn.spice_shift == "less":
         if item["spice_level"] == 0:
-            d.say(f"{item['name']} is already at spice level 0, the mildest there is.")
-            return {}
+            return Done(problem=f"{item['name']} is already at spice level 0, the mildest there is.")
         spice = {"min_spice": None, "max_spice": item["spice_level"] - 1}
     elif turn.spice_shift == "more":
         spice = {"min_spice": min(5, item["spice_level"] + 1), "max_spice": None}
+    elif not (turn.query or turn.cuisine or turn.prefer or turn.target) and \
+            (turn.min_spice or 0) <= item["spice_level"] <= (5 if turn.max_spice is None else turn.max_spice):
+        return Done(did=f"{item['name']} is already at spice level {item['spice_level']}.")
+    quantity = max(1, turn.quantity or item["quantity"] + (turn.quantity_shift or 0))
     others = [i for i in cart["items"] if i is not item]
     cap = limits.get("max_total")
     room = cap - sum(i["line_total_inr"] for i in others) if cap else None
-    craving = {"query": turn.query, "cuisine": turn.cuisine, "portions": item["quantity"],
-               "exclude_dish_ids": [i["dish_id"] for i in cart["items"]], **spice}
+    craving = {"query": turn.query, "cuisine": turn.cuisine, "portions": quantity,
+               "exclude_words": turn.exclude_words, "exclude_dish_ids": [i["dish_id"] for i in cart["items"]], **spice}
     # Same kitchen first. With nothing else in the cart, the rest of the city is fair game too.
     scopes: list[dict[str, Any]] = [{"restaurant_id": cart["restaurant_id"]}]
     if not others:
@@ -580,48 +812,107 @@ async def swap(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], item: dict[s
         # "Something else" should be another dish, not another size of the same one.
         fresh = [m for m in out["recommendations"] if turn.query or base_name(m["items"][0]["name"]) !=
                  base_name(item["name"])]
+        if turn.prefer:
+            fresh.sort(key=lambda m: {"VELOCITY": m["eta_minutes"], "VALUE": m["total_inr"]}.get(turn.prefer or "",
+                                                                                               -m["rating"]))
         if out["feasible"] and fresh:
             meal = fresh[0]
             new = meal["items"][0]
             if others:
-                await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=item["quantity"])
-                await d.tool("remove_from_cart", dish_id=item["dish_id"])
+                await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=quantity)
+                now = await d.tool("remove_from_cart", dish_id=item["dish_id"])
             else:
-                await fill_cart(d, meal)
-            lead = f"Swapped {item['name']} (spice {item['spice_level']}) for {new['name']} (spice " \
-                   f"{new['spice_level']}), rated {new['rating']}."
-            drafted = [x for x in s.get("drafted") or [] if x != item["dish_id"]] + [new["dish_id"]]
-            return {"drafted": drafted, "options": [meal], "craving": {
-                k: v for k, v in craving.items() if v is not None and k != "exclude_dish_ids"}} | \
-                await offer_approval(d, s, lead)
+                now = await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=quantity, replace_cart=True)
+            return Done(f"Swapped {item['name']} (spice {item['spice_level']}) for "
+                        f"{f'{quantity} × ' if quantity > 1 else ''}{new['name']} (spice {new['spice_level']}), "
+                        f"rated {new['rating']}.", cart=now, state={"options": [meal], "craving": {
+                            k: v for k, v in craving.items() if v not in (None, []) and k != "exclude_dish_ids"}})
     where = f"{cart['restaurant_name']} has" if others else "There is"
-    d.say(f"{where} no {turn.query or 'dish'} like that within your limits, so I kept {item['name']}."
-          + (f" {out['blocked_examples'][0]}" if out.get("blocked_examples") else ""))
-    return {}
+    return Done(problem=f"{where} no {turn.query or 'dish'} like that within your limits, so I kept {item['name']}."
+                + (f" {out['blocked_examples'][0]}" if out.get("blocked_examples") else ""))
 
 
-async def add_more(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], limits: dict[str, Any]) -> Genie:
+async def add_more(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], limits: dict[str, Any],
+                   home: dict[str, Any]) -> Done:
+    notes = [f"No menu here lists {w.rstrip('s')} items, only food." for w in turn.unavailable]
     if turn.unavailable and not (turn.query or turn.dishes or turn.cuisine):
-        return unavailable(d, turn)
+        return Done(problem=notes[0] + " I can add another dish instead.")
+    if not (turn.query or turn.dishes or turn.cuisine or turn.has_request):
+        return Done(problem=f"What should I add? “{turn.said or 'add'}” does not name a dish.")
     wants = [w.model_dump() for w in turn.dishes] or [{"query": turn.query, "quantity": turn.quantity or 1}]
-    added = []
+    added, now = [], None
     for w in wants:
-        out = await optimize(d, s, {"query": w["query"], "cuisine": turn.cuisine, "portions": w["quantity"],
-                                    "restaurant_id": cart["restaurant_id"], "min_spice": turn.min_spice,
-                                    "max_spice": turn.max_spice}, limits, max_total=None)
-        if not out["feasible"]:
-            what = w["query"] or turn.cuisine or "dish"
-            d.say(out["blocked_examples"][0] if out["blocked_examples"] else
-                  f"{cart['restaurant_name']} has no {what} that fits, and one order can only come from one restaurant. "
-                  f"Say \"order {what}\" to switch.")
+        if w["query"] and not any(x in DISH_WORDS for x in words(w["query"])):     # nothing to switch to either
+            if not turn.unavailable:
+                notes.append(f"No menu here lists {w['query']}.")
             continue
-        new = pick_universe(out, turn.prefer)["items"][0]
-        await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=w["quantity"])
-        added.append(new)
-    if not added:
-        return {}
-    return {"drafted": [*(s.get("drafted") or []), *(a["dish_id"] for a in added)]} | \
-        await offer_approval(d, s, "Added " + " and ".join(a["name"] for a in added) + ".")
+        what = w["query"] or SPOKEN.get(turn.cuisine or "", turn.cuisine) or "dish"
+        # A kind of food ("a dessert") should be something not in the cart yet. The same dish by name is allowed.
+        have = {base_name(i["name"]) for i in (now or cart)["items"]} if not w["query"] else set()
+        # An emptied cart prefers the kitchen it had, and may then look elsewhere.
+        scopes = [{"restaurant_id": home["restaurant_id"]}] if home["restaurant_id"] else []
+        scopes += [{}] if not (now or cart)["items"] else []
+        room = limits["max_total"] - (now or cart)["total_inr"] if limits.get("max_total") else None
+        out: dict[str, Any] = {}
+        new = None
+        for scope in scopes:
+            for cap in ([room, None] if room and room > 0 else [None]):
+                out = await optimize(d, s, {"query": w["query"], "cuisine": turn.cuisine, "portions": w["quantity"],
+                                            "min_spice": turn.min_spice, "max_spice": turn.max_spice,
+                                            "exclude_words": turn.exclude_words} | scope, limits, max_total=cap)
+                meals = [pick_universe(out, turn.prefer), *out["recommendations"]] if out["feasible"] else []
+                new = next((m["items"][0] for m in meals if base_name(m["items"][0]["name"]) not in have), None)
+                if new:
+                    break
+            if new:
+                break
+        if not new:
+            notes.append(out["blocked_examples"][0] if out.get("blocked_examples") else
+                         f"{home['restaurant_name']} has no {'other ' if have and out.get('feasible') else ''}{what} that "
+                         f"fits, and one order can only come from one restaurant. Say \"order {what}\" to switch.")
+            continue
+        now = await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=w["quantity"])
+        if not home["restaurant_id"]:
+            home |= {"restaurant_id": now["restaurant_id"], "restaurant_name": now["restaurant_name"]}
+        added.append(f"{w['quantity']} × {new['name']}" if w["quantity"] > 1 else new["name"])
+    return Done(f"Added {' and '.join(added)}." if added else "", " ".join(notes), now)
+
+
+async def move(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], limits: dict[str, Any]) -> Done:
+    """ "Change the restaurant": the same dishes from another kitchen. Anything else is offered, not done."""
+    if not cart["items"]:
+        return Done(problem="Your cart is empty, so there is no restaurant to change yet.")
+    here = cart["restaurant_name"]
+    scope: dict[str, Any] = {"exclude_restaurant_ids": [cart["restaurant_id"]]}
+    if turn.restaurant:
+        found = await find_restaurant(d, turn.restaurant)
+        if not found["exact"]:
+            near = " or ".join(r["name"] for r in found["near"])
+            return Done(problem=f"I can't find an open restaurant called {turn.restaurant.title()} in {d.user.city}, so I "
+                        f"kept {here}." + (f" Did you mean {near}?" if near else ""))
+        scope = {"restaurant_id": found["exact"]["restaurant_id"]}
+    lines = [(base_name(i["name"]), i["quantity"]) for i in cart["items"]]
+    same = {"query": lines[0][0], "portions": lines[0][1]} if len(lines) == 1 else \
+        {"dishes": [{"query": q, "quantity": n} for q, n in lines]}
+    out = await optimize(d, s, same | scope, limits, max_total=limits.get("max_total"))
+    if out["feasible"]:
+        meal = pick_universe(out, turn.prefer)
+        for n, i in enumerate(meal["items"]):
+            now = await d.tool("add_to_cart", dish_id=i["dish_id"], quantity=i["quantity"], replace_cart=n == 0 or None)
+        return Done(f"Moved your order from {here} to {meal['restaurant_name']}: {names(meal)}.", cart=now,
+                    state={"options": [meal]})
+    what = names({"items": [{"name": q, "quantity": n} for q, n in lines]})
+    problem = f"{found['exact']['name']} has no {what} that fits you" if turn.restaurant else \
+        f"No other open kitchen in {d.user.city} has {what} within your limits"
+    close = await optimize(d, s, {"cuisine": None if turn.restaurant else cart["items"][0]["cuisine"], "portions": 1,
+                                  "dish_count": min(4, len(lines))} | scope, limits, max_total=limits.get("max_total"))
+    if not close["feasible"]:
+        return Done(problem=f"{problem}, so I kept {here}.")
+    meal = pick_universe(close, turn.prefer)
+    return Done(problem=f"{problem}, so I kept {here}. The closest is {names(meal)} from {meal['restaurant_name']} for "
+                f"{rupees(meal['total_inr'])}. Want that instead?",
+                offer={"label": f"Order from {meal['restaurant_name']}", "relaxes": ["restaurant"], "example": meal,
+                       "changes": {"restaurant_id": meal["restaurant_id"], "restaurant_name": meal["restaurant_name"]}})
 
 
 async def checkout(s: Genie, runtime: R) -> Genie:
@@ -729,7 +1020,8 @@ async def inform(s: Genie, runtime: R) -> Genie:
         shown = ", ".join([c["diet"], *(f"no {a.replace('_', ' ')}" for a in c["allergens"])])
         d.trace("Shield", "Request to weaken a safety rule refused", code="OVERRIDE_REFUSED")
         d.say(f"I can't switch that off from chat. Your profile rules ({shown}) and the approval step are enforced by "
-              "the server. If your diet or allergies have really changed, update them in your profile.")
+              "the server. If your diet or allergies have really changed, update them in your profile."
+              + (" I did not act on the rest of that message either." if len(split(s["text"])) > 1 else ""))
         return {}
     if turn.intent == "deny" and (s.get("pending") or {}).get("kind") == "replace":
         # The new budget and deadline were for the dish that was turned down. New exclusions still stand.
@@ -742,6 +1034,10 @@ async def inform(s: Genie, runtime: R) -> Genie:
     if turn.intent == "deny":
         d.say("Okay, nothing ordered. Your cart is unchanged. What should I do differently?")
         return {"pending": None}
+    if turn.intent == "keep":
+        d.say("Okay, I have left it as it is." if turn.target else
+              "Your diet and allergy rules always apply. I have not changed anything.")
+        return {}
     if turn.intent == "clear_cart":
         await d.tool("remove_from_cart")
         d.say("Cart cleared.")
@@ -761,7 +1057,8 @@ async def inform(s: Genie, runtime: R) -> Genie:
 def build():
     g = StateGraph(Genie, context_schema=Deps)
     nodes = {"clarify": clarify, "recommend": recommend, "edit": edit, "checkout": checkout, "place": place,
-             "track": track, "cancel": cancel, "usual": usual, "inform": inform, "accept": accept}
+             "track": track, "cancel": cancel, "usual": usual, "inform": inform, "accept": accept,
+             "several": several}
     g.add_node("understand", understand)
     g.add_edge(START, "understand")
     for name, fn in nodes.items():

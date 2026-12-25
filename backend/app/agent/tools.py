@@ -13,6 +13,7 @@ from ..config import settings
 from ..errors import DomainError, error_of
 
 MAX_CALLS = 14
+MAX_CALLS_SEVERAL = 28
 CALL_TIMEOUT_S = 12.0
 READ_ONLY = {"search_restaurants", "get_menu", "view_cart", "optimize_meal", "explain_constraints", "track_order"}
 
@@ -40,10 +41,11 @@ def _summary(name: str, d: dict[str, Any]) -> str:
 class Toolbox:
     def __init__(self, client: Client, emit: Callable[[str, dict[str, Any]], None]):
         self.client, self.emit, self.calls = client, emit, 0
+        self.most = MAX_CALLS   # a message with several instructions gets a larger, still fixed, allowance
 
     async def __call__(self, name: str, **args: Any) -> dict[str, Any]:
         args = {k: v for k, v in args.items() if v not in (None, [], ())}
-        if self.calls >= MAX_CALLS:
+        if self.calls >= self.most:
             raise DomainError("TOOL_LIMIT", "That needed more steps than I allow in one turn.")
         self.calls += 1
         call_id, started = self.calls, time.perf_counter()

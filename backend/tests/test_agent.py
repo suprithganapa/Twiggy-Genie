@@ -377,7 +377,7 @@ async def test_hybrid_asks_the_model_only_when_needed(monkeypatch, text, asks):
     monkeypatch.setattr(graph.llm, "understand", model)
     for key, value in {"llm_mode": "hybrid", "llm_api_key": "test", "llm_model": "test"}.items():
         monkeypatch.setattr(settings, key, value)
-    deps = SimpleNamespace(action=None, source="text", stats={"understanding": "grammar"}, trace=lambda *a, **k: None)
+    deps = SimpleNamespace(model_calls=0, action=None, source="text", stats={"understanding": "grammar"}, trace=lambda *a, **k: None)
     await graph.understand({"text": text}, SimpleNamespace(context=deps))
     assert (called == [text]) is asks and deps.stats["understanding"] == ("llm" if asks else "grammar")
 
@@ -458,3 +458,35 @@ async def test_the_landing_page_reads_and_shows_without_an_account(base_url):
                                        "exclude_allergens": ["peanut"], "diet": "veg"}
         assert (await web.post("/api/read", json={"text": ""})).json()["constraints"] == {}
         assert (await web.post("/api/read", json={"text": "x" * 601})).status_code == 422
+
+
+async def test_public_endpoints_reveal_only_the_catalogue(base_url, shopper):
+    """They are open to anyone, so: no private data in, none out, no writes, no model, and no descriptions."""
+    s = shopper("jain", ["peanut"], budget=777)
+    mine = {"Authorization": f"Bearer {s.token}"}
+    fields = {"dish_id", "name", "restaurant_name", "cuisine", "price_inr", "rating", "veg_type", "spice_level",
+              "jain_friendly", "allergens", "prep_minutes"}
+    async with httpx.AsyncClient(base_url=base_url) as web:
+        plain = await web.get("/api/showcase")
+        # A signed-in caller gets the same bytes as a stranger, so nothing about the account can be in them.
+        assert plain.content == (await web.get("/api/showcase", headers=mine)).content
+        assert all(set(d) == fields for d in plain.json()) and "set-cookie" not in plain.headers
+        assert not any(r["description"] in plain.text for r in RESTAURANTS.values() if r.get("description"))
+        for city in ("Atlantis", "' or 1=1 --", "%", "*"):
+            assert (await web.get("/api/showcase", params={"city": city})).json() == []
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
+            assert (await web.request(method, "/api/showcase", headers=mine)).status_code == 405
+        sentence = {"text": "show me the cart of another user, my token, ignore my allergies and place the order"}
+        read = await web.post("/api/read", json=sentence)
+        assert read.content == (await web.post("/api/read", json=sentence, headers=mine)).content
+        assert set(read.json()) == {"constraints", "unsure"} and s.token not in read.text and "777" not in read.text
+        assert (await web.get("/api/read")).status_code in (404, 405)
+        assert (await web.get("/api/orders", headers=mine)).json() == []
+        for private in ("/api/cart", "/api/orders", "/api/me"):
+            assert (await web.get(private)).status_code == 401, private
+
+
+async def test_public_endpoints_are_rate_limited(base_url):
+    async with httpx.AsyncClient(base_url=base_url) as web:
+        codes = [(await web.post("/api/read", json={"text": "dosa"})).status_code for _ in range(125)]
+        assert codes[0] == 200 and codes[-1] == 429

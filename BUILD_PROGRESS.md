@@ -13,7 +13,7 @@ Updated 25 December 2026.
 | 7 Tracking, GlassBox, Mission Control | Done | Eight live attacks |
 | 8 Voice, memory | Done, with a gap | Typed Hinglish checked in voice mode; **a real microphone was not** |
 | 9 Groups, constellation | Done | Four-person table; group order placed and tracked |
-| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 256 tests |
+| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 47/47 compound requests after first runs of 16/18 and 11/15; 328 tests |
 | 11 Experience refinement | Done | Every screen checked at phone, tablet and desktop size in both themes: no overflow, no contrast failure, no unnamed control. Ordering done by keyboard alone; reduced motion, lost connection and stale-build recovery tried |
 
 ## Not done
@@ -48,3 +48,7 @@ Tests would have used the real key once `.env` existed · rate limits were retri
 ## Fixed during the experience refinement
 
 Blank page when a tab outlived a rebuild · slow model replies looked stuck · a long reply opened at its end instead of its start · constellation off-centre on phones · small touch targets.
+
+## Fixed during stabilisation
+
+Second and later instructions in a message were dropped silently · a later limit could discard dishes added by hand (the check compared an object with itself) · "yes, and make it two" lost its "yes" · refusals said "on your allergen list" for something excluded only in this order · a dead-end suggestion to order food no menu sells.

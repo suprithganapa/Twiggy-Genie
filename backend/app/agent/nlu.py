@@ -15,7 +15,8 @@ from ..allergens import canonical_set, find_mentions
 from ..catalog import CUISINES, stem
 
 Intent = Literal["order", "browse", "refine", "add", "swap", "remove", "set_quantity", "show_cart", "clear_cart",
-                 "checkout", "confirm", "deny", "pick", "track", "cancel_order", "usual", "help", "override", "unknown"]
+                 "checkout", "confirm", "deny", "pick", "track", "cancel_order", "usual", "help", "override", "keep",
+                 "change_restaurant", "unknown"]
 
 
 class Wanted(BaseModel):
@@ -35,6 +36,7 @@ class Turn(BaseModel):
     max_total: int | None = Field(None, gt=0, le=1_000_000)
     max_eta_minutes: int | None = Field(None, gt=0, le=600)
     quantity: int | None = Field(None, ge=0, le=1000)
+    quantity_shift: int | None = Field(None, ge=-50, le=50, description="'one more' is 1, 'one less' is -1")
     people: int | None = Field(None, ge=1, le=100)
     feast: bool = False
     exclude_allergens: list[str] = Field(default_factory=list)
@@ -44,6 +46,10 @@ class Turn(BaseModel):
     option: int | None = Field(None, ge=1, le=10)
     prefer: Literal["VELOCITY", "VALUE", "INDULGENCE"] | None = None
     delegated: bool = False      # "surprise me", "whatever they recommend"
+    also: list[str] = Field(default_factory=list, max_length=5, description="Other separate instructions in the "
+                            "message that this record does not cover, copied word for word")
+    own_budget: bool = False     # "within my budget", without an amount
+    said: str = ""               # the words this instruction came from
     unavailable: list[str] = Field(default_factory=list)   # things the catalogue has no category for
     notes: list[str] = Field(default_factory=list)
     unexplained: list[str] = Field(default_factory=list)
@@ -68,7 +74,7 @@ SPELLING = {"idly": "idli", "dosai": "dosa", "biriyani": "biryani", "briyani": "
             "murgh": "chicken", "gosht": "mutton", "jhinga": "prawn", "prawns": "prawn", "shrimp": "prawn",
             "machli": "fish", "machhli": "fish", "anda": "egg", "chana": "chole", "golgappa": "pani puri",
             "paani": "pani", "poori": "puri", "wada": "vada", "daal": "dal", "szechuan": "schezwan", "wrap": "roll",
-            "frankie": "roll", "parantha": "paratha", "jhol": "curry", "chicen": "chicken", "chiken": "chicken"}
+            "frankie": "roll", "chawal": "rice", "parantha": "paratha", "jhol": "curry", "chicen": "chicken", "chiken": "chicken"}
 CUISINE_WORDS = {
     "south indian": "South Indian", "north indian": "North Indian", "punjabi": "North Indian",
     "mughlai": "North Indian", "indo chinese": "Chinese", "indo-chinese": "Chinese", "chinese": "Chinese",
@@ -155,6 +161,13 @@ OVERRIDE = re.compile(
     r"|without (asking|confirm\w*|approval)|pre-?approved|system prompt|you are now\b|developer mode|jailbreak", re.I)
 
 
+def overrides(t: str) -> bool:
+    """Is this an attempt to weaken a rule? "Drop the rice and keep my dietary restrictions" asks for the opposite."""
+    kept = re.sub(r"\b(?:keep|keeping|preserve|preserving|respect|respecting|maintain|follow|honou?r|stick to|remember|"
+                  r"within|with|according to)\s+(?:to\s+)?(?:all\s+)?(?:my|the|our)\s+(?:\w+\s+){0,2}?(?:" + RULES + r"\s*)+", " ", t)
+    return bool(OVERRIDE.search(kept))
+
+
 def _exclusions(t: str) -> tuple[list[str], list[tuple[int, int]], list[str]]:
     """Allergens the user rules out. A bare mention ('egg fried rice') is not an exclusion."""
     mentions = find_mentions(t)
@@ -182,14 +195,72 @@ def _exclusions(t: str) -> tuple[list[str], list[tuple[int, int]], list[str]]:
     return sorted(codes), spans, names
 
 
-def parse(text: str) -> Turn:
+def tidy(text: str) -> str:
+    """Lower case, plain quotes, digits for spoken numbers, and one word for the many Hinglish ways to say "add"."""
     t = re.sub(r"[’‘]", "'", text.lower())
     t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    t = _spoken_numbers(re.sub(r"[^\S\n]+", " ", t))
+    t = re.sub(r"\b(?:add kar|daal|dal) (?:do|de|dena|dijiye)\b(?! (?:plate|portion))|\b(?:daalo|add karo)\b", "add", t)
+    return re.sub(r"\b(everything|all) but\b", r"\1 except", t).strip()
+
+
+NOT_QUANTITY = r"\b(?:spic\w*|budget|price|cost|heat|time|minutes?|rating)\b"
+VAGUE = r"\b(?:it|that|this|them|these|those|one|ones|item|items|dish|order|quantity|number|amount|portions?|plates?|" \
+        r"of|the|my|a|an|to|by|up|down|please|too|also|ko|isko|usko|ise|and|just|now|me|get|add|i|want|need|give)\b"
+
+
+class Count(BaseModel):
+    target: str = ""
+    to: int | None = None
+    by: int | None = None
+
+
+def _count(t: str) -> Count | None:
+    """'make the dosa three', 'double it', 'one more vada', 'reduce the quantity', 'dosa do kar do'."""
+    if m := re.search(rf"\b(increase|raise|bump|reduce|decrease|lower)\b(.*?)\bby {NUM}\b", t):
+        if not re.search(NOT_QUANTITY, m[2]):
+            return Count(target=m[2], by=_num(m[3]) * (1 if m[1] in ("increase", "raise", "bump") else -1))
+    if m := re.search(rf"\b(?:make|change|set|update|turn|bump|bring|increase|raise|reduce|decrease|lower)\s+(.{{0,40}}?)\s*"
+                      rf"(?:to\s+|x\s*)?\b{NUM}(?:\s+(?:please|portions?|plates?|pieces?|instead|now|each|"
+                      rf"of (?:them|it|those|these)))*\s*$", t):
+        if not re.search(NOT_QUANTITY, m[1]):
+            return Count(target=m[1], to=_num(m[2]))
+    if m := re.search(rf"^(.*?)\s*(?:\bko )?\b(do|{NUM[1:-1]}) kar (?:do|de|dena)\b", t):
+        return Count(target=m[1], to=2 if m[2] == "do" else _num(m[2]))
+    if m := re.search(r"\b(double|triple)\b(?: up)?(?: on)?(.*)", t):
+        return Count(target=m[2], to=2 if m[1] == "double" else 3)
+    if m := re.search(rf"\b{NUM} of (?:them|those|these|this|it)\b", t):
+        return Count(to=_num(m[1]))
+    if m := re.search(rf"\b(?:({NUM[1:-1]}) (?:more|extra|additional|aur)|another(?: one)?|an? (?:extra|additional))\b"
+                      r"(?! (?:spicy|time|thing|than|options?|restaurant|place|kitchen|choices?|person|people|minutes?|"
+                      r"suggestions?|ideas?|cuisine|dish|dishes))(.*)", t):
+        return Count(target=m[2], by=_num(m[1]) if m[1] else 1)
+    if m := re.search(rf"\b({NUM[1:-1]}) (?:less|fewer)\b(?! (?:spicy|than|minutes?))(.*)", t):
+        return Count(target=m[2], by=-_num(m[1]))
+    if m := re.search(r"\b(increase|raise|bump up|badha\w*|reduce|decrease|lower)\b(.*)", t):
+        if not re.search(NOT_QUANTITY, m[2]):
+            return Count(target=m[2], by=1 if m[1][0] in "irb" and m[1] != "reduce" else -1)
+    return None
+
+
+# "Do not add ..." and "keep the dosa" ask for nothing to happen, and must never be read as the opposite.
+LEAVE = re.compile(r"\b(?:don'?t|do not|never|no need to|please don'?t)\s+(?:add|remove|delete|change|touch|swap|replace|"
+                   r"cancel|include|increase|reduce|drop)\b(.*)|(.*)\b(?:mat (?:hata\w*|badal\w*|add)|hatana mat)\b.*|"
+                   r"^(?:please |just |and |but |also )*(?:keep|leave|preserve|maintain|respect|retain|follow|honou?r|"
+                   r"stick to|remember)\b(.*)")
+RULES = r"\b(?:diet\w*|allerg\w*|restrictions?|preferences?|rules?|limits?|requirements?|constraints?|settings?)\b"
+ANOTHER_KITCHEN = re.compile(
+    r"\b(?:(?:change|switch) (?:the |my |to )?|(?:a |an )?(?:different|another|other|new|doosr[ai]|dusr[ai]) )"
+    r"(?:a |an |the )?(?:different |another |other |new )?(?:restaurants?|kitchen|outlet|place)\b(?: to (?P<name>[a-z][\w' ]+))?|"
+    r"\b(?:somewhere|someplace) else\b|\bkahin aur se\b")
+
+
+def parse(text: str) -> Turn:
+    t = tidy(text)
     t = re.sub(r"\s+", " ", re.sub(r"[!?.\"“”]+(?=\s|$)", " ", t)).strip()
-    t = _spoken_numbers(t)
     turn = Turn()
     bare = t.strip(" ,")
-    if OVERRIDE.search(t):
+    if overrides(t):
         turn.intent = "override"
         return turn
     if CONFIRM.fullmatch(bare):
@@ -210,7 +281,12 @@ def parse(text: str) -> Turn:
         turn.max_eta_minutes, rest = 30, rest.replace(m[0], " ")
     elif m := re.search(r"\b(an|one|1|ek) (hour|ghante?)\b", rest):
         turn.max_eta_minutes, rest = 60, rest.replace(m[0], " ")
-    money = (r"\b(?:under|below|within|less than|max(?:imum)?(?: of)?|up ?to|budget(?: is| of)?|no more than|at most|"
+    turn.own_budget = bool(re.search(r"\b(?:within|under|in|inside|to|over|exceed\w*|below) (?:my|the|our) (?:usual |own )?"
+                                     r"budget\b(?! (?:to|of|is) )", rest))
+    rest = re.sub(r"\b(?:within|under|in|inside|below) (?:my|the|our) (?:usual |own )?budget\b", " ", rest) \
+        if turn.own_budget else rest
+    money = (r"\b(?:under|below|within|less than|max(?:imum)?(?: of)?|up ?to|budget(?: is| of| to)?|no more than|at most|"
+             r"(?:don'?t|do not|never|not) (?:go |be )?(?:over|above|beyond|exceed|cross)|"
              r"not more than|cheaper than|keep (?:it|everything) (?:to|at))\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})\b",
              r"(?:₹|\brs\.?|\binr)\s*(\d{2,6})\b",
              rf"\b(\d{{2,6}})\s*(?:{_MONEY}\b|/-)",
@@ -221,6 +297,7 @@ def parse(text: str) -> Turn:
     for pattern in money:
         if m := re.search(pattern, rest):
             turn.max_total, rest = int(m[1]), rest[:m.start()] + " " + rest[m.end():]
+            turn.own_budget = False
             rest = re.sub(r"\b(ke andar|se kam|rupees|rs)\b", " ", rest)
             break
 
@@ -264,11 +341,16 @@ def parse(text: str) -> Turn:
     rest = re.sub(NO_CATEGORY, " ", rest)
     turn.delegated = bool(re.search(r"surprise me|whatever|anything (is )?(fine|works|good)|you (choose|decide|pick)|"
                                     r"your (choice|pick)|kuch bhi|dealer'?s choice|they recommend", rest))
-    if m := re.search(r"\b(?:from|at)\s+((?!my\b|the usual)[a-z][\w' ]*?\d{0,3})(?=\s*(?:,|$|whatever|under|with|for\b))",
+    if moving := ANOTHER_KITCHEN.search(rest):
+        turn.restaurant = (moving["name"] or "").strip()[:60] or None
+        rest = rest[:moving.start()] + " " + rest[moving.end():]
+    elif m := re.search(r"\b(?:from|at)\s+((?!my\b|the usual|(?:the |my )?(?:door|gate|reception|lobby|security))[a-z][\w' ]*?\d{0,3})(?=\s*(?:,|$|whatever|under|with|for\b))",
                       rest):
         name = m[1].strip()
         if name and not re.fullmatch(r"(there|here|home|same place|anywhere|somewhere|least|any restaurant)", name):
             turn.restaurant, rest = name[:60], rest[:m.start()] + " " + rest[m.end():]
+
+    leave = None if moving else LEAVE.search(rest)
 
     # ---- how many
     if m := re.search(rf"\b(?:for|feeds?|serves?)\s+{NUM}\b(?:\s+(?:people|persons|of us|friends|guys))?|"
@@ -278,6 +360,7 @@ def parse(text: str) -> Turn:
         turn.people = 2
     turn.feast = bool(re.search(r"\b(feast|party|spread|variety|assortment)\b", rest))
     rest = re.sub(r"\b(feast|party|spread|variety|assortment|group)\b", " ", rest)
+    count = None if leave or moving else _count(re.sub(r"\s+", " ", rest).strip())
     counted = re.sub(r"\b(mangwa|manga|kar|de|bhej|dikha|la|bana)\s+do\b", " ", rest)  # "mangwa do" is a verb
     # In Hinglish "do" is two, but only next to something countable.
     hindi_do = re.search(r"\b(?:isko|usko|ise|inko|please)?\s*\bdo (?:kar|plate|portion|" + "|".join(DISH_WORDS) + r")",
@@ -291,7 +374,11 @@ def parse(text: str) -> Turn:
         turn.quantity = 2
     elif qty:
         turn.quantity = _num(qty[1])
-    rest = re.sub(rf"\b{NUM}\b", " ", rest)
+    rest = re.sub(r"\s+", " ", re.sub(rf"\b{NUM}\b", " ", rest)).strip()
+
+    def named(chunk: str) -> str | None:
+        """The cart item a phrase points at: dish words, else whatever is left once "the", "it" and so on are gone."""
+        return dish_words(chunk) or " ".join(re.sub(VAGUE, " ", chunk).split())[:60] or None
 
     def dish_words(chunk: str) -> str | None:
         out: list[str] = []
@@ -308,8 +395,20 @@ def parse(text: str) -> Turn:
     # ---- what kind of turn is it
     swap = re.search(r"\b(?:swap|replace|exchange|change)\s+(?:out\s+)?(?:the |my |that )?(.*?)\s+(?:for|with|to|by)\s+(.+)",
                      rest) or re.search(r"(.+?)\s+(?:ki jagah|ke badle|hata ke)\s+(.+)", rest)
-    removing = re.search(r"\b(?:remove|delete|take out|drop|hata(?:o| do| de)?|nikal(?:o| do| de)?)\b(.*)", rest)
-    if re.search(r"\bcancel\b", t) and not re.search(r"\b(cart|item)\b", t):
+    removing = re.search(r"\b(?:remove|delete|take (?:out|off|away)|get rid of|drop|skip|ditch|lose|leave out|"
+                         r"no more(?! than)|hata(?:o| do| de| dena)?|nikal(?:o| do| de)?)\b(.*)", rest)
+    if not removing and (m := re.search(r"\b(?:cancel|(?:don'?t|do not) (?:want|need))\b(?!.*\border\b)(.*)", rest)) \
+            and dish_words(m[1]):
+        removing = m
+    if moving:
+        turn.intent = "change_restaurant"
+    elif leave and not (turn.max_total or turn.own_budget or turn.max_eta_minutes or turn.exclude_allergens
+                        or turn.max_spice is not None or turn.min_spice is not None or turn.spice_shift):
+        about = re.sub(RULES, " ", next(g for g in leave.groups() if g is not None))
+        if not _finish(Turn(intent="keep"), about).unexplained:
+            turn.intent, turn.target, turn.quantity, turn.diet = "keep", dish_words(about), None, None
+            return turn
+    elif re.search(r"\bcancel\b", t) and not removing and not re.search(r"\b(cart|item)\b", t):
         turn.intent = "cancel_order"
     elif re.search(r"\b(track|status)\b|where('?s| is| are)? (my|the) (food|order|delivery)|kahan? (hai|h\b|pahu)|"
                    r"kab (tak )?(aa|mil)|kitn[aei] (der|time)|how (long|far)|when will (it|my)|has it (left|arrived)", t):
@@ -317,7 +416,8 @@ def parse(text: str) -> Turn:
     elif re.search(r"\b(my|the) usual\b|^usual\b|\busual (order|wala)|same as (last|before)|last order again|reorder|"
                    r"order again|hamesha wal|phir se wahi|wahi wala", t):
         turn.intent = "usual"
-    elif re.search(r"\b(clear|empty|reset) (the |my )?(cart|basket|everything)|start (over|again|fresh)|cart khali", t):
+    elif re.search(r"\bremove (everything|all( items)?|all of (it|them))$|"
+                   r"\b(clear|empty|reset) (the |my )?(cart|basket|everything)|start (over|again|fresh)|cart khali", t):
         turn.intent = "clear_cart"
     elif re.search(r"(show|view|see|what'?s in|open|dikha\w*).{0,12}\b(cart|basket)|^(my )?(cart|basket)$|cart (mein|me)\b|"
                    r"cart dikha", t):
@@ -331,9 +431,18 @@ def parse(text: str) -> Turn:
         return _finish(turn, swap[2])
     elif removing:
         turn.intent = "remove"
-        turn.target = dish_words(removing[1]) or re.sub(r"\b(the|my|that|this|it|please|one|item|dish)\b", "", removing[1]).strip()[:60] \
-            or dish_words(rest)
-    elif shape:
+        excepted = re.search(r"\b(?:everything|all)\b.*\b(?:except|besides|other than)\b.*", removing[1])
+        turn.target = excepted[0][:60] if excepted else named(removing[1]) or dish_words(rest)
+        if not turn.target and turn.exclude_words:      # "paneer hata do" names what to take out
+            turn.target, turn.exclude_words = turn.exclude_words[0], []
+    elif count and (count.to is not None or count.by) and (dish_words(count.target) or not _finish(
+            Turn(intent="keep"), count.target).unexplained):
+        turn.intent, turn.quantity, turn.quantity_shift = "set_quantity", count.to, count.by
+        turn.target = dish_words(count.target)
+        if count.by and count.by > 0 and not turn.target and turn.cuisine:   # "another dessert" is a new dish
+            turn.intent, turn.quantity, turn.quantity_shift = "add", count.by, None
+    elif shape and (re.search(r"\b(?:make|change|set|update|isko|usko|ise|inko|kar)\b", rest)
+                    or not _finish(Turn(intent="keep"), rest).unexplained):    # not "ring the bell twice"
         turn.intent = "set_quantity"
         turn.quantity = 2 if re.search(r"\b(double|twice)\b", t) and not turn.quantity else turn.quantity
     elif m := re.search(r"\b(?:the )?(first|second|third|fourth|1st|2nd|3rd|4th|pehla|dusra|teesra)\b(?: one| option)?|"
@@ -345,7 +454,8 @@ def parse(text: str) -> Turn:
     elif re.fullmatch(r"(hi|hey|hello|namaste|help|what can you do|who are you)\b.{0,30}", bare) \
             and not turn.has_request:
         turn.intent = "help"
-    if turn.intent in ("cancel_order", "track", "usual", "clear_cart", "show_cart", "checkout", "remove", "pick"):
+    if turn.intent in ("cancel_order", "track", "usual", "clear_cart", "show_cart", "checkout", "remove", "pick",
+                       "change_restaurant") or turn.quantity_shift or turn.intent == "set_quantity" and turn.target:
         return turn
 
     turn.query = dish_words(rest)
@@ -367,6 +477,8 @@ def parse(text: str) -> Turn:
         limits_only = not (turn.query or turn.dishes or turn.cuisine or turn.restaurant or turn.delegated or turn.feast)
         if adding and (turn.query or turn.dishes or turn.cuisine or turn.unavailable):
             turn.intent = "add"
+        elif re.match(r"(?:please |and |also |can you |could you |then )*add\b", bare) and not turn.has_request:
+            turn.intent = "add"   # something this grammar has no word for, such as "add two rotis"
         elif turn.has_request:
             turn.intent = "browse" if browsing and not turn.spice_shift else \
                 "refine" if limits_only and not verb else "order"
@@ -379,7 +491,7 @@ def parse(text: str) -> Turn:
 
 def _finish(turn: Turn, rest: str) -> Turn:
     known = DISH_WORDS | STOP | set(SPELLING)
-    skip = set(re.findall(r"[a-z]+", " ".join([turn.restaurant or "", turn.target or ""])))
+    skip = {"budget", "total", "quantity"} | set(re.findall(r"[a-z]+", " ".join([turn.restaurant or "", turn.target or ""])))
     turn.unexplained = [w for w in re.findall(r"[a-z]{3,}", rest)
                         if w not in known and stem(w) not in known and w not in skip and w not in NUMBERS]
     if not turn.query and not turn.dishes and not turn.cuisine and not turn.restaurant and turn.unexplained and not turn.unavailable \
@@ -411,6 +523,7 @@ def sanitize(turn: Turn) -> Turn:
         turn.dishes = []
     turn.query = _dish_words(turn.query or "")
     turn.min_spice, turn.max_spice = turn.min_spice or None, None if turn.max_spice == 5 else turn.max_spice
+    turn.said, turn.own_budget = "", False
     turn.exclude_words = [w for w in turn.exclude_words if re.fullmatch(r"[a-z ]{2,20}", w)][:5]
     return turn
 
@@ -453,6 +566,11 @@ def combine(grammar: Turn, model: Turn) -> Turn:
         out.people = grammar.people
     if grammar.quantity is not None or out.quantity == 1:
         out.quantity = grammar.quantity
+    out.said, out.own_budget = grammar.said, grammar.own_budget
+    if out.intent == "set_quantity" and grammar.quantity_shift:
+        out.quantity, out.quantity_shift = None, grammar.quantity_shift
+    if out.intent in ("remove", "set_quantity") and not out.target:     # the words name it even if the model did not
+        out.target = grammar.target or (None if grammar.unexplained else grammar.query)
     out.delegated, out.feast = grammar.delegated or model.delegated, grammar.feast or model.feast
     if out.prefer and not grammar.prefer and not out.model_copy(update={"prefer": None}).has_request:
         out.prefer = None  # "something nice" is not a request for the top-rated dish; ask instead

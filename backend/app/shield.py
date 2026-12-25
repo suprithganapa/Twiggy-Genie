@@ -40,11 +40,12 @@ class Restrictions:
     diets: frozenset[str]
     allergens: frozenset[str]
     whose: str = "your"
+    this_order: frozenset[str] = frozenset()   # of `allergens`, those excluded for one order. Wording only.
 
     def tightened(self, limits: dict[str, Any]) -> "Restrictions":
         extra = {limits["diet"]} if limits.get("diet") else set()
-        return Restrictions(self.diets | extra, self.allergens | canonical_set(limits.get("exclude_allergens")),
-                            self.whose)
+        asked = canonical_set(limits.get("exclude_allergens"))
+        return Restrictions(self.diets | extra, self.allergens | asked, self.whose, frozenset(asked - self.allergens))
 
 
 def restrictions_of(ctx: UserContext, limits: dict[str, Any] | None = None) -> Restrictions:
@@ -72,8 +73,8 @@ def check_dish(dish: Dish, r: Restrictions) -> list[Violation]:
     hit = conflicts(r.allergens, dish.allergens, dish.name)
     if hit:
         names = ", ".join(a.replace("_", " ") for a in hit)
-        out.append(Violation("ALLERGEN_CONFLICT", f"{dish.name} contains {names}, which is on {r.whose} allergen "
-                                                  "list.", dish.id))
+        why = "you asked to leave out of this order" if set(hit) <= r.this_order else f"is on {r.whose} allergen list"
+        out.append(Violation("ALLERGEN_CONFLICT", f"{dish.name} contains {names}, which {why}.", dish.id))
     return out
 
 

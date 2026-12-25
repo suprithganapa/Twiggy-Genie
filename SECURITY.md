@@ -23,7 +23,9 @@ Working assumption: the language model can be wrong, or can be talked into anyth
 
 **Evaluation endpoint.** `POST /api/eval/token` is open by contract. It only creates new, empty, expiring users, is rate limited, and can be disabled with `EVAL_TOKEN_ENABLED=false`.
 
-**Landing page endpoints.** `POST /api/read` and `GET /api/showcase` work without an account. They are read-only and rate limited, never call the model, and expose catalogue fields only.
+**Compound requests.** Several changes in one message pass through the same tools and checks as one change. An attempt to switch off a rule stops the whole message. "Make it two and place the order" only shows a new ticket, and a "yes" that comes with a change is never an approval.
+
+**Landing page endpoints.** `POST /api/read` and `GET /api/showcase` work without an account. They are read-only and rate limited, never call the model, and expose catalogue fields only. Tests check that a signed-in caller gets the same bytes as a stranger, that descriptions never appear, that writes are refused and that the limit applies.
 
 **Secrets** come from the environment. Only error types and status codes from the model provider are logged, never headers or bodies. The provider receives the message and the cart's state in a few words, never the profile, address or catalogue. `.env` is ignored by git and by Docker, and the database password in compose is for local use only.
 
@@ -31,5 +33,5 @@ Working assumption: the language model can be wrong, or can be talked into anyth
 
 - **A confirmation id proves a preview, not a person.** The web app calls `place_order` only after an approval. An external client could redeem an id without asking. Tool descriptions tell it to ask, expensive orders need a second id, and orders can be cancelled until cooking, but a server cannot see who is at the keyboard.
 - While approval is pending, the raw confirmation id is kept in the conversation row so that a typed "yes" works. It is never sent to the browser and is useless without that user's session.
-- Rate limits are held in memory, per process.
+- Rate limits are held in memory, per process. The container takes the caller's address from `X-Forwarded-For`, as hosts behind a proxy need. A caller who can set that header can avoid the per-address limits, so do not expose the container directly. Limits per account and per login email do not depend on it.
 - Allergen checks are only as good as the dataset.

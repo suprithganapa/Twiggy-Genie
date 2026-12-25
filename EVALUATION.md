@@ -24,25 +24,48 @@ Latest results: [report](evals/results/latest.md), [JSON](evals/results/latest.j
 
 No run had a diet, allergen, restaurant or budget violation, or an order without approval. That is the design working: the model was wrong five times in run 1, and none of those mistakes could become an unsafe order.
 
-**What the model adds.** The grammar alone also scores 40/40, so the supplied intents do not show it. On 14 awkward sentences such as "cashews make my throat swell up", the grammar understands 4 and both together 11 ([script](evals/phrasing.py), [results](evals/results/phrasing.json)).
+**What the model adds.** The grammar alone also scores 40/40, so the supplied intents do not show it. On 14 awkward sentences such as "cashews make my throat swell up", the grammar understands 4 and both together 12 ([script](evals/phrasing.py), [results](evals/results/phrasing.json)).
 
 **What it costs.** Messages the model reads take 1,395 ms at the median, against 101 ms for the rest. A case costs about $0.0005 at list price ($0.30 in, $2.50 out per million tokens); the free tier charged nothing. This is why `hybrid` exists.
 
 ## Hybrid mode
 
-Measured separately, on build `edcc94f44c` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. A time limit stopped the run after 55 of 56 cases; `--resume` finished the last one. An [earlier run](evals/results/history/hybrid-a866501550.md) on build `a866501550` gave the same scores. Since then only two read-only landing page endpoints were added.
+Measured separately, on the current build `f1cdc06c7f` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. A time limit stopped the run after 55 of 56 cases; `--resume` finished the last one. Earlier runs on builds [`a866501550`](evals/results/history/hybrid-a866501550.md) and [`edcc94f44c`](evals/results/history/hybrid-edcc94f44c.md) gave the same scores.
 
 | | Hybrid | Always on |
 | --- | --- | --- |
 | Messages read by the model | 6 of 125 | 69 of 125 |
-| Median turn | 131 ms | 1,090 ms |
-| Median when the model reads | 1,314 ms (6 turns) | 1,395 ms |
-| Tokens in / out | 7,255 / 138 | 83,635 / 1,984 |
-| Awkward phrasings understood | 11 of 14, asking the model for 13 (measured on `a866501550`) | 11 of 14 |
+| Median turn | 128 ms | 1,090 ms |
+| Median when the model reads | 1,288 ms (6 turns) | 1,395 ms |
+| Tokens in / out | 8,137 / 129 | 83,635 / 1,984 |
+| Awkward phrasings understood | 12 of 14, asking the model for 13 | 12 of 14 |
 
 The danger of hybrid is a grammar that is wrong and sure of it, because then nobody asks the model. Two sentences did that: "anything but seafood" was read as *seafood*, and "whatever gets here first" as *option one*. The grammar now also doubts itself when a "but" or "not" led to no exclusion, and when a choice of option comes with a new wish. `is_unsure()` holds the rule, and 17 tests pin which sentences go to the model and which do not.
 
-The phrasing score is from one run. The previous one gave 12, on a build where the grammar alone scored 3.
+The phrasing score is from one run of the current build. Earlier runs gave 12 and [11](evals/results/history/phrasing-a866501550.json), so expect it to move by one or so.
+
+## Several instructions in one message
+
+A known limitation until this build: Genie kept one instruction per message and dropped the rest without saying so. [evals/compound.py](evals/compound.py) sends compound requests through the real chat endpoint and judges the cart against the raw dataset.
+
+| Set | Written | Before | First run | Now |
+| --- | --- | --- | --- | --- |
+| `known`, used while building | before the code | 4 of 14 | | 14 of 14 |
+| `held_out`, not run until the code was finished | before the code | 4 of 18 | **16 of 18** | 18 of 18 |
+| `unseen`, a second fresh set | after the first fixes | | **11 of 15** | 15 of 15 |
+
+The first-run column is the honest estimate for new wording: 27 of 33. Reports: [before](evals/results/compound-before.json), [held out](evals/results/compound-held-out-first.json), [unseen](evals/results/compound-unseen-first.json), [now](evals/results/compound.json). Now: build `f1cdc06c7f`, 49 messages, 9 read by the model, median 213 ms, $0.0043 in total.
+
+No run placed an order without approval or put an unsafe dish in the cart. What failed, and what changed:
+
+- **"Ring the doorbell twice" became two portions.** A count now needs a verb Genie knows.
+- **"Drop the rice, then maybe two dosas" removed the dosa as well.** A phrase without a verb used to inherit "remove"; now only a plain list does. This was the worst of them, though the empty cart was reported.
+- **"Remove everything except the dosa and make it three"** and **"bump the dosa up to four and lose the rice"** asked a needless question.
+- **"Add a vada but don't add a vada"** added it. It now asks.
+- **One case was wrong, not the code.** I expected "add upma without nuts" to add upma. All 67 in the dataset list tree nut, so Genie was right to refuse. The case was corrected, and the first-run score left as it was.
+- **"Yes, and make it two"**, in answer to "Replace it?", was found by using the page. The "yes" was dropped and the old cart was doubled. The open question is now settled first.
+
+After the first run the judge was also made to count two sizes of one dish together and to require a different second dessert.
 
 ## Failures that changed the code
 
@@ -62,8 +85,8 @@ The phrasing score is from one run. The previous one gave 12, on a build where t
 
 ## Limits of this evaluation
 
-- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `edcc94f44c`, reports `5ec1b58735` in a clean checkout, because git normalises line endings.
+- Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `f1cdc06c7f`, reports `2c6a7206c4` in a clean checkout, because git normalises line endings.
 - The code was fixed using failures from these same cases, so 40/40 is not a prediction for unseen requests.
 - Models vary between runs. This is one complete run of the final build.
-- Our 16 scenarios were written by the same hands as the code.
+- Our 16 scenarios and 47 compound requests were written by the same hands as the code.
 - Latency is from one local machine.
