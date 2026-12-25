@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
@@ -8,8 +8,10 @@ from pydantic import BaseModel, Field
 
 from .. import carts, catalog, memory, orders
 from ..db import Session
-from ..optimizer import WEIGHTS, Craving, optimize, pareto
+from ..optimizer import WEIGHTS, Craving, browse, optimize, pareto
+from ..security import limiter
 from ..shield import check_dish, restrictions_of
+from ..suitability import Goal, Occasion
 from ..telemetry import audit
 from .deps import SSE_HEADERS, CurrentUser, Db, sse
 
@@ -37,6 +39,40 @@ class CravingIn(BaseModel):
     max_spice: int | None = Field(default=None, ge=0, le=5)
     max_total: int | None = Field(default=None, gt=0)
     max_eta_minutes: int | None = Field(default=None, gt=0)
+
+
+class MatchesIn(CravingIn):
+    restaurant_id: str | None = Field(default=None, max_length=20)
+    occasion: Occasion | None = None
+    goals: list[Goal] = Field(default_factory=list, max_length=4)
+    goal_level: int | None = Field(default=None, ge=1, le=3)
+    exclude_words: list[str] = Field(default_factory=list, max_length=5)
+    exclude_cuisines: list[str] = Field(default_factory=list, max_length=8)
+    exclude_dish_ids: list[str] = Field(default_factory=list, max_length=100)
+    portions: int = Field(default=1, ge=1, le=50)
+    sort: Literal["relevance", "price", "rating", "time"] = "relevance"
+    offset: int = Field(default=0, ge=0, le=500)
+    limit: int = Field(default=9, ge=1, le=12)
+
+
+@router.post("/matches", tags=["catalogue"])
+async def matches(body: MatchesIn, user: CurrentUser, db: Db) -> dict[str, Any]:
+    """The next page of "more matches". No model and no agent: the same rules and score as a recommendation, on the menus
+    already in memory. The order's own limits always apply, whatever the page asks for."""
+    limiter.check(f"matches:{user.user_id}", 90)
+    limits = await carts.limits_of(db, user)
+    c = Craving(query=body.query, cuisine=body.cuisine, restaurant_id=body.restaurant_id, min_spice=body.min_spice,
+                max_spice=body.max_spice, max_total=_tighter(body.max_total, limits.get("max_total")),
+                max_eta_minutes=_tighter(body.max_eta_minutes, limits.get("max_eta_minutes")), portions=body.portions,
+                exclude_dish_ids=tuple(body.exclude_dish_ids), exclude_words=tuple(body.exclude_words),
+                occasion=body.occasion, goals=tuple(body.goals), goal_level=body.goal_level,
+                exclude_cuisines=tuple(body.exclude_cuisines))
+    return browse(await catalog.city_offers(db, user), restrictions_of(user, limits), c, await memory.taste(db, user),
+                  body.sort, body.offset, body.limit)
+
+
+def _tighter(a: int | None, b: int | None) -> int | None:
+    return min(filter(None, (a, b)), default=None)
 
 
 @router.get("/restaurants", tags=["catalogue"])

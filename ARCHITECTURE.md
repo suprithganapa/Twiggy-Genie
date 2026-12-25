@@ -85,6 +85,15 @@ Hard rules filter first: city, open, diet, allergens, spice, budget, time. Only 
 
 `score = 0.30 dish rating + 0.20 value + 0.18 speed + 0.12 restaurant rating + 0.12 spice fit + 0.08 history`
 
+**Relevance comes first.** [suitability.py](backend/app/suitability.py) grades each of the 46 dish names for breakfast, main meal and snack (0 to 2), and for protein, lightness, healthiness and fillingness (0 to 3). These are judgements about a *kind* of dish. The dataset has no nutrition figures, and replies say so.
+
+- When a request names a meal or a wish, a dish that does not suit it is **filtered out** before anything is scored. No price can bring it back.
+- The four best come from dishes *typical* of that meal, as long as some fit. Relevance is then 40% of the score, and the formula above the rest.
+- Naming a dish outranks the meal: pani puri for dinner is allowed if someone asks for it. Desserts appear only when asked for.
+- When no dish suits, negotiation may offer a milder match, such as moderate instead of high protein. It never swaps a meal for a snack.
+
+**More matches.** `optimize_meal` can also return a page of further dishes that pass the same filter: one entry per dish and kitchen, with a small penalty for each repeat of a dish, kitchen or cuisine. `POST /api/matches` serves later pages and other sort orders without the agent or a model. It takes the tighter of the page's limits and the order's own, so a client cannot loosen them.
+
 - **One dish**: sort. O(n log n) on at most 450–600 dishes a city, which a solver would only slow down.
 - **Several dishes**: CP-SAT with one boolean per dish and slot, exactly one kitchen, total within budget. Linearised maximum of prep times gives the ETA.
 - **Universes** are four objectives over the same valid set. Equal answers are merged, not padded.
@@ -95,7 +104,7 @@ ETA = slowest preparation + ⌈haversine × 1.3 ÷ 25 km/h⌉. Money is whole ru
 
 ## Generative UI
 
-The agent streams `{name, props}` events. The client maps `name` through a fixed table (`FoodUniverse`, `ConfirmationPanel`, `ConstraintNegotiation`, `OrderTimeline`, `MealComparison`, `CartPreview`, `QuickReplies` and so on) and ignores anything else. No HTML or script from the server or a model is ever rendered.
+The agent streams `{name, props}` events. The client maps `name` through a fixed table (`FoodUniverse`, `MoreMatches`, `ConfirmationPanel`, `ConstraintNegotiation`, `OrderTimeline`, `MealComparison`, `CartPreview`, `QuickReplies` and so on) and ignores anything else. No HTML or script from the server or a model is ever rendered.
 
 ## Design system
 
@@ -150,4 +159,6 @@ Also `audit_events`, `tool_calls` and `agent_turns`, which feed Mission Control.
 | Agent calls its own tools over HTTP | One path, so one set of rules and tests | A few ms per call |
 | Stateless MCP transport | Identity checked on every request, scales out | No server-pushed messages |
 | Opaque tokens, not JWT | Can be revoked at once | A lookup per request |
+| A city's menus are kept in memory for 60 s | One database read for many requests, and about a twelfth of the traffic | Search can be a minute old. Cart, preview and order always read the database |
+| Suitability is a table, not a model | Same answer every time, can be read and tested | A new dish name is unknown until someone grades it |
 | One process | Easy to run and judge | Rate limits are per process |

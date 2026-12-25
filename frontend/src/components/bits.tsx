@@ -45,7 +45,7 @@ export function Notice({ children, tone = "red" }: { children: ReactNode; tone?:
   return <p role="alert" className="flex gap-2 text-sm py-2" style={{ color: `var(--${tone})` }}><TriangleAlert size={16} className="mt-0.5 shrink-0" />{children}</p>;
 }
 
-export const allergenLine = (d: Dish) => (d.allergens.length ? `Lists ${d.allergens.map(nice).join(", ")}` : "No listed allergens");
+export const allergenLine = (d: Pick<Dish, "allergens">) => (d.allergens.length ? `Lists ${d.allergens.map(nice).join(", ")}` : "No listed allergens");
 
 /** A favourite is an explicit dish preference in Genie's memory. It breaks ties; it never overrides a rule. */
 export function Favourite({ name }: { name: string }) {

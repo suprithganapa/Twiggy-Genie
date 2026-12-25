@@ -25,7 +25,10 @@ Only record what the message says. Leave everything else null. Never guess aller
 intent: order = wants food (the usual case, also for a cuisine or "something X"); browse = only asks to see or list
 options; refine = only states or changes limits; checkout = ready to order what is in the cart; pick = chooses an option
 already shown; unknown = not about food.
-Cuisines: {", ".join(CUISINES)}. Spice is 0-5: "spicy" is min_spice 3, "mild" is max_spice 2.
+more = asks for further options like the ones already shown.
+Cuisines: {", ".join(CUISINES)}. "healthy" is a goal, not a cuisine. occasion is which meal it is for; goals say what the
+food should be like (high_protein, light, healthy, filling). "light" food is a goal, not a spice level. Calories and grams
+are never max_total. Spice is 0-5: "spicy" is min_spice 3, "mild" is max_spice 2.
 query holds dish words only, never "lunch" or "something". dishes is only for two or more different dishes.
 prefer is only for an explicit wish for the fastest, cheapest or best rated. "for two" is people=2. Changing one cart item for another is swap, with target set.
 "less spicy" sets spice_shift=less. If the message gives several separate instructions about an order, record the first
@@ -78,9 +81,11 @@ async def identify() -> None:
 
 def _back_off(r: httpx.Response) -> None:
     global _resume_at
-    said = re.search(r"retry in ([\d.]+)s", r.text)
-    wait = float(said[1]) if said else float(h) if (h := r.headers.get("retry-after", "")).isdigit() else 20.0
-    _resume_at = time.monotonic() + min(wait, 120.0)
+    said = re.search(r"retry in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", r.text)
+    wait = 3600 * int(said[1] or 0) + 60 * int(said[2] or 0) + float(said[3]) if said else \
+        float(h) if (h := r.headers.get("retry-after", "")).isdigit() else 20.0
+    # A used-up daily allowance answers "in 17h". Look again every half hour instead of spending a request on every message.
+    _resume_at = time.monotonic() + min(wait, 1800.0)
 
 
 class LLMUnavailable(Exception):

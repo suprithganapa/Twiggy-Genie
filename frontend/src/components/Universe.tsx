@@ -17,7 +17,7 @@ const title = (s: string) => s[0] + s.slice(1).toLowerCase();
 const signed = (n: number, f: (n: number) => string) => (n === 0 ? "same" : `${n > 0 ? "+" : "−"}${f(Math.abs(n))}`);
 
 /** Real optimiser results side by side. Identical solutions arrive merged, so three columns can carry four names. */
-export function FoodUniverse({ universes, valid, considered, active }: { universes: Universe[]; chosen: string; valid: number; considered: number; active: boolean }) {
+export function FoodUniverse({ universes, valid, considered, typical = valid, active }: { universes: Universe[]; chosen: string; valid: number; considered: number; typical?: number; active: boolean }) {
   const { send, busy, cart } = useGenie(), id = useId();
   const sorted = [...universes].map((u) => ({ ...u, universes: [...u.universes].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) }))
     .sort((a, b) => ORDER.indexOf(a.universes[0]) - ORDER.indexOf(b.universes[0]));
@@ -79,7 +79,7 @@ export function FoodUniverse({ universes, valid, considered, active }: { univers
             </tr>)))}</tbody>
         </table>
       </div></div>
-      <p className="text-xs text-soft px-4 sm:px-5 py-2.5 bg-raise border-t border-line">{valid} of {considered} dishes pass every rule. Each option is the best of those {valid} by its own measure{sorted.every((u) => u.proven_optimal) ? ", proven optimal" : ""}. Photos show the kind of dish, not the restaurant's own.</p>
+      <p className="text-xs text-soft px-4 sm:px-5 py-2.5 bg-raise border-t border-line">{valid} of {considered} dishes pass every rule. {typical < valid ? `These come from the ${typical} most typical for what you asked, each the best` : `Each option is the best of those ${valid}`} by its own measure{sorted.every((u) => u.proven_optimal) ? ", proven optimal" : ""}. Photos show the kind of dish, not the restaurant's own.</p>
     </section>
   );
 }

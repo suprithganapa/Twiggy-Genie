@@ -103,23 +103,30 @@ End to end through the real agent and the real MCP endpoint, 25 December 2026. `
 | [47 compound requests](evals/compound.py), several instructions each | **47** | not run | not run |
 | Build | `cec6792f4b` | `c2954d5a02` | `69aa47ad41` |
 
+**The current build is `ed2f7309e8`, newer than all three columns.** It scored [40 / 40 and 16 / 16](evals/results/no-quota.md), [47 of 47](evals/results/compound-no-quota.json) compound requests and 70 of 70 [relevance cases](evals/relevance.py), with no violations and no order without approval. Google's free daily quota was used up by then, so the grammar read every message. The columns above are the last runs in which the model answered.
+
+- **The relevance score is after fixes.** 34 cases were written before the work: the old build passed 10. Another 36 were first run when it was done: 28 passed. [Details](EVALUATION.md#does-the-food-suit-the-request).
+
 - **The compound score is after fixes.** Before this work 8 of the first 32 passed. On their first run, two sets the code had not seen scored 16 of 18 and 11 of 15. [Details](EVALUATION.md#several-instructions-in-one-message).
 - **Model:** `gemini-3.5-flash-lite`. The always-on run requested `gemini-2.5-flash`, which Google has retired and routes there.
 - **Do not compare the latency of hybrid and grammar.** They ran at different paces on one laptop: the grammar run sent messages as fast as it could. Hybrid is not faster than the grammar.
 - **These are results after fixes.** The first live run scored 36/40 and 15/16. [EVALUATION.md](EVALUATION.md) says what went wrong.
-- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 336 backend tests pass; they never call a model.
+- Every mandatory item in the brief is checked from outside by [evals/requirements.py](evals/requirements.py). 414 backend tests pass; they never call a model.
 
 ```bash
 cd backend && uv run pytest -q -n 4            # tests
 uv run python ../evals/requirements.py         # the brief, item by item, against a running server
 uv run python ../evals/run.py --rpm 13         # evaluation, at a free-tier pace
 uv run python ../evals/compound.py --rpm 13    # several instructions in one message
+uv run python ../evals/relevance.py --rpm 13   # does the food suit the request
 ```
 
 ## What is in it
 
 - **A landing page that listens**: as you type, it shows the limits Genie has understood and real dishes that keep to them, before you sign in.
 - **Several instructions at once**: "drop the rice, make it two and add a vada". Each is done, asked about, or named as not done, and the changed order needs a new approval.
+- **Food that suits the request**: "a light lunch", "high-protein dinner", "something filling". A dish has to suit the meal and the wish before price, speed or rating count. The menus hold no nutrition figures, so Genie says when it is estimating and never quotes a number.
+- **More matches for your craving**: up to nine varied dishes under the four best, then page by page. Sort, compare up to three, favourite, add or replace. "Show me more options" keeps every limit. None of the buttons calls a model, and nothing is ordered without approval.
 - **Universes**: fastest, cheapest, best rated and best balanced, each proven optimal. Identical answers are merged.
 - **Negotiation**: when nothing fits, the smallest change that would work. Never your diet or allergies.
 - **Constellation**, **voice and Hinglish**, **group tables** by link, **visible memory** you can edit, **live tracking**.
@@ -129,10 +136,11 @@ uv run python ../evals/compound.py --rpm 13    # several instructions in one mes
 
 ## Deploy
 
-[DEPLOYMENT.md](DEPLOYMENT.md) has exact steps for a free deployment, Render for the app and Neon for PostgreSQL: settings, limits, checks and what to do when something fails. It was rehearsed locally with the free plans' 0.1 CPU and 512 MB, behind HTTPS. The latencies above were measured on a laptop; at 0.1 CPU one chat takes about 4 s.
+[DEPLOYMENT.md](DEPLOYMENT.md) has exact steps for a free deployment, Render for the app and Neon for PostgreSQL: settings, limits, checks and what to do when something fails. It was rehearsed locally with the free plans' 0.1 CPU and 512 MB, behind HTTPS. The latencies above were measured on a laptop; at 0.1 CPU one chat takes about 1 s, and longer when several arrive at once.
 
 ## Known limits
 
+- **Suitability is an estimate** made from the kind of dish, for the 46 dish names in the dataset. It is not nutritional or medical advice, and a new dish name counts as unknown until it is added to [the table](backend/app/suitability.py).
 - **Opening hours**: the dataset has both an `is_open` flag and listed hours, and they can disagree with the clock. `is_open` decides; listed hours only warn, because the supplied intents give no time of day. Set `OPEN_HOURS_MODE=strict` to enforce both.
 - **Location**: a user without coordinates is placed at their city's centroid.
 - **Allergens** are those listed in the data. Cross-contamination cannot be ruled out, and the app says so.

@@ -8,12 +8,12 @@ Rehearsed locally on 25 December 2026 with 0.1 CPU, 512 MB of memory, an HTTPS p
 
 | Limit | What the app needs |
 | --- | --- |
-| Render: 0.1 CPU, 512 MB | Peak seen 208 MB. One chat takes about 4 s, 5 at once 6 to 7 s, 15 at once 25 s |
+| Render: 0.1 CPU, 512 MB | The app uses about 200 MB. One chat takes about 1 s, 5 at once 6 s, 15 at once 16 to 19 s |
 | Render: sleeps after 15 minutes without a visitor, about a minute to wake | The app itself needs about 40 s of that. Step 4 prevents the sleep |
 | Render: 750 hours a month | One service that never sleeps uses 744. **A second free service in the same workspace would stop both** |
 | Render: 5 GB of traffic out a month | A first visit is under 4 MB, later ones far less |
 | Neon: 100 compute hours a month, 400 hours at the smallest size | The database sleeps when nobody uses the site. The app makes no queries while idle |
-| Neon: 5 GB of traffic out a month | About 160 KB for each chat message, so roughly 30,000 |
+| Neon: 5 GB of traffic out a month | About 13 KB for each chat message, or 86 KB when the menus in memory are over a minute old, so at least 55,000 |
 | Neon: 1 GB of storage | About 30 KB for each visitor, so roughly 30,000 |
 
 Neither free plan has an end date in its documentation, so both can last beyond **31 January 2027**. Neither promises uptime. Render's own free database is not used, because it expires after 30 days.
@@ -101,7 +101,7 @@ A signed-in person can create a 30-day token under You. A client must be able to
 ## What could affect an evaluation
 
 - **A cold start.** Render may restart a free service at any time, and the monitor cannot prevent that. The site is then away for one to two minutes, and an automatic client with a short timeout fails on its first call. Suggest one warm-up request to `/api/live`.
-- **Slow under load.** With 0.1 CPU, many simultaneous chats queue: 25 at once took 43 s, and all succeeded. Latency in the README was measured on a laptop and is much lower than the live site's.
+- **Slow under load.** With 0.1 CPU, many simultaneous chats queue: 25 at once took 30 s, and all succeeded. Latency in the README was measured on a laptop and is much lower than the live site's.
 - **Suspension.** Going over a monthly limit stops the site until the next month. Render may also suspend a free service for unusual traffic to outside services, which includes an outside database.
 - **Gemini's free limits.** When they are reached the grammar carries on alone. Difficult wording is then more often answered with a question.
 - **Backups are thin.** Neon's free plan keeps 6 hours of history and one manual snapshot. Take the snapshot after step 5. The dataset can always be loaded again; accounts and orders cannot.

@@ -5,16 +5,15 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 
+from .. import catalog, suitability
 from ..agent.nlu import is_unsure, parse
-from ..models import Dish, Restaurant
 from ..security import limiter
 from .deps import Db, client_ip
 
 router = APIRouter(prefix="/api", tags=["landing"])
 SHOWN = ("query", "cuisine", "min_spice", "max_spice", "max_total", "max_eta_minutes", "exclude_allergens",
-         "exclude_words", "diet", "quantity")
+         "exclude_words", "exclude_cuisines", "diet", "quantity", "occasion", "goals")
 
 
 class Sentence(BaseModel):
@@ -26,10 +25,9 @@ async def showcase(request: Request, db: Db,
                    city: Annotated[str, Query(max_length=40)] = "Bengaluru") -> list[dict[str, Any]]:
     """For each dish name, the best-rated and the cheapest one in open kitchens of one city, best first."""
     limiter.check(f"showcase:{client_ip(request)}", 60)
-    rows = await db.scalars(select(Dish).join(Restaurant).where(Restaurant.city == city, Restaurant.is_open)
-                            .order_by(Dish.rating.desc(), Restaurant.rating.desc(), Dish.id))
-    best: dict[str, Dish] = {}
-    cheapest: dict[str, Dish] = {}
+    rows = sorted(await catalog.city_menu(db, city), key=lambda d: (-d.rating, -d.restaurant.rating, d.id))
+    best: dict[str, catalog.MenuDish] = {}
+    cheapest: dict[str, catalog.MenuDish] = {}
     for d in rows:
         name = d.name.partition(" (")[0]
         best.setdefault(name, d)
@@ -38,7 +36,8 @@ async def showcase(request: Request, db: Db,
     chosen = {d.id: d for d in (*best.values(), *cheapest.values())}.values()
     return [{"dish_id": d.id, "name": d.name, "restaurant_name": d.restaurant.name, "cuisine": d.restaurant.cuisine,
              "price_inr": d.price_inr, "rating": d.rating, "veg_type": d.veg_type, "spice_level": d.spice_level,
-             "jain_friendly": d.jain_friendly, "allergens": sorted(d.allergens), "prep_minutes": d.prep_minutes}
+             "jain_friendly": d.jain_friendly, "allergens": sorted(d.allergens), "prep_minutes": d.prep_minutes,
+             "suits": suitability.suits(d.name)}
             for d in sorted(chosen, key=lambda d: (-d.rating, d.id))]
 
 

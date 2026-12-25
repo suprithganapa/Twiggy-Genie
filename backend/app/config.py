@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     # The header in which the host's proxy reports the caller. Without one, the address of the connection is used.
     client_ip_header: str = "cf-connecting-ip" if ON_RENDER else "x-real-ip" if ON_RAILWAY else ""
     max_body_bytes: int = 262_144
+    catalogue_cache_seconds: int = 60   # menus held in memory for suggestions; orders always read the database
     mcp_calls_per_minute: int = 600     # per account, for outside clients
     log_level: str = "INFO"
     seed_on_start: bool = True

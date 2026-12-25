@@ -13,11 +13,13 @@ Updated 25 December 2026.
 | 7 Tracking, GlassBox, Mission Control | Done | Eight live attacks |
 | 8 Voice, memory | Done, with a gap | Typed Hinglish checked in voice mode; **a real microphone was not** |
 | 9 Groups, constellation | Done | Four-person table; group order placed and tracked |
-| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 47/47 compound requests after first runs of 16/18 and 11/15; 336 tests |
+| 10 Evaluation, docs | Done | 40/40 and 16/16 in hybrid and always-on modes, after a first live run of 36/40; every mandatory item checked by `evals/requirements.py`; 47/47 compound requests after first runs of 16/18 and 11/15; 414 tests |
 | 11 Experience refinement | Done | Every screen checked at phone, tablet and desktop size in both themes: no overflow, no contrast failure, no unnamed control. Ordering done by keyboard alone; reduced motion, lost connection and stale-build recovery tried |
+| 12 Relevance and choice | Done | 70 conversational requests: 10 of 34 before the work, 28 of 36 on the first run of a fresh set, all after fixes. More matches used in a browser in both themes and at phone size |
 
 ## Not done
 
+- **An evaluation of the current build with the model answering**: the free daily quota was used up. Run `evals/run.py`, `compound.py` and `relevance.py` with `--rpm 13`.
 - **Deployment**: rehearsed locally and documented in [DEPLOYMENT.md](DEPLOYMENT.md); the owner deploys. The repository is public.
 - **Real clients other than Inspector** (Claude, Cursor): configured in the README, not tried.
 - **Screen reader** pass by a person.
@@ -35,6 +37,8 @@ Updated 25 December 2026.
 | Model for meaning, either reader for limits | A model may misread taste, but must not lose a limit |
 | Food photos are matched by kind and captioned as illustrations; 16 of 46 dish names get a drawn plate | The dataset has no pictures. Replaces "raw spices only", at the owner's request |
 | Technical detail is folded away while ordering | Customers see plain sentences; evaluators open the trace or Mission Control |
+| Suitability is a filter before the score, from a table of judgements | A cheap snack must not win a dinner; the dataset has no nutrition figures to compute from |
+| Paging and sorting bypass the agent | They need no language, and cost nothing |
 | Hold to approve, with a two-click alternative | Deliberate, and usable without holding |
 
 ## Fixed during the live-model run
@@ -56,3 +60,7 @@ Second and later instructions in a message were dropped silently · a later limi
 ## Fixed during the deployment rehearsal
 
 Every open chat or group table kept a database connection: with 40 chats at once 30 failed, and 30 open tables stopped the health check · a forged header avoided every per-address limit · no ceiling on model calls · CI failed in its clean-up step because the test server was left running · on a serverless database, polling each second would have used the free month in about 16 days, so the simulator now sleeps until an order needs it.
+
+## Fixed for relevance and choice
+
+Meal and nutrition words were thrown away · cheap snacks won dinners · one answer where dozens fitted · "no rice" ignored · "no vada" left the vada in the cart · "around 350" read as a count · every search loaded a city's whole menu from the database, descriptions included · with the model's daily quota gone, a request was still wasted on it every two minutes.

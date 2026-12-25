@@ -34,14 +34,14 @@ class Reading(BaseModel):
 
 
 def _kind(piece: str, t: Turn) -> str:
-    if t.intent in COMMANDS or t.spice_shift:
+    if t.intent in COMMANDS or t.spice_shift or t.goals and re.search(r"\b(?:make|turn|change)\b", piece):
         return "do"
     if t.intent in ("confirm", "deny"):
         return "filler"
     thing = bool(t.query and not t.unexplained or t.dishes or t.cuisine or t.unavailable or t.restaurant)
     if thing:
         return "do" if WANTS.search(piece) and t.intent == "order" else "thing"
-    if t.has_request and not (t.query and t.unexplained) or t.own_budget or t.people or t.notes:
+    if t.has_request and not (t.query and t.unexplained) or t.own_budget or t.people or t.notes or t.occasion:
         return "rule"
     if t.unexplained or t.intent in ("override", "usual", "help"):
         return "other"
@@ -125,7 +125,8 @@ def leading(text: str) -> tuple[str, str]:
 
 
 LIMITS = ("max_total", "max_eta_minutes", "diet")
-TASTE = ("min_spice", "max_spice", "prefer")
+TASTE = ("min_spice", "max_spice", "prefer", "goals")
+NOTHING: tuple[object, ...] = (None, [])
 
 
 def _clash(a: Turn, b: Turn) -> str | None:
@@ -146,6 +147,8 @@ def _lend(to: Turn, limits: Turn) -> None:
     to.own_budget = to.own_budget or limits.own_budget
     to.exclude_allergens = sorted({*to.exclude_allergens, *limits.exclude_allergens})
     to.exclude_words = list(dict.fromkeys([*to.exclude_words, *limits.exclude_words]))[:5]
+    to.exclude_cuisines = list(dict.fromkeys([*to.exclude_cuisines, *limits.exclude_cuisines]))
+    to.occasion = to.occasion or limits.occasion
     to.notes = list(dict.fromkeys([*to.notes, *limits.notes]))
     to.said = f"{to.said}, {limits.said}"
 
@@ -153,7 +156,7 @@ def _lend(to: Turn, limits: Turn) -> None:
 def _is_rule(t: Turn) -> bool:
     return t.intent in ("refine", "order", "unknown", "browse") and not (
         t.query or t.dishes or t.cuisine or t.restaurant or t.spice_shift or t.delegated or t.feast or t.quantity
-        or t.unavailable) and bool(t.has_request or t.own_budget or t.notes)
+        or t.unavailable) and bool(t.has_request or t.own_budget or t.notes or t.occasion)
 
 
 def _one_thing(t: Turn) -> bool:
@@ -183,7 +186,7 @@ def fold(parts: list[Turn]) -> Reading:
                 w in DISH_WORDS for w in words(t.query)):
             unknown.append(t.said)      # "ring the doorbell" is not the name of a dish
         elif _is_rule(t):
-            taste = {k: getattr(t, k) for k in TASTE if getattr(t, k) is not None}
+            taste = {k: getattr(t, k) for k in TASTE if getattr(t, k) not in NOTHING}
             if taste and prev and _one_thing(prev):
                 for k, v in taste.items():
                     setattr(prev, k, v)
@@ -214,7 +217,7 @@ def fold(parts: list[Turn]) -> Reading:
     for t in held:
         if out:
             for k in TASTE:
-                if getattr(t, k) is not None and _one_thing(out[0]):
+                if getattr(t, k) not in NOTHING and _one_thing(out[0]):
                     setattr(out[0], k, getattr(t, k))
             _lend(out[0], t)
         else:
@@ -359,8 +362,8 @@ def resolve(turns: list[Turn], items: list[dict[str, Any]], answers: dict[int, s
         if swaps:
             one = swaps[0].model_copy(deep=True)
             for t in swaps[1:]:
-                for k in ("query", "cuisine", "min_spice", "max_spice", "spice_shift", "prefer"):
-                    setattr(one, k, getattr(one, k) if getattr(one, k) is not None else getattr(t, k))
+                for k in ("query", "cuisine", "min_spice", "max_spice", "spice_shift", "prefer", "goals", "occasion"):
+                    setattr(one, k, getattr(one, k) if getattr(one, k) not in NOTHING else getattr(t, k))
             plan.ops.append(Op(kind="swap", turn=one, dish_id=dish_id))
     plan.ops.sort(key=lambda op: ORDER_OF_WORK.index(op.kind))
     return plan

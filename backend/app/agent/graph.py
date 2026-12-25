@@ -21,9 +21,10 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
+from .. import suitability
 from ..accounts import UserContext
 from ..allergens import DATASET_ALLERGENS
-from ..catalog import base_name, stem, words
+from ..catalog import base_name, matches, stem, words
 from ..config import settings
 from ..errors import DomainError
 from . import llm
@@ -34,7 +35,10 @@ from .tools import MAX_CALLS_SEVERAL, Toolbox
 log = logging.getLogger("twiggy.agent")
 
 COMPONENTS = {"DishCard", "RestaurantCard", "MealComparison", "FoodUniverse", "ConstraintNegotiation", "CartPreview",
-              "TrustPassport", "ConfirmationPanel", "OrderTimeline", "QuickReplies"}
+              "TrustPassport", "ConfirmationPanel", "OrderTimeline", "QuickReplies", "MoreMatches"}
+LEAVE_OUT = re.compile(r"(?:but |and )?(?:no|not|without) (?:the |any )?([a-z]+(?: [a-z]+){0,2}?)(?:,? (?:please|thanks|thank you))?[.!]*")
+PAGE = 9          # dishes in the first page of "more matches"
+WISHES = ("occasion", "goals", "goal_level", "exclude_cuisines")     # what the food is for and should be like
 
 
 @dataclass
@@ -49,6 +53,7 @@ class Deps:
     stats: dict[str, Any] = field(default_factory=lambda: {"understanding": "grammar", "input_tokens": 0,
                                                            "output_tokens": 0, "cost_usd": 0.0, "injection": False})
     said: list[str] = field(default_factory=list)
+    seen: list[str] = field(default_factory=list)   # dishes on the user's screen, so "more options" brings new ones
     hold: bool = False          # more instructions follow, so no preview yet
     model_calls: int = 0
 
@@ -77,10 +82,11 @@ class Genie(TypedDict, total=False):
     pending: dict[str, Any] | None     # {"kind": "approval" | "suggestion" | "replace" | "which"}
     drafted: list[str]           # dish ids Genie put in the cart, so hand-picked items are never discarded silently
     order_id: str | None
+    shown: list[str]             # dish ids already offered for this craving
     inherited: bool              # limits came from the cart, not from this conversation (first turn only)
 
 
-PERSISTED = ("limits", "craving", "options", "suggestions", "pending", "drafted", "order_id")
+PERSISTED = ("limits", "craving", "options", "suggestions", "pending", "drafted", "order_id", "shown")
 R = Runtime[Deps]
 
 
@@ -115,6 +121,10 @@ async def understand(s: Genie, runtime: R) -> Genie:
         if parse(s["text"]).intent != "deny":
             d.say("I have set aside “" + "”, “".join(t["said"] for t in waiting["plan"]["turns"] if t["said"]) + "”.")
     parts, settle = read(s["text"]), None
+    if (m := LEAVE_OUT.fullmatch(s["text"].strip().lower())) and all(w in DISH_WORDS for w in words(m[1])):
+        # "No vada", with a vada in the cart, is about that vada. Without one it is a taste, and stays one.
+        if any(matches(m[1], i["name"]) for i in (await d.tool("view_cart"))["items"]):
+            parts = read(f"remove the {m[1]}")
     if waiting.get("kind") in ("replace", "suggestion") and parts[0][1].intent not in ("override", "confirm", "deny"):
         # "Yes, and make it two": the open question is settled first, then the rest applies to the cart that leaves.
         first, rest = leading(s["text"])
@@ -195,7 +205,7 @@ REPLACE_YES = re.compile(r"(yes|yeah|yep|ok|okay|sure|haan|ha)? ?(please )?(repl
 REPLACE_NO = re.compile(r"(no|nope|nahi)? ?(keep|leave) (it|that|mine|my cart|the cart|my order|what i have)( please)?")
 
 Route = Literal["clarify", "recommend", "edit", "checkout", "place", "track", "cancel", "usual", "inform", "accept",
-                "several"]
+                "several", "more"]
 
 
 def route(s: Genie, runtime: R) -> Route:
@@ -219,11 +229,13 @@ def route(s: Genie, runtime: R) -> Route:
             return "usual"
         case "checkout":
             return "checkout"
+        case "more":
+            return "more"
         case "set_quantity" | "swap" | "remove" | "add" | "pick" | "change_restaurant":
             return "edit"
     if turn.notes == ["voice_approval"] or turn.notes and turn.notes[0].startswith("did_you_mean_"):
         return "inform"
-    if turn.has_request or (turn.people or turn.quantity or turn.spice_shift) and s.get("craving"):
+    if turn.has_request or (turn.people or turn.quantity or turn.spice_shift or turn.occasion) and s.get("craving"):
         return "recommend"
     return "clarify"
 
@@ -289,8 +301,16 @@ def craving_args(c: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in c.items() if k not in ("prefer", "restaurant_name")}
 
 
+def no_sweets(c: dict[str, Any]) -> dict[str, Any]:
+    """Nobody who asks for "something under 200" means a dessert. One has to be asked for."""
+    named = [c.get("query") or "", *(w["query"] for w in c.get("dishes") or [])]
+    if c.get("cuisine") or c.get("restaurant_id") or any(w in DISH_WORDS for q in named for w in words(q)):
+        return c
+    return c | {"exclude_cuisines": sorted({*(c.get("exclude_cuisines") or []), "Desserts"})}
+
+
 async def optimize(d: Deps, s: Genie, craving: dict[str, Any], limits: dict[str, Any], **extra: Any) -> dict[str, Any]:
-    args = craving_args(craving) | extra
+    args = craving_args(no_sweets(craving)) | extra
     cap = limits.get("max_total")
     # The profile budget describes a usual meal. It guides single meals; for "10 biryanis" the second approval applies.
     if cap is None and craving.get("portions", 1) == 1 and craving.get("dish_count", 1) == 1 \
@@ -299,7 +319,8 @@ async def optimize(d: Deps, s: Genie, craving: dict[str, Any], limits: dict[str,
     out = await d.tool("optimize_meal", **(args | {"max_total": extra.get("max_total", cap),
                                                    "max_eta_minutes": limits.get("max_eta_minutes")}))
     d.trace("Optimize", f"{out['valid']} valid of {out['considered']}", rejected=out["rejected"],
-            weights="rating .30, price .20, speed .18, restaurant .12, spice .12, history .08",
+            weights=("relevance .40, then .60 of: " if craving.get("goals") or craving.get("occasion") else "")
+            + "rating .30, price .20, speed .18, restaurant .12, spice .12, history .08",
             top=[{"name": names(m), "score": m["score"], "breakdown": m["score_breakdown"]}
                  for m in out["recommendations"][:3]])
     return out
@@ -315,12 +336,33 @@ async def fill_cart(d: Deps, meal: dict[str, Any]) -> None:
         await d.tool("add_to_cart", dish_id=item["dish_id"], quantity=item["quantity"], replace_cart=n == 0 or None)
 
 
-def meal_reason(meal: dict[str, Any]) -> str:
-    items = meal["items"]
+def meal_reason(meal: dict[str, Any], craving: dict[str, Any] | None = None) -> str:
+    items, why = meal["items"], suitability.why(meal, (craving or {}).get("goals") or [])
     if len(items) == 1:
         i = items[0]
-        return f"{names(meal)}: rated {i['rating']}, spice {i['spice_level']} of 5."
-    return f"{names(meal)}, all from one kitchen."
+        return f"{names(meal)}: rated {i['rating']}, spice {i['spice_level']} of 5." + (f" {why}" if why else "")
+    return f"{names(meal)}, all from one kitchen." + (f" {why}" if why else "")
+
+
+def show_more(d: Deps, craving: dict[str, Any], limits: dict[str, Any], out: dict[str, Any], before: list[str]) -> list[str]:
+    """The grid of further matches, with what the browser needs to fetch the next page itself. Nothing in it is ordered
+    or put in the cart until the user does so. Returns the dish ids now on screen."""
+    best = [i["dish_id"] for u in out["universes"] for i in u["items"]] if out["universes"] else []
+    hidden = list(dict.fromkeys([*before, *best]))[-100:]
+    items = out["more"]["items"]
+    if items and not d.hold:
+        search = {k: v for k, v in no_sweets(craving_args(craving)).items() if v and k not in ("dish_count", "dishes")}
+        cap = limits.get("max_total") or (d.user.budget_inr if craving.get("portions", 1) == 1 else None)
+        search |= {k: v for k, v in (("max_total", cap), ("max_eta_minutes", limits.get("max_eta_minutes"))) if v}
+        d.show("MoreMatches", matches=out["more"], search=search | {"exclude_dish_ids": hidden},
+               goals=craving.get("goals") or [])
+    return [*hidden, *(i["dish_id"] for i in items)][-100:]
+
+
+def as_meal(dish: dict[str, Any], portions: int = 1) -> dict[str, Any]:
+    return {"items": [dish | {"quantity": portions}], "restaurant_id": dish["restaurant_id"],
+            "restaurant_name": dish["restaurant_name"], "cuisine": dish["cuisine"], "eta_minutes": dish["eta_minutes"],
+            "total_inr": dish["price_inr"] * portions, "rating": dish["rating"]}
 
 
 async def draft(d: Deps, s: Genie, meal: dict[str, Any], lead: str) -> Genie:
@@ -331,7 +373,16 @@ async def draft(d: Deps, s: Genie, meal: dict[str, Any], lead: str) -> Genie:
 # ---- nodes ----------------------------------------------------------------------------------
 
 async def clarify(s: Genie, runtime: R) -> Genie:
-    d = runtime.context
+    d, turn = runtime.context, Turn(**s["turn"])
+    if turn.occasion:
+        d.trace("Decide", "Ask: nearly every dish here could be " + turn.occasion)
+        d.say("Happy to. " + ("What kind of meal" if turn.occasion == "meal" else f"What should {turn.occasion} be like")
+              + ": light, filling, high in protein, or spicy? You can also name a dish or a budget.")
+        d.show("QuickReplies", options=["Something light", "Something filling", "High in protein", "Something spicy"])
+        kept: dict[str, Any] = {"occasion": turn.occasion}
+        if turn.people:
+            kept |= {"dish_count": min(4, max(2, turn.people)), "portions": max(1, round(turn.people / min(4, max(2, turn.people))))}
+        return {"pending": None, "craving": kept, "options": [], "shown": []}
     d.trace("Decide", "Ask: the message has nothing to search on")
     d.say("Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?")
     d.show("QuickReplies", options=["Something spicy", "Under ₹200", "Something quick", "Surprise me"])
@@ -341,7 +392,11 @@ async def clarify(s: Genie, runtime: R) -> Genie:
 async def recommend(s: Genie, runtime: R) -> Genie:
     d, turn = runtime.context, Turn(**s["turn"])
     old, before = dict(s.get("craving") or {}), dict(s.get("limits") or {})
-    new_subject = bool(turn.query or turn.cuisine or turn.restaurant or turn.dishes or turn.delegated or turn.feast)
+    new_subject = bool(turn.query or turn.cuisine or turn.restaurant or turn.dishes or turn.delegated or turn.feast
+                       or turn.occasion and old and turn.occasion != old.get("occasion"))
+    if not new_subject and turn.goals and turn.intent != "browse" and (
+            not s.get("drafted") or not ABOUT_CART.search(s["text"].lower())):
+        old = {k: v for k, v in old.items() if k not in ("query", "dishes")}   # "something light" is no longer that dosa
     if s.get("inherited") and new_subject:  # a fresh craving gets a fresh budget and deadline, never fewer exclusions
         s["limits"] = {k: v for k, v in s["limits"].items() if k in ("exclude_allergens", "diet")}
     limits = merge_limits(s, turn, d.user.budget_inr)
@@ -357,6 +412,18 @@ async def recommend(s: Genie, runtime: R) -> Genie:
         craving["dishes"] = [w.model_dump() for w in turn.dishes]
     if turn.exclude_words:
         craving["exclude_words"] = turn.exclude_words
+    if turn.occasion:
+        craving["occasion"] = turn.occasion
+    if turn.goals:
+        also = re.search(r"\b(?:also|too|as well|bhi)\b", s["text"].lower())
+        craving["goals"] = list(dict.fromkeys([*(craving.get("goals") or []), *turn.goals])) if also else turn.goals
+        craving.pop("goal_level", None)
+    unwanted = {*(craving.get("exclude_cuisines") or []), *turn.exclude_cuisines} - {turn.cuisine}
+    craving.pop("exclude_cuisines", None)
+    if unwanted:
+        craving["exclude_cuisines"] = sorted(unwanted)
+        if craving.get("cuisine") in unwanted:
+            craving.pop("cuisine")
     if turn.spice_shift and old and s.get("options"):
         level = max(i["spice_level"] for i in s["options"][0]["items"])
         craving.pop("min_spice", None)
@@ -399,7 +466,7 @@ async def recommend(s: Genie, runtime: R) -> Genie:
     # a new search would throw that away.
     redraft = bool(old and s.get("options")) and {i["dish_id"] for i in cart["items"]} == \
         {i["dish_id"] for i in s["options"][0]["items"]}
-    taste = turn.min_spice is not None or turn.max_spice is not None or bool(turn.prefer)
+    taste = turn.min_spice is not None or turn.max_spice is not None or bool(turn.prefer or turn.goals)
     # "Make it mild" is about the cart. "Spicy veg under 200" describes something new.
     if refining and not redraft and (turn.spice_shift or taste and turn.intent == "refine" and ABOUT_CART.search(
             s["text"].lower())):
@@ -409,8 +476,19 @@ async def recommend(s: Genie, runtime: R) -> Genie:
             d.say("Noted.")  # a cart that was put together piece by piece and already satisfies the new limit
         return {"limits": limits} | await offer_approval(d, s)
 
-    out = await optimize(d, s, craving, limits)
-    base: Genie = {"limits": limits, "craving": craving}
+    page = 0 if craving.get("dishes") else PAGE
+    out = await optimize(d, s, craving, limits, more=page)
+    while not out["feasible"] and craving.get("dish_count", 1) > 1 and any(craving.get(k) for k in WISHES):
+        people = craving["dish_count"] * craving["portions"]      # fewer kinds that suit, rather than kinds that do not
+        craving |= {"dish_count": craving["dish_count"] - 1, "portions": -(-people // (craving["dish_count"] - 1))}
+        out = await optimize(d, s, craving, limits, more=page)
+    if not out["feasible"] and not out["subject_total"] and craving.get("query") and (
+            craving.get("goals") or craving.get("occasion") in ("breakfast", "snack")) and not any(
+            w in DISH_WORDS for w in words(craving["query"])):
+        # "healthy pizza": the word means nothing to these menus, but the rest of the request does. Say so and use it.
+        d.say(f"No menu here lists “{craving.pop('query')}”, so I went by the rest.")
+        out = await optimize(d, s, craving, limits, more=page)
+    base: Genie = {"limits": limits, "craving": craving, "shown": []}
     if not out["feasible"]:
         return base | negotiate(d, turn, craving, limits, out)
 
@@ -420,22 +498,54 @@ async def recommend(s: Genie, runtime: R) -> Genie:
         u["option"] = n  # what a tap on it, or "the second one", refers to
     if len(out["universes"]) > 1 and not d.hold:
         d.show("FoodUniverse", universes=out["universes"], chosen=meal["universes"][0], valid=out["valid"],
-               considered=out["considered"])
+               considered=out["considered"], typical=out["typical"])
     if turn.intent == "browse":
+        why = suitability.why(meal, craving.get("goals") or [])
         d.say(f"{plural(out['valid'], 'dish') if out['valid'] == 1 else str(out['valid']) + ' dishes'} fit. "
-              "Here are the strongest.")
-        d.show("MealComparison", meals=out["recommendations"])
-        return base | {"options": out["recommendations"], "pending": None}
+              "Here are the strongest." + (f" {suitability.CAVEAT.replace('That is my estimate', 'What suits you is my estimate')}" if why else ""))
+        if len(out["universes"]) == 1 and not d.hold:
+            d.show("MealComparison", meals=[meal])
+        base["shown"] = show_more(d, craving, limits, out, [])
+        return base | {"options": options, "pending": None}
     hand_picked = [i for i in cart["items"] if i["dish_id"] not in (s.get("drafted") or [])]
     if hand_picked:
         d.say(f"Your cart already has {hand_picked[0]['name']} from {cart['restaurant_name']}. Replace it with "
               f"{names(meal)} for {rupees(meal['total_inr'])}?")
         d.show("QuickReplies", options=["Yes, replace it", "Keep my cart"])
+        base["shown"] = show_more(d, craving, limits, out, [])
         return base | {"options": options, "pending": {"kind": "replace", "limits": before}}
     d.trace("Decide", "Act: enough to go on, and a draft is free to change")
     why = {"VELOCITY": "The fastest that fits. ", "VALUE": "The cheapest that fits. ",
            "INDULGENCE": "The top rated that fits. "}.get(craving.get("prefer", ""), "")
-    return base | {"options": options} | await draft(d, s, meal, why + meal_reason(meal))
+    done = base | {"options": options} | await draft(d, s, meal, why + meal_reason(meal, craving))
+    done["shown"] = show_more(d, craving, limits, out, [])
+    return done
+
+
+async def more(s: Genie, runtime: R) -> Genie:
+    """ "Show me more options": the same request with every limit kept, minus what is already on screen."""
+    d = runtime.context
+    craving, limits = dict(s.get("craving") or {}), dict(s.get("limits") or {})
+    if not craving and not limits:
+        return await clarify(s, runtime)
+    single = {k: v for k, v in craving.items() if k not in ("dishes", "dish_count")}
+    seen = list(dict.fromkeys([*(s.get("shown") or []), *(i for i in d.seen if re.fullmatch(r"[A-Z]\d{1,6}", i))]))[-100:]
+    out = await optimize(d, s, single, limits, exclude_dish_ids=seen, more=PAGE, more_only=True)
+    if not out["more"]["items"]:
+        d.say("That is everything that fits. " + ("I could look further if you relax one thing:" if out["negotiation"] else
+                                                 "Tell me what to change and I will look again."))
+        if out["negotiation"]:
+            d.show("ConstraintNegotiation", suggestions=out["negotiation"], protected=[])
+            return {"pending": {"kind": "suggestion"}, "suggestions": out["negotiation"]}
+        return {}
+    kept = [suitability.describe(craving.get("occasion"), craving.get("goals") or []) or craving.get("query") or craving.get("cuisine")]
+    kept += [f"under {rupees(limits['max_total'])}"] if limits.get("max_total") else []
+    kept += [f"within {limits['max_eta_minutes']} minutes"] if limits.get("max_eta_minutes") else []
+    kept += [f"no {a.replace('_', ' ')}" for a in sorted({*d.user.allergens, *limits.get("exclude_allergens", [])})]
+    d.say(f"{plural(len(out['more']['items']), 'more match').replace('matchs', 'matches')}, same rules as before"
+          + (f": {', '.join(k for k in kept if k)}." if any(kept) else ".") + " Your cart has not changed.")
+    now = show_more(d, single, limits, out | {"universes": []}, seen)
+    return {"shown": now, "options": [as_meal(i, craving.get("portions", 1)) for i in out["more"]["items"]]}
 
 
 def unavailable(d: Deps, turn: Turn) -> Genie:
@@ -460,10 +570,10 @@ def why_blocked(out: dict[str, Any], user: UserContext) -> str:
 def negotiate(d: Deps, turn: Turn, craving: dict[str, Any], limits: dict[str, Any], out: dict[str, Any]) -> Genie:
     """Say precisely what is in the way, then offer the smallest real changes. Diet and allergies are never offered."""
     wanted = craving.get("query") or " and ".join(w["query"] for w in craving.get("dishes", [])) or \
-        craving.get("cuisine") or "a meal like that"
+        craving.get("cuisine") or suitability.describe(craving.get("occasion"), craving.get("goals") or []) or "a meal like that"
     total, blocked, protected = out["subject_total"], out["subject_blocked"], []
     place_name = craving.get("restaurant_name")
-    named = wanted != "a meal like that"
+    named = bool(craving.get("query") or craving.get("dishes") or craving.get("cuisine"))
     if (named or place_name) and not total:
         d.say(f"{place_name} does not serve {wanted}." if place_name else
               f"No open kitchen in {d.user.city} serves {wanted}." if craving.get("query") or craving.get("dishes") else
@@ -473,7 +583,8 @@ def negotiate(d: Deps, turn: Turn, craving: dict[str, Any], limits: dict[str, An
         d.say(f"I can't order {wanted if named else 'from ' + str(place_name)} safely in {d.user.city}. "
               + why_blocked(out, d.user))
     else:
-        parts = [f"spice level {craving['min_spice']}+"] if craving.get("min_spice") else []
+        parts = [suitability.describe(None, craving.get("goals") or [])] if named and craving.get("goals") else []
+        parts += [f"spice level {craving['min_spice']}+"] if craving.get("min_spice") else []
         parts += [f"spice level {craving['max_spice']} or less"] if craving.get("max_spice") is not None else []
         parts += [f"under {rupees(limits['max_total'])}"] if limits.get("max_total") else \
             [f"under your usual {rupees(d.user.budget_inr)}"] if d.user.budget_inr else []
@@ -484,10 +595,13 @@ def negotiate(d: Deps, turn: Turn, craving: dict[str, Any], limits: dict[str, An
     options = out["negotiation"]
     d.trace("Negotiate", f"{len(options)} counterfactuals", rejected=out["rejected"])
     if not options:
-        d.say("I will not relax your diet or allergies, and nothing else is available. Try a different dish?")
+        d.say("I will not relax your diet or allergies, and nothing else is available. Try a different dish?" if blocked else
+              "Nothing close to that is open right now, and I would rather not guess. What else sounds good?")
         return {"pending": None, "suggestions": []}
     first = options[0]
     example = first["example"]
+    if craving.get("cuisine") == "Desserts" and "cuisine" in first["relaxes"]:
+        d.say("So nothing sweet, I'm afraid, but a snack is possible.")
     avoid = sorted({*d.user.allergens, *limits.get("exclude_allergens", [])} & set(DATASET_ALLERGENS))
     clear = f", with no listed {' or '.join(a.replace('_', ' ') for a in avoid)}" if avoid else ""
     d.say(f"The closest I can do: {first['label'][0].lower() + first['label'][1:]}. That gets you {names(example)} for "
@@ -566,7 +680,8 @@ async def accept(s: Genie, runtime: R) -> Genie:
     base: Genie = {"limits": limits, "craving": craving}
     if chosen.get("keep_cart"):
         return base | await offer_approval(d, s)
-    return base | {"options": [chosen["example"]]} | await draft(d, s, chosen["example"], meal_reason(chosen["example"]))
+    return base | {"options": [chosen["example"]], "shown": []} | await draft(d, s, chosen["example"],
+                                                                              meal_reason(chosen["example"], craving))
 
 
 async def edit(s: Genie, runtime: R) -> Genie:
@@ -662,7 +777,7 @@ async def carry_out(s: Genie, runtime: R, turns: list[Turn], unknown: list[str] 
     if any(t.intent == "clear_cart" for t in work):
         work, opened = [t for t in work if t.intent != "clear_cart"], True
         cart = await d.tool("remove_from_cart") if cart["items"] else cart
-        s |= {"drafted": [], "craving": {}, "options": [], "suggestions": []}
+        s |= {"drafted": [], "craving": {}, "options": [], "suggestions": [], "shown": []}
         done.append("Cart cleared.")
     opener = next((t for t in work if t.intent in ("usual", "pick")), None) or (
         next((t for t in work if t.intent in ORDERS and t.has_request), None) if not cart["items"] else None)
@@ -793,7 +908,9 @@ async def swap(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], item: dict[s
         spice = {"min_spice": None, "max_spice": item["spice_level"] - 1}
     elif turn.spice_shift == "more":
         spice = {"min_spice": min(5, item["spice_level"] + 1), "max_spice": None}
-    elif not (turn.query or turn.cuisine or turn.prefer or turn.target) and \
+    elif turn.goals and not turn.query and min(suitability.level(item["name"], g) for g in turn.goals) == 3:
+        return Done(did=f"{item['name']} is already about as {suitability.SAY[turn.goals[0]]} as dishes here get, by my estimate.")
+    elif not (turn.query or turn.cuisine or turn.prefer or turn.target or turn.goals) and \
             (turn.min_spice or 0) <= item["spice_level"] <= (5 if turn.max_spice is None else turn.max_spice):
         return Done(did=f"{item['name']} is already at spice level {item['spice_level']}.")
     quantity = max(1, turn.quantity or item["quantity"] + (turn.quantity_shift or 0))
@@ -802,6 +919,10 @@ async def swap(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], item: dict[s
     room = cap - sum(i["line_total_inr"] for i in others) if cap else None
     craving = {"query": turn.query, "cuisine": turn.cuisine, "portions": quantity,
                "exclude_words": turn.exclude_words, "exclude_dish_ids": [i["dish_id"] for i in cart["items"]], **spice}
+    if not turn.query:      # another dish for the same request: what it is for and should be like still holds
+        craving |= {k: v for k in WISHES if (v := (s.get("craving") or {}).get(k))} if turn.cuisine is None else {}
+        craving |= ({"goals": turn.goals, "goal_level": None} if turn.goals else {}) | (
+            {"occasion": turn.occasion} if turn.occasion else {})
     # Same kitchen first. With nothing else in the cart, the rest of the city is fair game too.
     scopes: list[dict[str, Any]] = [{"restaurant_id": cart["restaurant_id"]}]
     if not others:
@@ -825,7 +946,7 @@ async def swap(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], item: dict[s
                 now = await d.tool("add_to_cart", dish_id=new["dish_id"], quantity=quantity, replace_cart=True)
             return Done(f"Swapped {item['name']} (spice {item['spice_level']}) for "
                         f"{f'{quantity} × ' if quantity > 1 else ''}{new['name']} (spice {new['spice_level']}), "
-                        f"rated {new['rating']}.", cart=now, state={"options": [meal], "craving": {
+                        f"rated {new['rating']}." + (f" {suitability.why(meal, turn.goals)}" if turn.goals else ""), cart=now, state={"options": [meal], "craving": {
                             k: v for k, v in craving.items() if v not in (None, []) and k != "exclude_dish_ids"}})
     where = f"{cart['restaurant_name']} has" if others else "There is"
     return Done(problem=f"{where} no {turn.query or 'dish'} like that within your limits, so I kept {item['name']}."
@@ -859,7 +980,8 @@ async def add_more(d: Deps, s: Genie, turn: Turn, cart: dict[str, Any], limits: 
             for cap in ([room, None] if room and room > 0 else [None]):
                 out = await optimize(d, s, {"query": w["query"], "cuisine": turn.cuisine, "portions": w["quantity"],
                                             "min_spice": turn.min_spice, "max_spice": turn.max_spice,
-                                            "exclude_words": turn.exclude_words} | scope, limits, max_total=cap)
+                                            "exclude_words": turn.exclude_words, "goals": turn.goals, "occasion": turn.occasion,
+                                            "exclude_cuisines": turn.exclude_cuisines} | scope, limits, max_total=cap)
                 meals = [pick_universe(out, turn.prefer), *out["recommendations"]] if out["feasible"] else []
                 new = next((m["items"][0] for m in meals if base_name(m["items"][0]["name"]) not in have), None)
                 if new:
@@ -949,7 +1071,7 @@ async def place(s: Genie, runtime: R) -> Genie:
     d.show("OrderTimeline", order=order)
     # A finished order ends the request. Limits said for it do not leak into the next one.
     return {"pending": None, "order_id": order["order_id"], "drafted": [], "craving": {}, "limits": {}, "options": [],
-            "suggestions": []}
+            "suggestions": [], "shown": []}
 
 
 async def track(s: Genie, runtime: R) -> Genie:
@@ -1058,7 +1180,7 @@ def build():
     g = StateGraph(Genie, context_schema=Deps)
     nodes = {"clarify": clarify, "recommend": recommend, "edit": edit, "checkout": checkout, "place": place,
              "track": track, "cancel": cancel, "usual": usual, "inform": inform, "accept": accept,
-             "several": several}
+             "several": several, "more": more}
     g.add_node("understand", understand)
     g.add_edge(START, "understand")
     for name, fn in nodes.items():

@@ -41,6 +41,9 @@ export async function stream(path: string, onEvent: (event: string, data: any) =
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const paise = (n: number) => `₹${(n / 100).toLocaleString("en-IN", { minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const nice = (s: string) => s.replace(/_/g, " ").toLowerCase();
+/** What the food is for, and what it should be like: the words the server uses, as people say them. */
+export const OCCASION: Record<string, string> = { breakfast: "For breakfast", lunch: "For lunch", dinner: "For dinner", meal: "A full meal", snack: "As a snack" };
+export const GOAL: Record<string, string> = { high_protein: "High protein", light: "Light", healthy: "Healthy", filling: "Filling" };
 export const DIETS: Record<string, string> = { veg: "Vegetarian", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Non-vegetarian" };
 export const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
 export const ALLERGENS = ["peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"];

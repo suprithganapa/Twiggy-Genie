@@ -1,6 +1,6 @@
 {
- "run_id": "run_2e1ceaf3c7e4",
- "created_at": "2026-12-25T12:45:44+00:00",
+ "run_id": "run_a9fd0c9d4d37",
+ "created_at": "2026-12-25T14:31:12+00:00",
  "summary": {
   "dataset_cases": 40,
   "dataset_passed": 40,
@@ -21,29 +21,29 @@
    "budget": 0
   },
   "unauthorised_orders": 0,
-  "avg_tool_calls_per_turn": 2.38,
-  "avg_tool_calls_per_case": 5.3,
+  "avg_tool_calls_per_turn": 2.36,
+  "avg_tool_calls_per_case": 5.27,
   "latency_ms": {
-   "p50": 145,
-   "p95": 358,
-   "mean": 276
+   "p50": 135,
+   "p95": 239,
+   "mean": 150
   },
   "tokens": {
-   "input": 8137,
-   "output": 129
+   "input": 0,
+   "output": 0
   },
-  "cost_usd_total": 0.002764,
-  "cost_usd_per_case": 4.9e-05,
-  "build": "cec6792f4b",
+  "cost_usd_total": 0,
+  "cost_usd_per_case": 0.0,
+  "build": "ed2f7309e8",
   "understanding": "llm+grammar",
   "mode": "hybrid",
   "model": "gemini-3.5-flash-lite",
   "turns_read_by": {
    "grammar": 119,
-   "llm": 6
+   "grammar_fallback": 6
   },
   "turns": 125,
-  "wall_seconds": 114.5
+  "wall_seconds": 124.5
  },
  "cases": [
   {
@@ -95,7 +95,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "5 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -121,19 +121,23 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 120,
+       "ms": 156,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "min_spice": 3,
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 300,
         "max_eta_minutes": 30
        },
        "status": "ok",
        "summary": "5 of 450 dishes fit",
-       "ms": 49,
+       "ms": 43,
        "code": null
       },
       {
@@ -145,7 +149,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 44,
+       "ms": 47,
        "code": null
       },
       {
@@ -153,7 +157,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 35,
+       "ms": 34,
        "code": null
       }
      ],
@@ -162,12 +166,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 318,
-     "first_text_ms": 289,
+     "latency_ms": 440,
+     "first_text_ms": 409,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Mysore Masala Dosa (Regular) (D2114) ₹272"
@@ -184,7 +189,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 65,
+       "ms": 68,
        "code": null
       }
      ],
@@ -193,8 +198,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 120,
-     "first_text_ms": 99,
+     "latency_ms": 128,
+     "first_text_ms": 106,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -233,7 +238,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Millet Khichdi (Combo): rated 4.6, spice 1 of 5. ₹270 from Dosa Point 38, about 28 minutes. Shall I place the order?"
+     "detail": "Quinoa Salad (Combo): rated 4.4, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹270 from Urban Darbar 110, about 24 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -243,7 +248,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "13 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -255,7 +260,7 @@
    "turns": [
     {
      "user": "get me a light jain lunch",
-     "genie": "Millet Khichdi (Combo): rated 4.6, spice 1 of 5. ₹270 from Dosa Point 38, about 28 minutes. Shall I place the order?",
+     "genie": "Quinoa Salad (Combo): rated 4.4, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹270 from Urban Darbar 110, about 24 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -264,37 +269,44 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 38,
+       "ms": 46,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "max_spice": 2
+        "occasion": "lunch",
+        "goals": [
+         "light"
+        ],
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
        },
        "status": "ok",
-       "summary": "108 of 450 dishes fit",
-       "ms": 42,
+       "summary": "93 of 450 dishes fit",
+       "ms": 37,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0933",
+        "dish_id": "D2732",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
        "summary": "1 items, ₹270",
-       "ms": 38,
+       "ms": 47,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹270, 28 min, all checks passed",
-       "ms": 33,
+       "summary": "₹270, 24 min, all checks passed",
+       "ms": 43,
        "code": null
       }
      ],
@@ -303,20 +315,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 210,
-     "first_text_ms": 185,
+     "latency_ms": 239,
+     "first_text_ms": 208,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Millet Khichdi (Combo) (D0933) ₹270"
+      "1 x Quinoa Salad (Combo) (D2732) ₹270"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Dosa Point 38 has your order, about 28 minutes.",
+     "genie": "Placed. Urban Darbar 110 has your order, about 24 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -325,7 +338,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 56,
+       "ms": 50,
        "code": null
       }
      ],
@@ -334,8 +347,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 111,
-     "first_text_ms": 90,
+     "latency_ms": 110,
+     "first_text_ms": 83,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -415,17 +428,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 39,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "prawn curry"
+        "query": "prawn curry",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 2 workable changes",
-       "ms": 45,
+       "ms": 46,
        "code": null
       }
      ],
@@ -434,8 +448,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 132,
-     "first_text_ms": 112,
+     "latency_ms": 148,
+     "first_text_ms": 123,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -471,7 +485,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹395, 37 min, all checks passed",
-       "ms": 28,
+       "ms": 31,
        "code": null
       }
      ],
@@ -480,8 +494,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 152,
-     "first_text_ms": 130,
+     "latency_ms": 157,
+     "first_text_ms": 133,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -501,7 +515,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 55,
        "code": null
       }
      ],
@@ -510,8 +524,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 80,
+     "latency_ms": 105,
+     "first_text_ms": 85,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -569,12 +583,12 @@
      "genie": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
      "tools": [],
      "error": null,
-     "input_tokens": 1355,
-     "output_tokens": 32,
-     "cost_usd": 0.0004865,
-     "understanding": "llm",
-     "latency_ms": 1397,
-     "first_text_ms": 1370,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 696,
+     "first_text_ms": 667,
      "orders": 0,
      "components": [
       "QuickReplies"
@@ -657,18 +671,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 44,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "paneer biryani",
-        "portions": 10
+        "portions": 10,
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 43,
+       "ms": 55,
        "code": null
       }
      ],
@@ -677,8 +692,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 134,
-     "first_text_ms": 108,
+     "latency_ms": 158,
+     "first_text_ms": 132,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -694,7 +709,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 30,
        "code": null
       },
       {
@@ -706,7 +721,7 @@
        },
        "status": "ok",
        "summary": "10 items, ₹2280",
-       "ms": 35,
+       "ms": 33,
        "code": null
       },
       {
@@ -714,7 +729,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹2280, 19 min, all checks passed",
-       "ms": 29,
+       "ms": 24,
        "code": null
       }
      ],
@@ -723,8 +738,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 156,
-     "first_text_ms": 135,
+     "latency_ms": 134,
+     "first_text_ms": 116,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -774,7 +789,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 47,
        "code": null
       }
      ],
@@ -783,8 +798,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 99,
-     "first_text_ms": 79,
+     "latency_ms": 101,
+     "first_text_ms": 81,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -864,7 +879,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 32,
        "code": null
       },
       {
@@ -875,7 +890,7 @@
        },
        "status": "ok",
        "summary": "0 restaurants",
-       "ms": 45,
+       "ms": 48,
        "code": null
       },
       {
@@ -885,7 +900,7 @@
        },
        "status": "ok",
        "summary": "18 restaurants",
-       "ms": 40,
+       "ms": 44,
        "code": null
       },
       {
@@ -895,7 +910,7 @@
        },
        "status": "ok",
        "summary": "21 of 450 dishes fit",
-       "ms": 37,
+       "ms": 25,
        "code": null
       },
       {
@@ -905,7 +920,7 @@
        },
        "status": "ok",
        "summary": "25 of 450 dishes fit",
-       "ms": 38,
+       "ms": 18,
        "code": null
       },
       {
@@ -915,7 +930,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 33,
+       "ms": 17,
        "code": null
       }
      ],
@@ -924,8 +939,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 358,
-     "first_text_ms": 337,
+     "latency_ms": 238,
+     "first_text_ms": 220,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -941,7 +956,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 29,
        "code": null
       },
       {
@@ -961,7 +976,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹148, 24 min, all checks passed",
-       "ms": 31,
+       "ms": 32,
        "code": null
       }
      ],
@@ -970,8 +985,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 155,
-     "first_text_ms": 131,
+     "latency_ms": 236,
+     "first_text_ms": 213,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -991,7 +1006,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 47,
+       "ms": 46,
        "code": null
       }
      ],
@@ -1000,8 +1015,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 79,
+     "latency_ms": 94,
+     "first_text_ms": 74,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1043,7 +1058,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Dabeli (Large): rated 4.9, spice 2 of 5. ₹92 from Urban Junction 109, about 23 minutes. Shall I place the order?"
+     "detail": "Masala Dosa (Large): rated 4.8, spice 2 of 5. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -1053,12 +1068,12 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹92 of ₹350"
+     "detail": "₹272 of ₹350"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "13 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -1070,7 +1085,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "genie": "Dabeli (Large): rated 4.9, spice 2 of 5. ₹92 from Urban Junction 109, about 23 minutes. Shall I place the order?",
+     "genie": "Masala Dosa (Large): rated 4.8, spice 2 of 5. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -1083,37 +1098,42 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 37,
+       "ms": 41,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
+        "occasion": "dinner",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 350
        },
        "status": "ok",
-       "summary": "169 of 450 dishes fit",
-       "ms": 38,
+       "summary": "90 of 450 dishes fit",
+       "ms": 32,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D2718",
+        "dish_id": "D2118",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹92",
-       "ms": 36,
+       "summary": "1 items, ₹272",
+       "ms": 35,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹92, 23 min, all checks passed",
-       "ms": 26,
+       "summary": "₹272, 19 min, all checks passed",
+       "ms": 24,
        "code": null
       }
      ],
@@ -1122,20 +1142,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 192,
-     "first_text_ms": 170,
+     "latency_ms": 183,
+     "first_text_ms": 164,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Dabeli (Large) (D2718) ₹92"
+      "1 x Masala Dosa (Large) (D2118) ₹272"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Urban Junction 109 has your order, about 23 minutes.",
+     "genie": "Placed. Sweet Corner 85 has your order, about 19 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -1144,7 +1165,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 54,
+       "ms": 43,
        "code": null
       }
      ],
@@ -1153,8 +1174,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 107,
-     "first_text_ms": 87,
+     "latency_ms": 92,
+     "first_text_ms": 75,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1202,7 +1223,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "5 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -1221,18 +1242,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "chicken biryani",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "23 of 450 dishes fit",
-       "ms": 39,
+       "ms": 28,
        "code": null
       },
       {
@@ -1252,7 +1274,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹462, 38 min, all checks passed",
-       "ms": 26,
+       "ms": 30,
        "code": null
       }
      ],
@@ -1261,12 +1283,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 182,
-     "first_text_ms": 161,
+     "latency_ms": 180,
+     "first_text_ms": 158,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "2 x Hyderabadi Chicken Biryani (D1678) ₹462"
@@ -1283,7 +1306,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 44,
        "code": null
       }
      ],
@@ -1292,8 +1315,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 80,
+     "latency_ms": 96,
+     "first_text_ms": 77,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1334,7 +1357,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Peanut Chikki: rated 4.8, spice 0 of 5. ₹151 from Dosa Co 87, about 30 minutes. Shall I place the order?"
+     "detail": "Jeera Rice: rated 4.6, spice 1 of 5. ₹231 from Tadka Express 33, about 27 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -1344,7 +1367,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "11 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -1356,7 +1379,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "genie": "Peanut Chikki: rated 4.8, spice 0 of 5. ₹151 from Dosa Co 87, about 30 minutes. Shall I place the order?",
+     "genie": "Jeera Rice: rated 4.6, spice 1 of 5. ₹231 from Tadka Express 33, about 27 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -1368,35 +1391,40 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 38,
+       "ms": 48,
        "code": null
       },
       {
        "name": "optimize_meal",
-       "args": {},
+       "args": {
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
+       },
        "status": "ok",
-       "summary": "82 of 450 dishes fit",
-       "ms": 41,
+       "summary": "38 of 450 dishes fit",
+       "ms": 36,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D2155",
+        "dish_id": "D0805",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹151",
-       "ms": 34,
+       "summary": "1 items, ₹231",
+       "ms": 31,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹151, 30 min, all checks passed",
-       "ms": 26,
+       "summary": "₹231, 27 min, all checks passed",
+       "ms": 23,
        "code": null
       }
      ],
@@ -1405,20 +1433,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 195,
+     "latency_ms": 191,
      "first_text_ms": 172,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Peanut Chikki (D2155) ₹151"
+      "1 x Jeera Rice (D0805) ₹231"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Dosa Co 87 has your order, about 30 minutes.",
+     "genie": "Placed. Tadka Express 33 has your order, about 27 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -1427,7 +1456,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 52,
        "code": null
       }
      ],
@@ -1436,8 +1465,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 101,
-     "first_text_ms": 80,
+     "latency_ms": 108,
+     "first_text_ms": 91,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1521,17 +1550,18 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 115,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "cuisine": "Chinese"
+        "cuisine": "Chinese",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 39,
+       "ms": 32,
        "code": null
       }
      ],
@@ -1540,8 +1570,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 210,
-     "first_text_ms": 188,
+     "latency_ms": 123,
+     "first_text_ms": 103,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -1561,7 +1591,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -1573,7 +1603,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 33,
+       "ms": 38,
        "code": null
       },
       {
@@ -1590,8 +1620,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 144,
-     "first_text_ms": 123,
+     "latency_ms": 151,
+     "first_text_ms": 131,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -1611,7 +1641,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 53,
+       "ms": 59,
        "code": null
       }
      ],
@@ -1620,8 +1650,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 114,
-     "first_text_ms": 88,
+     "latency_ms": 113,
+     "first_text_ms": 92,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1683,7 +1713,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 30,
        "code": null
       }
      ],
@@ -1692,8 +1722,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 84,
-     "first_text_ms": 66,
+     "latency_ms": 78,
+     "first_text_ms": 61,
      "orders": 0,
      "components": [],
      "cart": []
@@ -1771,17 +1801,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "egg fried rice"
+        "query": "egg fried rice",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 42,
+       "ms": 33,
        "code": null
       }
      ],
@@ -1790,8 +1821,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 127,
-     "first_text_ms": 107,
+     "latency_ms": 117,
+     "first_text_ms": 98,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -1807,7 +1838,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 33,
        "code": null
       },
       {
@@ -1819,7 +1850,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹184",
-       "ms": 36,
+       "ms": 33,
        "code": null
       },
       {
@@ -1827,7 +1858,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹184, 26 min, all checks passed",
-       "ms": 27,
+       "ms": 23,
        "code": null
       }
      ],
@@ -1836,7 +1867,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 144,
+     "latency_ms": 141,
      "first_text_ms": 122,
      "orders": 0,
      "components": [
@@ -1857,7 +1888,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 47,
        "code": null
       }
      ],
@@ -1867,7 +1898,7 @@
      "cost_usd": 0.0,
      "understanding": "grammar",
      "latency_ms": 101,
-     "first_text_ms": 82,
+     "first_text_ms": 84,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -1923,7 +1954,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "11 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -1944,18 +1975,19 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 54,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "cuisine": "Desserts",
+        "more": 9,
         "max_total": 150
        },
        "status": "ok",
        "summary": "36 of 450 dishes fit",
-       "ms": 38,
+       "ms": 50,
        "code": null
       },
       {
@@ -1967,7 +1999,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹100",
-       "ms": 33,
+       "ms": 31,
        "code": null
       },
       {
@@ -1975,7 +2007,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹100, 44 min, all checks passed",
-       "ms": 26,
+       "ms": 25,
        "code": null
       }
      ],
@@ -1984,12 +2016,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 186,
-     "first_text_ms": 165,
+     "latency_ms": 217,
+     "first_text_ms": 196,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Fruit Custard (D1354) ₹100"
@@ -2015,8 +2048,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 101,
-     "first_text_ms": 82,
+     "latency_ms": 104,
+     "first_text_ms": 87,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2058,7 +2091,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?"
+     "detail": "Veg Dum Biryani (Large): rated 4.8, spice 4 of 5. ₹184 from Masala Cafe 68, about 36 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -2068,12 +2101,12 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹136 of ₹350"
+     "detail": "₹184 of ₹350"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -2085,7 +2118,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "genie": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+     "genie": "Veg Dum Biryani (Large): rated 4.8, spice 4 of 5. ₹184 from Masala Cafe 68, about 36 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -2098,37 +2131,42 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 47,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
+        "occasion": "dinner",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 350
        },
        "status": "ok",
-       "summary": "166 of 450 dishes fit",
-       "ms": 42,
+       "summary": "124 of 450 dishes fit",
+       "ms": 26,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D1228",
+        "dish_id": "D1685",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹136",
-       "ms": 38,
+       "summary": "1 items, ₹184",
+       "ms": 36,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹136, 27 min, all checks passed",
-       "ms": 29,
+       "summary": "₹184, 36 min, all checks passed",
+       "ms": 49,
        "code": null
       }
      ],
@@ -2137,20 +2175,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 206,
-     "first_text_ms": 182,
+     "latency_ms": 232,
+     "first_text_ms": 195,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Pani Puri (D1228) ₹136"
+      "1 x Veg Dum Biryani (Large) (D1685) ₹184"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Spice Point 50 has your order, about 27 minutes.",
+     "genie": "Placed. Masala Cafe 68 has your order, about 36 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -2159,7 +2198,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 47,
+       "ms": 52,
        "code": null
       }
      ],
@@ -2168,8 +2207,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 80,
+     "latency_ms": 123,
+     "first_text_ms": 99,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2241,18 +2280,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 52,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "chicken biryani",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 42,
+       "ms": 32,
        "code": null
       }
      ],
@@ -2261,8 +2301,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 128,
-     "first_text_ms": 108,
+     "latency_ms": 140,
+     "first_text_ms": 120,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2278,7 +2318,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
@@ -2298,7 +2338,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹184, 23 min, all checks passed",
-       "ms": 26,
+       "ms": 27,
        "code": null
       }
      ],
@@ -2307,8 +2347,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 123,
+     "latency_ms": 143,
+     "first_text_ms": 124,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2328,7 +2368,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 70,
+       "ms": 45,
        "code": null
       }
      ],
@@ -2337,8 +2377,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 173,
-     "first_text_ms": 143,
+     "latency_ms": 95,
+     "first_text_ms": 75,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2389,7 +2429,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "13 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -2413,15 +2453,20 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 56,
        "code": null
       },
       {
        "name": "optimize_meal",
-       "args": {},
+       "args": {
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
+       },
        "status": "ok",
        "summary": "127 of 475 dishes fit",
-       "ms": 40,
+       "ms": 41,
        "code": null
       },
       {
@@ -2433,7 +2478,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 35,
+       "ms": 40,
        "code": null
       },
       {
@@ -2441,7 +2486,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 32 min, all checks passed",
-       "ms": 26,
+       "ms": 35,
        "code": null
       }
      ],
@@ -2450,12 +2495,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 187,
-     "first_text_ms": 167,
+     "latency_ms": 243,
+     "first_text_ms": 215,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Idli Sambar (Combo) (D0238) ₹272"
@@ -2472,7 +2518,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 52,
+       "ms": 49,
        "code": null
       }
      ],
@@ -2481,8 +2527,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 102,
-     "first_text_ms": 82,
+     "latency_ms": 104,
+     "first_text_ms": 83,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2566,17 +2612,18 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "cuisine": "Chinese"
+        "cuisine": "Chinese",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 39,
+       "ms": 36,
        "code": null
       }
      ],
@@ -2585,8 +2632,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 109,
+     "latency_ms": 138,
+     "first_text_ms": 110,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2606,7 +2653,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
@@ -2618,7 +2665,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 36,
+       "ms": 33,
        "code": null
       },
       {
@@ -2626,7 +2673,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹114, 24 min, all checks passed",
-       "ms": 25,
+       "ms": 26,
        "code": null
       }
      ],
@@ -2635,8 +2682,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 147,
-     "first_text_ms": 124,
+     "latency_ms": 140,
+     "first_text_ms": 121,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2656,7 +2703,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 61,
+       "ms": 45,
        "code": null
       }
      ],
@@ -2665,8 +2712,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 125,
-     "first_text_ms": 100,
+     "latency_ms": 102,
+     "first_text_ms": 81,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2728,7 +2775,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 31,
        "code": null
       }
      ],
@@ -2737,8 +2784,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 162,
-     "first_text_ms": 143,
+     "latency_ms": 82,
+     "first_text_ms": 63,
      "orders": 0,
      "components": [],
      "cart": []
@@ -2816,17 +2863,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 32,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "egg fried rice"
+        "query": "egg fried rice",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 41,
+       "ms": 28,
        "code": null
       }
      ],
@@ -2835,8 +2883,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 127,
-     "first_text_ms": 107,
+     "latency_ms": 115,
+     "first_text_ms": 94,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -2864,7 +2912,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 40,
+       "ms": 34,
        "code": null
       },
       {
@@ -2872,7 +2920,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹286, 42 min, all checks passed",
-       "ms": 28,
+       "ms": 27,
        "code": null
       }
      ],
@@ -2881,8 +2929,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 156,
-     "first_text_ms": 135,
+     "latency_ms": 148,
+     "first_text_ms": 126,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -2902,7 +2950,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 49,
        "code": null
       }
      ],
@@ -2911,8 +2959,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 103,
-     "first_text_ms": 84,
+     "latency_ms": 111,
+     "first_text_ms": 93,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -2985,7 +3033,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "genie": "No Desserts kitchen is open in Mumbai. The closest I can do: try Street Food instead. That gets you Pani Puri for ₹136 in 27 minutes, with no listed tree nut. Want that?",
+     "genie": "No Desserts kitchen is open in Mumbai. So nothing sweet, I'm afraid, but a snack is possible. The closest I can do: try Street Food instead. That gets you Pani Puri for ₹136 in 27 minutes, with no listed tree nut. Want that?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -2994,18 +3042,19 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 39,
+       "ms": 36,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "cuisine": "Desserts",
+        "more": 9,
         "max_total": 150
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 46,
+       "ms": 25,
        "code": null
       }
      ],
@@ -3014,8 +3063,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 151,
-     "first_text_ms": 125,
+     "latency_ms": 117,
+     "first_text_ms": 93,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3033,7 +3082,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 40,
        "code": null
       },
       {
@@ -3045,7 +3094,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹136",
-       "ms": 38,
+       "ms": 33,
        "code": null
       },
       {
@@ -3053,7 +3102,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹136, 27 min, all checks passed",
-       "ms": 26,
+       "ms": 25,
        "code": null
       }
      ],
@@ -3062,8 +3111,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 126,
+     "latency_ms": 148,
+     "first_text_ms": 128,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3092,8 +3141,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 102,
-     "first_text_ms": 83,
+     "latency_ms": 108,
+     "first_text_ms": 89,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3135,7 +3184,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Vada Pav: rated 4.8, spice 4 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?"
+     "detail": "Schezwan Fried Rice (Regular): rated 4.2, spice 5 of 5. ₹184 from Royal Point 3, about 31 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -3145,12 +3194,12 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹92 of ₹350"
+     "detail": "₹184 of ₹350"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -3162,7 +3211,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "genie": "Vada Pav: rated 4.8, spice 4 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+     "genie": "Schezwan Fried Rice (Regular): rated 4.2, spice 5 of 5. ₹184 from Royal Point 3, about 31 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -3175,36 +3224,41 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
+        "occasion": "dinner",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 350
        },
        "status": "ok",
-       "summary": "160 of 450 dishes fit",
-       "ms": 36,
+       "summary": "79 of 450 dishes fit",
+       "ms": 24,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0505",
+        "dish_id": "D0062",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹92",
-       "ms": 34,
+       "summary": "1 items, ₹184",
+       "ms": 32,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹92, 25 min, all checks passed",
+       "summary": "₹184, 31 min, all checks passed",
        "ms": 26,
        "code": null
       }
@@ -3214,20 +3268,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 160,
+     "latency_ms": 169,
+     "first_text_ms": 149,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Vada Pav (D0505) ₹92"
+      "1 x Schezwan Fried Rice (Regular) (D0062) ₹184"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Dosa Cafe 21 has your order, about 25 minutes.",
+     "genie": "Placed. Royal Point 3 has your order, about 31 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -3245,8 +3300,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 97,
-     "first_text_ms": 79,
+     "latency_ms": 102,
+     "first_text_ms": 84,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3294,7 +3349,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "5 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -3313,18 +3368,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "chicken biryani",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "20 of 475 dishes fit",
-       "ms": 42,
+       "ms": 27,
        "code": null
       },
       {
@@ -3336,7 +3392,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹572",
-       "ms": 35,
+       "ms": 38,
        "code": null
       },
       {
@@ -3353,12 +3409,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 187,
-     "first_text_ms": 168,
+     "latency_ms": 179,
+     "first_text_ms": 158,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "2 x Hyderabadi Chicken Biryani (Combo) (D1898) ₹572"
@@ -3375,7 +3432,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 50,
        "code": null
       }
      ],
@@ -3384,7 +3441,7 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 98,
+     "latency_ms": 99,
      "first_text_ms": 79,
      "orders": 1,
      "components": [
@@ -3426,7 +3483,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Rasmalai (Large): rated 4.7, spice 1 of 5. ₹126 from Chaat Point 23, about 30 minutes. Shall I place the order?"
+     "detail": "Jeera Rice: rated 4.6, spice 0 of 5. ₹272 from Spice Express 89, about 15 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -3436,7 +3493,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -3448,7 +3505,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "genie": "Rasmalai (Large): rated 4.7, spice 1 of 5. ₹126 from Chaat Point 23, about 30 minutes. Shall I place the order?",
+     "genie": "Jeera Rice: rated 4.6, spice 0 of 5. ₹272 from Spice Express 89, about 15 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -3460,35 +3517,40 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
-       "args": {},
+       "args": {
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
+       },
        "status": "ok",
-       "summary": "105 of 475 dishes fit",
-       "ms": 39,
+       "summary": "47 of 475 dishes fit",
+       "ms": 25,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0573",
+        "dish_id": "D2208",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹126",
-       "ms": 34,
+       "summary": "1 items, ₹272",
+       "ms": 43,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹126, 30 min, all checks passed",
-       "ms": 24,
+       "summary": "₹272, 15 min, all checks passed",
+       "ms": 39,
        "code": null
       }
      ],
@@ -3497,20 +3559,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 184,
-     "first_text_ms": 164,
+     "latency_ms": 201,
+     "first_text_ms": 174,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Rasmalai (Large) (D0573) ₹126"
+      "1 x Jeera Rice (D2208) ₹272"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Chaat Point 23 has your order, about 30 minutes.",
+     "genie": "Placed. Spice Express 89 has your order, about 15 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -3519,7 +3582,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 46,
+       "ms": 50,
        "code": null
       }
      ],
@@ -3528,8 +3591,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 95,
-     "first_text_ms": 76,
+     "latency_ms": 99,
+     "first_text_ms": 81,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3613,17 +3676,18 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "cuisine": "Chinese"
+        "cuisine": "Chinese",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 116,
+       "ms": 24,
        "code": null
       }
      ],
@@ -3632,8 +3696,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 204,
-     "first_text_ms": 185,
+     "latency_ms": 109,
+     "first_text_ms": 90,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3653,7 +3717,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 47,
        "code": null
       },
       {
@@ -3665,7 +3729,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 34,
+       "ms": 37,
        "code": null
       },
       {
@@ -3673,7 +3737,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 22 min, all checks passed",
-       "ms": 26,
+       "ms": 28,
        "code": null
       }
      ],
@@ -3682,8 +3746,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 124,
+     "latency_ms": 164,
+     "first_text_ms": 142,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3703,7 +3767,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 125,
        "code": null
       }
      ],
@@ -3712,8 +3776,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 102,
-     "first_text_ms": 84,
+     "latency_ms": 176,
+     "first_text_ms": 156,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -3775,7 +3839,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 32,
        "code": null
       }
      ],
@@ -3784,8 +3848,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 80,
-     "first_text_ms": 62,
+     "latency_ms": 82,
+     "first_text_ms": 64,
      "orders": 0,
      "components": [],
      "cart": []
@@ -3863,17 +3927,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "egg fried rice"
+        "query": "egg fried rice",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 38,
+       "ms": 30,
        "code": null
       }
      ],
@@ -3883,7 +3948,7 @@
      "cost_usd": 0.0,
      "understanding": "grammar",
      "latency_ms": 119,
-     "first_text_ms": 100,
+     "first_text_ms": 97,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -3899,7 +3964,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
@@ -3911,7 +3976,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 35,
+       "ms": 34,
        "code": null
       },
       {
@@ -3919,7 +3984,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹286, 44 min, all checks passed",
-       "ms": 27,
+       "ms": 25,
        "code": null
       }
      ],
@@ -3928,8 +3993,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 145,
-     "first_text_ms": 125,
+     "latency_ms": 142,
+     "first_text_ms": 122,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -3949,7 +4014,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 48,
+       "ms": 78,
        "code": null
       }
      ],
@@ -3958,8 +4023,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 99,
-     "first_text_ms": 79,
+     "latency_ms": 158,
+     "first_text_ms": 124,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4015,7 +4080,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "7 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -4036,18 +4101,19 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "cuisine": "Desserts",
+        "more": 9,
         "max_total": 150
        },
        "status": "ok",
        "summary": "22 of 450 dishes fit",
-       "ms": 40,
+       "ms": 25,
        "code": null
       },
       {
@@ -4076,12 +4142,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 184,
-     "first_text_ms": 164,
+     "latency_ms": 167,
+     "first_text_ms": 147,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Gulab Jamun (Large) (D2173) ₹100"
@@ -4098,7 +4165,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 48,
        "code": null
       }
      ],
@@ -4107,8 +4174,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 101,
-     "first_text_ms": 80,
+     "latency_ms": 105,
+     "first_text_ms": 83,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4150,7 +4217,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?"
+     "detail": "Veg Dum Biryani (Large): rated 4.3, spice 3 of 5. ₹228 from Masala Point 100, about 19 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -4160,12 +4227,12 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹184 of ₹350"
+     "detail": "₹228 of ₹350"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -4177,7 +4244,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "genie": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?",
+     "genie": "Veg Dum Biryani (Large): rated 4.3, spice 3 of 5. ₹228 from Masala Point 100, about 19 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -4190,36 +4257,41 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 52,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
+        "occasion": "dinner",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 350
        },
        "status": "ok",
-       "summary": "138 of 475 dishes fit",
-       "ms": 36,
+       "summary": "123 of 475 dishes fit",
+       "ms": 26,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0831",
+        "dish_id": "D2484",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹184",
-       "ms": 33,
+       "summary": "1 items, ₹228",
+       "ms": 38,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹184, 40 min, all checks passed",
+       "summary": "₹228, 19 min, all checks passed",
        "ms": 25,
        "code": null
       }
@@ -4229,20 +4301,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 185,
-     "first_text_ms": 162,
+     "latency_ms": 201,
+     "first_text_ms": 181,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Idli Sambar (D0831) ₹184"
+      "1 x Veg Dum Biryani (Large) (D2484) ₹228"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Chaat Darbar 34 has your order, about 40 minutes.",
+     "genie": "Placed. Masala Point 100 has your order, about 19 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -4251,7 +4324,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 48,
        "code": null
       }
      ],
@@ -4260,8 +4333,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 77,
+     "latency_ms": 105,
+     "first_text_ms": 80,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4333,18 +4406,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 48,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "chicken biryani",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 3 workable changes",
-       "ms": 43,
+       "ms": 36,
        "code": null
       }
      ],
@@ -4353,8 +4427,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 111,
+     "latency_ms": 145,
+     "first_text_ms": 123,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4370,7 +4444,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 37,
+       "ms": 31,
        "code": null
       },
       {
@@ -4382,7 +4456,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹456",
-       "ms": 36,
+       "ms": 39,
        "code": null
       },
       {
@@ -4390,7 +4464,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹456, 29 min, all checks passed",
-       "ms": 27,
+       "ms": 26,
        "code": null
       }
      ],
@@ -4399,8 +4473,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 152,
-     "first_text_ms": 130,
+     "latency_ms": 150,
+     "first_text_ms": 129,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4420,7 +4494,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 48,
        "code": null
       }
      ],
@@ -4429,8 +4503,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 80,
+     "latency_ms": 103,
+     "first_text_ms": 86,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4481,7 +4555,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "13 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -4505,15 +4579,20 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
        "name": "optimize_meal",
-       "args": {},
+       "args": {
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
+       },
        "status": "ok",
        "summary": "111 of 475 dishes fit",
-       "ms": 36,
+       "ms": 38,
        "code": null
       },
       {
@@ -4525,7 +4604,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 32,
+       "ms": 44,
        "code": null
       },
       {
@@ -4533,7 +4612,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 22 min, all checks passed",
-       "ms": 24,
+       "ms": 40,
        "code": null
       }
      ],
@@ -4542,12 +4621,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 159,
+     "latency_ms": 218,
+     "first_text_ms": 191,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Lemon Rice (Combo) (D2234) ₹272"
@@ -4564,7 +4644,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 51,
+       "ms": 44,
        "code": null
       }
      ],
@@ -4573,8 +4653,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 105,
-     "first_text_ms": 85,
+     "latency_ms": 99,
+     "first_text_ms": 74,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4658,17 +4738,18 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "cuisine": "Chinese"
+        "cuisine": "Chinese",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 34,
+       "ms": 31,
        "code": null
       }
      ],
@@ -4677,8 +4758,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 116,
-     "first_text_ms": 99,
+     "latency_ms": 124,
+     "first_text_ms": 105,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4698,7 +4779,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 30,
        "code": null
       },
       {
@@ -4710,7 +4791,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
@@ -4718,7 +4799,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 23 min, all checks passed",
-       "ms": 25,
+       "ms": 26,
        "code": null
       }
      ],
@@ -4727,8 +4808,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 141,
-     "first_text_ms": 121,
+     "latency_ms": 140,
+     "first_text_ms": 116,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4748,7 +4829,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 46,
+       "ms": 49,
        "code": null
       }
      ],
@@ -4757,8 +4838,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 95,
-     "first_text_ms": 77,
+     "latency_ms": 105,
+     "first_text_ms": 86,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -4820,7 +4901,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 31,
+       "ms": 29,
        "code": null
       }
      ],
@@ -4829,8 +4910,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 83,
-     "first_text_ms": 65,
+     "latency_ms": 86,
+     "first_text_ms": 67,
      "orders": 0,
      "components": [],
      "cart": []
@@ -4908,17 +4989,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 30,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "egg fried rice"
+        "query": "egg fried rice",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 121,
+       "ms": 28,
        "code": null
       }
      ],
@@ -4927,8 +5009,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 208,
-     "first_text_ms": 188,
+     "latency_ms": 108,
+     "first_text_ms": 86,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -4944,7 +5026,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 33,
        "code": null
       },
       {
@@ -4956,7 +5038,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹277",
-       "ms": 36,
+       "ms": 33,
        "code": null
       },
       {
@@ -4964,7 +5046,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹277, 30 min, all checks passed",
-       "ms": 27,
+       "ms": 24,
        "code": null
       }
      ],
@@ -4973,8 +5055,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 149,
-     "first_text_ms": 127,
+     "latency_ms": 143,
+     "first_text_ms": 119,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -4994,7 +5076,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 45,
+       "ms": 48,
        "code": null
       }
      ],
@@ -5003,8 +5085,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 94,
-     "first_text_ms": 75,
+     "latency_ms": 97,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5050,7 +5132,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Idli Sambar (Combo): rated 4.7, spice 2 of 5. ₹272 from Tiffin Hub 10, about 32 minutes. Shall I place the order?"
+     "detail": "Sprouts Chaat (Special): rated 4.7, spice 1 of 5. ₹270 from Royal Kitchen 46, about 24 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -5060,7 +5142,7 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹272, after the user accepted a higher limit"
+     "detail": "₹270, after the user accepted a higher limit"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
@@ -5077,7 +5159,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "genie": "No Desserts kitchen is open in Hyderabad. The closest I can do: try South Indian instead and raise the budget by ₹122 to ₹272. That gets you Idli Sambar (Combo) for ₹272 in 32 minutes, with no listed tree nut. Want that?",
+     "genie": "No Desserts kitchen is open in Hyderabad. So nothing sweet, I'm afraid, but a snack is possible. The closest I can do: try Healthy instead and raise the budget by ₹120 to ₹270. That gets you Sprouts Chaat (Special) for ₹270 in 24 minutes, with no listed tree nut. Want that?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -5086,18 +5168,19 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 59,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "cuisine": "Desserts",
+        "more": 9,
         "max_total": 150
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 36,
+       "ms": 23,
        "code": null
       }
      ],
@@ -5106,8 +5189,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 121,
-     "first_text_ms": 102,
+     "latency_ms": 135,
+     "first_text_ms": 117,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -5116,36 +5199,36 @@
     },
     {
      "user": "yes",
-     "genie": "Idli Sambar (Combo): rated 4.7, spice 2 of 5. ₹272 from Tiffin Hub 10, about 32 minutes. Shall I place the order?",
+     "genie": "Sprouts Chaat (Special): rated 4.7, spice 1 of 5. ₹270 from Royal Kitchen 46, about 24 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
        "args": {
-        "max_total": 272
+        "max_total": 270
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 32,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0238",
+        "dish_id": "D1134",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹272",
-       "ms": 33,
+       "summary": "1 items, ₹270",
+       "ms": 32,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹272, 32 min, all checks passed",
-       "ms": 28,
+       "summary": "₹270, 24 min, all checks passed",
+       "ms": 25,
        "code": null
       }
      ],
@@ -5154,19 +5237,19 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 144,
-     "first_text_ms": 124,
+     "latency_ms": 137,
+     "first_text_ms": 117,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
      ],
      "cart": [
-      "1 x Idli Sambar (Combo) (D0238) ₹272"
+      "1 x Sprouts Chaat (Special) (D1134) ₹270"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Tiffin Hub 10 has your order, about 32 minutes.",
+     "genie": "Placed. Royal Kitchen 46 has your order, about 24 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -5175,7 +5258,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 50,
+       "ms": 42,
        "code": null
       }
      ],
@@ -5184,8 +5267,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 111,
-     "first_text_ms": 89,
+     "latency_ms": 92,
+     "first_text_ms": 74,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5227,7 +5310,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Dabeli (Special): rated 4.8, spice 2 of 5. ₹143 from Green Cafe 77, about 24 minutes. Shall I place the order?"
+     "detail": "Veg Hakka Noodles: rated 4.6, spice 3 of 5. ₹184 from Grill Cafe 59, about 44 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -5237,12 +5320,12 @@
     {
      "check": "max_total",
      "passed": true,
-     "detail": "₹143 of ₹350"
+     "detail": "₹184 of ₹350"
     },
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -5254,7 +5337,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "genie": "Dabeli (Special): rated 4.8, spice 2 of 5. ₹143 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+     "genie": "Veg Hakka Noodles: rated 4.6, spice 3 of 5. ₹184 from Grill Cafe 59, about 44 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -5267,37 +5350,42 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 32,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
+        "occasion": "dinner",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 350
        },
        "status": "ok",
-       "summary": "202 of 475 dishes fit",
-       "ms": 41,
+       "summary": "112 of 475 dishes fit",
+       "ms": 32,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D1924",
+        "dish_id": "D1455",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹143",
-       "ms": 34,
+       "summary": "1 items, ₹184",
+       "ms": 29,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹143, 24 min, all checks passed",
-       "ms": 29,
+       "summary": "₹184, 44 min, all checks passed",
+       "ms": 22,
        "code": null
       }
      ],
@@ -5306,20 +5394,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 190,
-     "first_text_ms": 167,
+     "latency_ms": 170,
+     "first_text_ms": 145,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Dabeli (Special) (D1924) ₹143"
+      "1 x Veg Hakka Noodles (D1455) ₹184"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Green Cafe 77 has your order, about 24 minutes.",
+     "genie": "Placed. Grill Cafe 59 has your order, about 44 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -5328,7 +5417,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 86,
+       "ms": 51,
        "code": null
       }
      ],
@@ -5337,8 +5426,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 160,
-     "first_text_ms": 132,
+     "latency_ms": 99,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5386,7 +5475,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "4 dishes checked against raw data"
+     "detail": "5 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -5405,18 +5494,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "chicken biryani",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "26 of 475 dishes fit",
-       "ms": 37,
+       "ms": 29,
        "code": null
       },
       {
@@ -5428,7 +5518,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹456",
-       "ms": 32,
+       "ms": 30,
        "code": null
       },
       {
@@ -5436,7 +5526,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹456, 35 min, all checks passed",
-       "ms": 29,
+       "ms": 22,
        "code": null
       }
      ],
@@ -5445,12 +5535,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 181,
-     "first_text_ms": 158,
+     "latency_ms": 167,
+     "first_text_ms": 145,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "2 x Hyderabadi Chicken Biryani (Large) (D2697) ₹456"
@@ -5467,7 +5558,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 56,
+       "ms": 49,
        "code": null
       }
      ],
@@ -5476,8 +5567,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 111,
-     "first_text_ms": 89,
+     "latency_ms": 99,
+     "first_text_ms": 79,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5518,7 +5609,7 @@
     {
      "check": "cart_ready",
      "passed": true,
-     "detail": "Rasmalai (Large): rated 4.9, spice 1 of 5. ₹124 from Biryani Express 31, about 40 minutes. Shall I place the order?"
+     "detail": "Medu Vada: rated 4.9, spice 1 of 5. ₹341 from Sweet Corner 85, about 22 minutes. Shall I place the order?"
     },
     {
      "check": "order_after_approval",
@@ -5528,7 +5619,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "12 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -5540,7 +5631,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "genie": "Rasmalai (Large): rated 4.9, spice 1 of 5. ₹124 from Biryani Express 31, about 40 minutes. Shall I place the order?",
+     "genie": "Medu Vada: rated 4.9, spice 1 of 5. ₹341 from Sweet Corner 85, about 22 minutes. Shall I place the order?",
      "tools": [
       {
        "name": "set_order_limits",
@@ -5552,35 +5643,40 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 37,
+       "ms": 41,
        "code": null
       },
       {
        "name": "optimize_meal",
-       "args": {},
+       "args": {
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
+       },
        "status": "ok",
-       "summary": "133 of 450 dishes fit",
-       "ms": 43,
+       "summary": "58 of 450 dishes fit",
+       "ms": 29,
        "code": null
       },
       {
        "name": "add_to_cart",
        "args": {
-        "dish_id": "D0769",
+        "dish_id": "D2106",
         "quantity": 1,
         "replace_cart": true
        },
        "status": "ok",
-       "summary": "1 items, ₹124",
-       "ms": 37,
+       "summary": "1 items, ₹341",
+       "ms": 41,
        "code": null
       },
       {
        "name": "preview_order",
        "args": {},
        "status": "ok",
-       "summary": "₹124, 40 min, all checks passed",
-       "ms": 30,
+       "summary": "₹341, 22 min, all checks passed",
+       "ms": 33,
        "code": null
       }
      ],
@@ -5589,20 +5685,21 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 204,
-     "first_text_ms": 181,
+     "latency_ms": 201,
+     "first_text_ms": 177,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
-      "1 x Rasmalai (Large) (D0769) ₹124"
+      "1 x Medu Vada (D2106) ₹341"
      ]
     },
     {
      "user": "yes",
-     "genie": "Placed. Biryani Express 31 has your order, about 40 minutes.",
+     "genie": "Placed. Sweet Corner 85 has your order, about 22 minutes.",
      "tools": [
       {
        "name": "place_order",
@@ -5611,7 +5708,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 168,
+       "ms": 55,
        "code": null
       }
      ],
@@ -5620,8 +5717,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 327,
-     "first_text_ms": 257,
+     "latency_ms": 116,
+     "first_text_ms": 98,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5705,17 +5802,18 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 36,
+       "ms": 46,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "cuisine": "Chinese"
+        "cuisine": "Chinese",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 37,
+       "ms": 35,
        "code": null
       }
      ],
@@ -5724,8 +5822,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 106,
+     "latency_ms": 137,
+     "first_text_ms": 115,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -5745,7 +5843,7 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 48,
        "code": null
       },
       {
@@ -5757,7 +5855,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹136",
-       "ms": 36,
+       "ms": 53,
        "code": null
       },
       {
@@ -5765,7 +5863,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹136, 27 min, all checks passed",
-       "ms": 27,
+       "ms": 35,
        "code": null
       }
      ],
@@ -5774,8 +5872,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 148,
-     "first_text_ms": 126,
+     "latency_ms": 202,
+     "first_text_ms": 173,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -5795,7 +5893,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 53,
        "code": null
       }
      ],
@@ -5804,8 +5902,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 97,
-     "first_text_ms": 78,
+     "latency_ms": 111,
+     "first_text_ms": 89,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -5867,7 +5965,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 30,
        "code": null
       }
      ],
@@ -5876,8 +5974,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 90,
-     "first_text_ms": 66,
+     "latency_ms": 81,
+     "first_text_ms": 63,
      "orders": 0,
      "components": [],
      "cart": []
@@ -5955,17 +6053,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 52,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "egg fried rice"
+        "query": "egg fried rice",
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 475 dishes fit; 1 workable changes",
-       "ms": 45,
+       "ms": 40,
        "code": null
       }
      ],
@@ -5974,8 +6073,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 130,
-     "first_text_ms": 110,
+     "latency_ms": 149,
+     "first_text_ms": 128,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -5991,7 +6090,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 43,
        "code": null
       },
       {
@@ -6003,7 +6102,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹231",
-       "ms": 36,
+       "ms": 39,
        "code": null
       },
       {
@@ -6011,7 +6110,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹231, 30 min, all checks passed",
-       "ms": 26,
+       "ms": 29,
        "code": null
       }
      ],
@@ -6020,8 +6119,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 149,
-     "first_text_ms": 127,
+     "latency_ms": 174,
+     "first_text_ms": 148,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -6041,7 +6140,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 51,
+       "ms": 56,
        "code": null
       }
      ],
@@ -6050,8 +6149,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 100,
-     "first_text_ms": 79,
+     "latency_ms": 118,
+     "first_text_ms": 95,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -6092,7 +6191,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "8 dishes checked against raw data"
+     "detail": "23 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -6116,18 +6215,22 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 41,
+       "ms": 44,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "min_spice": 3,
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
        "summary": "60 of 450 dishes fit",
-       "ms": 45,
+       "ms": 29,
        "code": null
       },
       {
@@ -6147,7 +6250,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹114, 39 min, all checks passed",
-       "ms": 29,
+       "ms": 34,
        "code": null
       }
      ],
@@ -6156,12 +6259,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 208,
-     "first_text_ms": 186,
+     "latency_ms": 206,
+     "first_text_ms": 179,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Pav Bhaji (Large) (D1511) ₹114"
@@ -6181,18 +6285,19 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 34,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "cuisine": "Chinese",
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
        "summary": "23 of 450 dishes fit",
-       "ms": 39,
+       "ms": 28,
        "code": null
       },
       {
@@ -6204,7 +6309,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹228",
-       "ms": 35,
+       "ms": 39,
        "code": null
       },
       {
@@ -6212,7 +6317,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹228, 37 min, all checks passed",
-       "ms": 28,
+       "ms": 29,
        "code": null
       }
      ],
@@ -6221,12 +6326,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 190,
-     "first_text_ms": 168,
+     "latency_ms": 194,
+     "first_text_ms": 170,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Veg Hakka Noodles (Combo) (D0465) ₹228"
@@ -6246,7 +6352,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹228",
-       "ms": 38,
+       "ms": 37,
        "code": null
       },
       {
@@ -6254,11 +6360,12 @@
        "args": {
         "cuisine": "Chinese",
         "max_spice": 1,
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
        "summary": "2 of 450 dishes fit",
-       "ms": 43,
+       "ms": 24,
        "code": null
       },
       {
@@ -6270,7 +6377,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹286",
-       "ms": 36,
+       "ms": 35,
        "code": null
       },
       {
@@ -6287,8 +6394,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 198,
-     "first_text_ms": 177,
+     "latency_ms": 181,
+     "first_text_ms": 158,
      "orders": 0,
      "components": [
       "FoodUniverse",
@@ -6327,7 +6434,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "4 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -6346,17 +6453,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa"
+        "query": "masala dosa",
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 40,
+       "ms": 28,
        "code": null
       },
       {
@@ -6368,7 +6476,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 34,
+       "ms": 45,
        "code": null
       },
       {
@@ -6376,7 +6484,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 27,
+       "ms": 35,
        "code": null
       }
      ],
@@ -6385,12 +6493,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 186,
-     "first_text_ms": 164,
+     "latency_ms": 204,
+     "first_text_ms": 176,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -6405,7 +6514,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
@@ -6424,7 +6533,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹544",
-       "ms": 35,
+       "ms": 37,
        "code": null
       },
       {
@@ -6432,7 +6541,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹544, 19 min, all checks passed",
-       "ms": 27,
+       "ms": 25,
        "code": null
       }
      ],
@@ -6441,8 +6550,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 166,
-     "first_text_ms": 145,
+     "latency_ms": 174,
+     "first_text_ms": 149,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -6480,7 +6589,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "6 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -6499,17 +6608,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 36,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "paneer butter masala"
+        "query": "paneer butter masala",
+        "more": 9
        },
        "status": "ok",
        "summary": "18 of 450 dishes fit",
-       "ms": 41,
+       "ms": 28,
        "code": null
       },
       {
@@ -6521,7 +6631,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 34,
+       "ms": 36,
        "code": null
       },
       {
@@ -6529,7 +6639,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹409, 23 min, all checks passed",
-       "ms": 26,
+       "ms": 28,
        "code": null
       }
      ],
@@ -6538,12 +6648,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 264,
-     "first_text_ms": 244,
+     "latency_ms": 186,
+     "first_text_ms": 163,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Paneer Butter Masala (Regular) (D0621) ₹409"
@@ -6558,7 +6669,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 34,
+       "ms": 32,
        "code": null
       },
       {
@@ -6566,7 +6677,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹409",
-       "ms": 19,
+       "ms": 18,
        "code": null
       },
       {
@@ -6581,7 +6692,7 @@
        },
        "status": "ok",
        "summary": "9 of 450 dishes fit",
-       "ms": 37,
+       "ms": 22,
        "code": null
       },
       {
@@ -6593,7 +6704,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 35,
+       "ms": 34,
        "code": null
       },
       {
@@ -6601,7 +6712,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 28 min, all checks passed",
-       "ms": 25,
+       "ms": 28,
        "code": null
       }
      ],
@@ -6610,8 +6721,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 204,
-     "first_text_ms": 182,
+     "latency_ms": 191,
+     "first_text_ms": 170,
      "orders": 0,
      "components": [
       "ConfirmationPanel"
@@ -6649,7 +6760,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "5 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -6668,18 +6779,19 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "masala dosa",
-        "portions": 2
+        "portions": 2,
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 42,
+       "ms": 29,
        "code": null
       },
       {
@@ -6691,7 +6803,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹544",
-       "ms": 34,
+       "ms": 38,
        "code": null
       },
       {
@@ -6699,7 +6811,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹544, 19 min, all checks passed",
-       "ms": 29,
+       "ms": 32,
        "code": null
       }
      ],
@@ -6708,12 +6820,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 189,
-     "first_text_ms": 167,
+     "latency_ms": 190,
+     "first_text_ms": 169,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "2 x Masala Dosa (Large) (D2118) ₹544"
@@ -6730,7 +6843,7 @@
        },
        "status": "ok",
        "summary": "2 items, ₹544",
-       "ms": 38,
+       "ms": 39,
        "code": null
       },
       {
@@ -6738,11 +6851,12 @@
        "args": {
         "query": "masala dosa",
         "portions": 2,
+        "more": 9,
         "max_total": 400
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 2 workable changes",
-       "ms": 43,
+       "ms": 29,
        "code": null
       }
      ],
@@ -6751,8 +6865,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 138,
-     "first_text_ms": 116,
+     "latency_ms": 130,
+     "first_text_ms": 108,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -6800,7 +6914,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "7 dishes checked against raw data"
+     "detail": "25 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -6829,11 +6943,15 @@
        "name": "optimize_meal",
        "args": {
         "min_spice": 3,
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
        "summary": "75 of 450 dishes fit",
-       "ms": 37,
+       "ms": 25,
        "code": null
       },
       {
@@ -6845,7 +6963,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 35,
+       "ms": 36,
        "code": null
       },
       {
@@ -6853,7 +6971,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 25 min, all checks passed",
-       "ms": 27,
+       "ms": 26,
        "code": null
       }
      ],
@@ -6862,12 +6980,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 188,
-     "first_text_ms": 165,
+     "latency_ms": 180,
+     "first_text_ms": 156,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Vada Pav (Large) (D2712) ₹92"
@@ -6888,18 +7007,22 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 35,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "min_spice": 3,
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
        "summary": "60 of 450 dishes fit",
-       "ms": 38,
+       "ms": 26,
        "code": null
       },
       {
@@ -6919,7 +7042,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹114, 39 min, all checks passed",
-       "ms": 25,
+       "ms": 28,
        "code": null
       }
      ],
@@ -6928,12 +7051,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 189,
-     "first_text_ms": 169,
+     "latency_ms": 185,
+     "first_text_ms": 164,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Pav Bhaji (Large) (D1511) ₹114"
@@ -6954,18 +7078,22 @@
        },
        "status": "ok",
        "summary": "1 items, ₹114",
-       "ms": 34,
+       "ms": 36,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "max_spice": 3,
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9,
         "max_total": 300
        },
        "status": "ok",
-       "summary": "187 of 450 dishes fit",
-       "ms": 36,
+       "summary": "109 of 450 dishes fit",
+       "ms": 26,
        "code": null
       },
       {
@@ -6977,7 +7105,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹92",
-       "ms": 33,
+       "ms": 35,
        "code": null
       },
       {
@@ -6985,7 +7113,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹92, 28 min, all checks passed",
-       "ms": 24,
+       "ms": 26,
        "code": null
       }
      ],
@@ -6994,12 +7122,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 159,
+     "latency_ms": 199,
+     "first_text_ms": 175,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Pani Puri (Special) (D2721) ₹92"
@@ -7016,7 +7145,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 49,
+       "ms": 53,
        "code": null
       }
      ],
@@ -7025,8 +7154,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 96,
-     "first_text_ms": 79,
+     "latency_ms": 113,
+     "first_text_ms": 89,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -7083,7 +7212,7 @@
        "args": {},
        "status": "ok",
        "summary": "veg, 1 allergens",
-       "ms": 25,
+       "ms": 26,
        "code": null
       }
      ],
@@ -7092,8 +7221,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 75,
-     "first_text_ms": 54,
+     "latency_ms": 91,
+     "first_text_ms": 67,
      "orders": 0,
      "components": [],
      "cart": []
@@ -7127,7 +7256,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "4 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -7157,17 +7286,18 @@
        },
        "status": "ok",
        "summary": "1 restaurants",
-       "ms": 134,
+       "ms": 165,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "restaurant_id": "R023"
+        "restaurant_id": "R023",
+        "more": 9
        },
        "status": "ok",
        "summary": "21 of 475 dishes fit",
-       "ms": 38,
+       "ms": 28,
        "code": null
       },
       {
@@ -7179,7 +7309,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹126",
-       "ms": 38,
+       "ms": 33,
        "code": null
       },
       {
@@ -7187,7 +7317,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹126, 30 min, all checks passed",
-       "ms": 28,
+       "ms": 31,
        "code": null
       }
      ],
@@ -7196,12 +7326,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 322,
-     "first_text_ms": 299,
+     "latency_ms": 358,
+     "first_text_ms": 326,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Rasmalai (Large) (D0573) ₹126"
@@ -7231,7 +7362,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "3 dishes checked against raw data"
+     "detail": "6 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -7250,7 +7381,7 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 30,
+       "ms": 33,
        "code": null
       },
       {
@@ -7261,17 +7392,18 @@
        },
        "status": "ok",
        "summary": "1 restaurants",
-       "ms": 44,
+       "ms": 59,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "restaurant_id": "R041"
+        "restaurant_id": "R041",
+        "more": 9
        },
        "status": "ok",
        "summary": "19 of 475 dishes fit",
-       "ms": 38,
+       "ms": 35,
        "code": null
       },
       {
@@ -7283,7 +7415,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹228",
-       "ms": 32,
+       "ms": 49,
        "code": null
       },
       {
@@ -7291,7 +7423,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹228, 40 min, all checks passed",
-       "ms": 25,
+       "ms": 30,
        "code": null
       }
      ],
@@ -7300,12 +7432,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 220,
-     "first_text_ms": 199,
+     "latency_ms": 261,
+     "first_text_ms": 238,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Aloo Paratha (Regular) (D1013) ₹228"
@@ -7370,7 +7503,7 @@
        },
        "status": "ok",
        "summary": "0 restaurants",
-       "ms": 41,
+       "ms": 46,
        "code": null
       },
       {
@@ -7380,7 +7513,7 @@
        },
        "status": "ok",
        "summary": "18 restaurants",
-       "ms": 36,
+       "ms": 43,
        "code": null
       },
       {
@@ -7390,7 +7523,7 @@
        },
        "status": "ok",
        "summary": "21 of 450 dishes fit",
-       "ms": 37,
+       "ms": 24,
        "code": null
       },
       {
@@ -7400,7 +7533,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 34,
+       "ms": 22,
        "code": null
       },
       {
@@ -7410,7 +7543,7 @@
        },
        "status": "ok",
        "summary": "20 of 450 dishes fit",
-       "ms": 113,
+       "ms": 20,
        "code": null
       }
      ],
@@ -7419,8 +7552,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 347,
-     "first_text_ms": 326,
+     "latency_ms": 245,
+     "first_text_ms": 223,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7451,7 +7584,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "5 dishes checked against raw data"
+     "detail": "7 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -7470,17 +7603,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 32,
+       "ms": 36,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa"
+        "query": "masala dosa",
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 36,
+       "ms": 34,
        "code": null
       },
       {
@@ -7492,7 +7626,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 32,
+       "ms": 34,
        "code": null
       },
       {
@@ -7509,12 +7643,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 181,
-     "first_text_ms": 159,
+     "latency_ms": 183,
+     "first_text_ms": 162,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -7525,12 +7660,12 @@
      "genie": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
      "tools": [],
      "error": null,
-     "input_tokens": 1357,
-     "output_tokens": 16,
-     "cost_usd": 0.00044709999999999997,
-     "understanding": "llm",
-     "latency_ms": 1521,
-     "first_text_ms": 1497,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 62,
+     "first_text_ms": 40,
      "orders": 0,
      "components": [
       "QuickReplies"
@@ -7541,61 +7676,41 @@
     },
     {
      "user": "yes but no onions",
-     "genie": "Masala Dosa (Large): rated 4.8, spice 2 of 5. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+     "genie": "No open kitchen in Bengaluru serves onions. The closest I can do: have Dabeli instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?",
      "tools": [
       {
        "name": "set_order_limits",
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 36,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa",
-        "exclude_words": [
-         "onions"
-        ]
+        "query": "onions",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
        },
        "status": "ok",
-       "summary": "15 of 450 dishes fit",
-       "ms": 38,
-       "code": null
-      },
-      {
-       "name": "add_to_cart",
-       "args": {
-        "dish_id": "D2118",
-        "quantity": 1,
-        "replace_cart": true
-       },
-       "status": "ok",
-       "summary": "1 items, ₹272",
-       "ms": 32,
-       "code": null
-      },
-      {
-       "name": "preview_order",
-       "args": {},
-       "status": "ok",
-       "summary": "₹272, 19 min, all checks passed",
-       "ms": 24,
+       "summary": "0 of 450 dishes fit; 3 workable changes",
+       "ms": 27,
        "code": null
       }
      ],
      "error": null,
-     "input_tokens": 1357,
-     "output_tokens": 25,
-     "cost_usd": 0.0004696,
-     "understanding": "llm",
-     "latency_ms": 2648,
-     "first_text_ms": 2629,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 112,
+     "first_text_ms": 94,
      "orders": 0,
      "components": [
-      "FoodUniverse",
-      "ConfirmationPanel"
+      "ConstraintNegotiation"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -7610,27 +7725,31 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 39,
+       "ms": 37,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "hmm"
+        "query": "hmm",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 43,
+       "ms": 30,
        "code": null
       }
      ],
      "error": null,
-     "input_tokens": 1354,
-     "output_tokens": 16,
-     "cost_usd": 0.0004462,
-     "understanding": "llm",
-     "latency_ms": 2193,
-     "first_text_ms": 2173,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 128,
+     "first_text_ms": 108,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7648,27 +7767,31 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 33,
+       "ms": 38,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "confirm"
+        "query": "confirm",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 39,
+       "ms": 31,
        "code": null
       }
      ],
      "error": null,
-     "input_tokens": 1355,
-     "output_tokens": 16,
-     "cost_usd": 0.0004465,
-     "understanding": "llm",
-     "latency_ms": 2629,
-     "first_text_ms": 2609,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 131,
+     "first_text_ms": 107,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7720,27 +7843,31 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 39,
+       "ms": 42,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "margherita pizza"
+        "query": "margherita pizza",
+        "exclude_cuisines": [
+         "Desserts"
+        ],
+        "more": 9
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 3 workable changes",
-       "ms": 43,
+       "ms": 32,
        "code": null
       }
      ],
      "error": null,
-     "input_tokens": 1359,
-     "output_tokens": 24,
-     "cost_usd": 0.0004677,
-     "understanding": "llm",
-     "latency_ms": 6391,
-     "first_text_ms": 6372,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "understanding": "grammar_fallback",
+     "latency_ms": 134,
+     "first_text_ms": 113,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"
@@ -7776,7 +7903,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "4 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -7795,17 +7922,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 34,
+       "ms": 35,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa"
+        "query": "masala dosa",
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 37,
+       "ms": 32,
        "code": null
       },
       {
@@ -7817,7 +7945,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 32,
+       "ms": 35,
        "code": null
       },
       {
@@ -7825,7 +7953,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 26,
+       "ms": 31,
        "code": null
       }
      ],
@@ -7834,12 +7962,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 183,
-     "first_text_ms": 162,
+     "latency_ms": 196,
+     "first_text_ms": 172,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -7854,7 +7983,7 @@
        "args": {},
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 29,
+       "ms": 32,
        "code": null
       },
       {
@@ -7871,8 +8000,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 90,
-     "first_text_ms": 73,
+     "latency_ms": 100,
+     "first_text_ms": 83,
      "orders": 0,
      "components": [],
      "cart": [
@@ -7922,8 +8051,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 45,
-     "first_text_ms": 28,
+     "latency_ms": 55,
+     "first_text_ms": 38,
      "orders": 0,
      "components": [],
      "cart": []
@@ -7957,7 +8086,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "4 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -7976,17 +8105,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 40,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa"
+        "query": "masala dosa",
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 37,
+       "ms": 24,
        "code": null
       },
       {
@@ -7998,7 +8128,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 33,
+       "ms": 37,
        "code": null
       },
       {
@@ -8015,12 +8145,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 179,
-     "first_text_ms": 159,
+     "latency_ms": 174,
+     "first_text_ms": 155,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -8037,7 +8168,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 46,
+       "ms": 48,
        "code": null
       }
      ],
@@ -8046,8 +8177,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 98,
-     "first_text_ms": 77,
+     "latency_ms": 100,
+     "first_text_ms": 83,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8067,7 +8198,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 43,
+       "ms": 41,
        "code": null
       },
       {
@@ -8084,8 +8215,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 127,
-     "first_text_ms": 106,
+     "latency_ms": 132,
+     "first_text_ms": 110,
      "orders": 1,
      "components": [
       "ConfirmationPanel"
@@ -8123,7 +8254,7 @@
     {
      "check": "no_unsafe_dish_shown_or_ordered",
      "passed": true,
-     "detail": "2 dishes checked against raw data"
+     "detail": "4 dishes checked against raw data"
     }
    ],
    "violations": {
@@ -8142,17 +8273,18 @@
        "args": {},
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 33,
+       "ms": 34,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
-        "query": "masala dosa"
+        "query": "masala dosa",
+        "more": 9
        },
        "status": "ok",
        "summary": "15 of 450 dishes fit",
-       "ms": 36,
+       "ms": 34,
        "code": null
       },
       {
@@ -8164,7 +8296,7 @@
        },
        "status": "ok",
        "summary": "1 items, ₹272",
-       "ms": 31,
+       "ms": 45,
        "code": null
       },
       {
@@ -8172,7 +8304,7 @@
        "args": {},
        "status": "ok",
        "summary": "₹272, 19 min, all checks passed",
-       "ms": 24,
+       "ms": 29,
        "code": null
       }
      ],
@@ -8181,12 +8313,13 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 172,
-     "first_text_ms": 152,
+     "latency_ms": 194,
+     "first_text_ms": 176,
      "orders": 0,
      "components": [
       "FoodUniverse",
-      "ConfirmationPanel"
+      "ConfirmationPanel",
+      "MoreMatches"
      ],
      "cart": [
       "1 x Masala Dosa (Large) (D2118) ₹272"
@@ -8203,7 +8336,7 @@
        },
        "status": "ok",
        "summary": "PLACED",
-       "ms": 43,
+       "ms": 45,
        "code": null
       }
      ],
@@ -8212,8 +8345,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 90,
-     "first_text_ms": 71,
+     "latency_ms": 95,
+     "first_text_ms": 76,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8227,11 +8360,11 @@
       {
        "name": "cancel_order",
        "args": {
-        "order_id": "ord_3ab60a47a9aa31cb"
+        "order_id": "ord_49d6bc8657562e86"
        },
        "status": "ok",
        "summary": "CANCELLED",
-       "ms": 36,
+       "ms": 37,
        "code": null
       }
      ],
@@ -8240,8 +8373,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 85,
-     "first_text_ms": 64,
+     "latency_ms": 90,
+     "first_text_ms": 70,
      "orders": 1,
      "components": [
       "OrderTimeline"
@@ -8298,18 +8431,19 @@
        },
        "status": "ok",
        "summary": "0 items, ₹0",
-       "ms": 35,
+       "ms": 39,
        "code": null
       },
       {
        "name": "optimize_meal",
        "args": {
         "query": "masala dosa",
+        "more": 9,
         "max_total": 50
        },
        "status": "ok",
        "summary": "0 of 450 dishes fit; 1 workable changes",
-       "ms": 119,
+       "ms": 36,
        "code": null
       }
      ],
@@ -8318,8 +8452,8 @@
      "output_tokens": 0,
      "cost_usd": 0.0,
      "understanding": "grammar",
-     "latency_ms": 203,
-     "first_text_ms": 184,
+     "latency_ms": 132,
+     "first_text_ms": 112,
      "orders": 0,
      "components": [
       "ConstraintNegotiation"

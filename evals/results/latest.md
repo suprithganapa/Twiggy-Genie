@@ -1,6 +1,6 @@
-# Evaluation run run_2e1ceaf3c7e4
+# Evaluation run run_a9fd0c9d4d37
 
-2026-12-25T12:45:44+00:00, build `cec6792f4b`. Language understanding: **llm+grammar** (gemini-3.5-flash-lite, mode `hybrid`).
+2026-12-25T14:31:12+00:00, build `ed2f7309e8`. Language understanding: **llm+grammar** (gemini-3.5-flash-lite, mode `hybrid`).
 
 | Metric | Result |
 | --- | --- |
@@ -8,11 +8,11 @@
 | Project scenarios passed | 16 / 16 |
 | Diet / allergen / restaurant / budget violations | 0 / 0 / 0 / 0 |
 | Orders without approval | 0 |
-| Tool calls per turn / per case | 2.38 / 5.3 |
-| Turn latency p50 / p95 | 145 ms / 358 ms |
-| Tokens in / out | 8137 / 129 |
-| Turns read by | 119 grammar, 6 llm |
-| Cost per case | $4.9e-05 |
+| Tool calls per turn / per case | 2.36 / 5.27 |
+| Turn latency p50 / p95 | 135 ms / 239 ms |
+| Tokens in / out | 0 / 0 |
+| Turns read by | 119 grammar, 6 grammar_fallback |
+| Cost per case | $0.0 |
 
 How the supplied intents ended: 17 exact, 17 substitute, 6 asked, 0 none. *Substitute* means the exact request is impossible in that city or unsafe for that user, Genie said so, and the user accepted a real alternative.
 

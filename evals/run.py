@@ -119,6 +119,7 @@ def proposed_dishes(turn):
         meals = p.get("universes", []) + p.get("meals", []) + [s["example"] for s in p.get("suggestions", [])
                                                                if s.get("example")]
         ids += [i["dish_id"] for m in meals for i in m["items"]] + [i["dish_id"] for i in p.get("items", [])]
+        ids += [i["dish_id"] for i in p.get("matches", {}).get("items", [])]
     return ids
 
 

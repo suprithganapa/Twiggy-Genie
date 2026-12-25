@@ -1,6 +1,7 @@
 """Read side of the catalogue. Descriptions are deliberately absent from every value returned here."""
 
 import re
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -8,9 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .accounts import UserContext
+from .config import settings
 from .errors import DomainError
 from .geo import within_hours
-from .models import Dish, Restaurant
+from .models import Dish, DishAllergen, Restaurant
 from .shield import Restrictions, check_dish, check_restaurant, restrictions_of, travel_to
 
 CUISINES = ("Biryani", "Chinese", "Desserts", "Healthy", "North Indian", "Seafood", "South Indian", "Street Food")
@@ -34,10 +36,38 @@ def matches(query: str, name: str) -> bool:
     return all(w in have for w in words(query))
 
 
+@dataclass(frozen=True, slots=True)
+class Kitchen:
+    id: str
+    name: str
+    city: str
+    cuisine: str
+    rating: float
+    is_open: bool
+    open_hours: str
+    lat: float
+    lng: float
+
+
+@dataclass(frozen=True, slots=True)
+class MenuDish:
+    id: str
+    name: str
+    restaurant_id: str
+    veg_type: str
+    jain_friendly: bool
+    spice_level: int
+    price_inr: int
+    prep_minutes: int
+    rating: float
+    allergens: frozenset[str]
+    restaurant: Kitchen
+
+
 @dataclass(frozen=True)
 class Offer:
     """A dish as seen from one address: price and quality plus the delivery time to that address."""
-    dish: Dish
+    dish: Dish | MenuDish
     distance_km: float
     travel_minutes: int
 
@@ -46,7 +76,7 @@ class Offer:
         return self.dish.prep_minutes + self.travel_minutes
 
 
-def dish_view(d: Dish, restrictions: Restrictions | None = None, eta: int | None = None) -> dict[str, Any]:
+def dish_view(d: Dish | MenuDish, restrictions: Restrictions | None = None, eta: int | None = None) -> dict[str, Any]:
     blocked = check_dish(d, restrictions) if restrictions else []
     return {"dish_id": d.id, "name": d.name, "restaurant_id": d.restaurant_id, "restaurant_name": d.restaurant.name,
             "cuisine": d.restaurant.cuisine, "price_inr": d.price_inr, "veg_type": d.veg_type,
@@ -55,10 +85,36 @@ def dish_view(d: Dish, restrictions: Restrictions | None = None, eta: int | None
             "eta_minutes": eta, "compatible": not blocked, "blocked_reasons": [v.message for v in blocked]}
 
 
+_menus: dict[str, tuple[float, list[MenuDish]]] = {}
+
+
+async def city_menu(db: AsyncSession, city: str) -> list[MenuDish]:
+    """Every dish of the city's open kitchens, kept in memory for `catalogue_cache_seconds`.
+
+    It is used to suggest, never to decide: adding to the cart, previewing and placing read the dish and its kitchen from
+    the database, so a kitchen that closed a moment ago can be suggested for a minute but not ordered from.
+    """
+    if (kept := _menus.get(city)) and kept[0] > time.monotonic():
+        return kept[1]
+    k_cols = [getattr(Restaurant, k) for k in Kitchen.__slots__]
+    kitchens = {row.id: Kitchen(**row._mapping) for row in await db.execute(
+        select(*k_cols).where(Restaurant.city == city, Restaurant.is_open))}
+    if not kitchens:
+        return []
+    allergens: dict[str, set[str]] = {}
+    for dish_id, code in await db.execute(select(DishAllergen.dish_id, DishAllergen.allergen).join(
+            Dish, Dish.id == DishAllergen.dish_id).where(Dish.restaurant_id.in_(kitchens))):
+        allergens.setdefault(dish_id, set()).add(code)
+    d_cols = [getattr(Dish, k) for k in MenuDish.__slots__ if k not in ("allergens", "restaurant")]
+    menu = [MenuDish(**row._mapping, allergens=frozenset(allergens.get(row.id, ())), restaurant=kitchens[row.restaurant_id])
+            for row in await db.execute(select(*d_cols).where(Dish.restaurant_id.in_(kitchens)).order_by(Dish.id))]
+    _menus[city] = (time.monotonic() + settings.catalogue_cache_seconds, menu)
+    return menu
+
+
 async def city_offers(db: AsyncSession, ctx: UserContext) -> list[Offer]:
-    """All dishes orderable from this address. City and open status are filtered in SQL."""
-    rows = (await db.scalars(select(Dish).join(Dish.restaurant)
-                             .where(Restaurant.city == ctx.city, Restaurant.is_open).order_by(Dish.id))).unique().all()
+    """All dishes orderable from this address."""
+    rows = await city_menu(db, ctx.city)
     travel: dict[str, tuple[float, int]] = {}
     offers = []
     for d in rows:

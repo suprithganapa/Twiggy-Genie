@@ -2,6 +2,8 @@
 
 One dish:   filter, then sort on an explicit score.                      O(n log n)
 Many dishes: one CP-SAT model across all restaurants, solved per objective, proven optimal or time-limited.
+Asked for a kind of meal ("a light lunch"): only dishes that suit it are candidates at all, so a dish can never win on
+price, speed or rating alone. See suitability.py.
 Nothing feasible: `negotiate` finds the smallest change to a *relaxable* limit that makes a real dish fit.
 """
 
@@ -12,13 +14,16 @@ from typing import Any
 
 from ortools.sat.python import cp_model
 
+from . import suitability
 from .allergens import conflicts
 from .catalog import Offer, base_name, dish_view, matches, words
 from .shield import Restrictions, check_dish
 
 WEIGHTS = {"dish_rating": 0.30, "value": 0.20, "speed": 0.18, "restaurant_rating": 0.12, "spice_fit": 0.12,
            "history": 0.08}
+RELEVANCE = 0.40       # share of the score taken by suitability when a kind of meal was asked for; the rest shrinks to 0.60
 SOLVER_SECONDS = 1.0
+SORTS = ("relevance", "price", "rating", "time")
 
 
 @dataclass(frozen=True)
@@ -36,10 +41,23 @@ class Craving:
     exclude_dish_ids: tuple[str, ...] = ()
     exclude_words: tuple[str, ...] = ()
     wanted: tuple[tuple[str, int], ...] = ()  # several named dishes: (words, quantity)
+    occasion: str | None = None               # see suitability.py
+    goals: tuple[str, ...] = ()
+    goal_level: int | None = None             # a lower bar for `goals`, only after the user accepted it
+    exclude_cuisines: tuple[str, ...] = ()
 
     @property
     def is_combo(self) -> bool:
         return self.dish_count > 1 or bool(self.wanted)
+
+    @property
+    def sitting(self) -> str | None:
+        """The occasion, when it should narrow the choice. "Pani puri for dinner" is a decision, not a mistake."""
+        return None if self.query or self.wanted or self.cuisine == "Desserts" else self.occasion
+
+    @property
+    def wishes(self) -> tuple[str, ...]:
+        return () if self.wanted else self.goals
 
 
 @dataclass(frozen=True)
@@ -70,6 +88,11 @@ def _limits(c: Craving) -> dict[str, Any]:
         out["delivery time"] = lambda o: o.eta <= c.max_eta_minutes
     if c.min_rating is not None:
         out["rating"] = lambda o: o.dish.rating >= c.min_rating
+    if c.wishes:
+        need = {g: max(suitability.FLOOR[g], min(suitability.NEED[g], c.goal_level or 3)) for g in c.wishes}
+        out["suitability"] = lambda o: all(suitability.level(o.dish.name, g) >= n for g, n in need.items())
+    if c.sitting:
+        out["occasion"] = lambda o: suitability.grade(o.dish.name, c.sitting or "") > 0
     return out
 
 
@@ -113,6 +136,8 @@ class Scorer:
         self.c, self.t = craving, taste
         prices, etas = [o.dish.price_inr for o in pool], [o.eta for o in pool]
         self.p0, self.p1, self.e0, self.e1 = min(prices), max(prices), min(etas), max(etas)
+        self.asked = bool(craving.sitting or craving.wishes)
+        self.weights = {"relevance": RELEVANCE} | {k: w * (1 - RELEVANCE) for k, w in WEIGHTS.items()} if self.asked else WEIGHTS
 
     def parts(self, o: Offer) -> dict[str, float]:
         d, rest = o.dish, o.dish.restaurant
@@ -123,16 +148,17 @@ class Scorer:
             spice = 1 - abs(d.spice_level - self.t.spice) / 5 if self.t.spice is not None else 0.5
         history = 0.5 * (base_name(d.name) in self.t.dishes) + 0.3 * (rest.cuisine in self.t.cuisines) \
             + 0.2 * (rest.id in self.t.restaurants)
-        return {"dish_rating": (d.rating - 3) / 2, "restaurant_rating": (rest.rating - 3) / 2,
+        relevance = {"relevance": suitability.fit(d.name, self.c.sitting, self.c.wishes)} if self.asked else {}
+        return relevance | {"dish_rating": (d.rating - 3) / 2, "restaurant_rating": (rest.rating - 3) / 2,
                 "value": 1 - (d.price_inr - self.p0) / max(1, self.p1 - self.p0),
                 "speed": 1 - (o.eta - self.e0) / max(1, self.e1 - self.e0), "spice_fit": spice, "history": history}
 
     def score(self, o: Offer) -> float:
-        return sum(WEIGHTS[k] * v for k, v in self.parts(o).items())
+        return sum(self.weights[k] * v for k, v in self.parts(o).items())
 
     def meal(self, offers: list[Offer], quantities: list[int], optimal: bool = True) -> Meal:
         parts = [self.parts(o) for o in offers]
-        mean = {k: WEIGHTS[k] * sum(p[k] for p in parts) / len(parts) for k in WEIGHTS}
+        mean = {k: w * sum(p[k] for p in parts) / len(parts) for k, w in self.weights.items()}
         return Meal(offers, quantities, sum(mean.values()), mean, optimal)
 
 
@@ -229,12 +255,14 @@ class Plan:
     recommendations: list[dict[str, Any]] = field(default_factory=list)
     considered: int = 0
     valid: int = 0
+    typical: int = 0          # of those, how many the four best were chosen from (see `_core`)
     rejected: dict[str, int] = field(default_factory=dict)
     subject_total: int = 0    # dishes matching what was asked for (dish, cuisine, restaurant), before any other rule
     subject_blocked: int = 0  # of those, how many this eater's diet or allergens rule out
     subject_reasons: dict[str, int] = field(default_factory=dict)  # which rule blocks how many of them
     blocked_examples: list[str] = field(default_factory=list)
     negotiation: list[dict[str, Any]] = field(default_factory=list)
+    more: dict[str, Any] = field(default_factory=lambda: {"items": [], "total": 0})
 
     def view(self) -> dict[str, Any]:
         return asdict(self)
@@ -255,7 +283,70 @@ def _distinct(pool: Iterable[Offer], s: Scorer, n: int) -> list[Offer]:
     return out
 
 
-def optimize(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | None = None, top: int = 6) -> Plan:
+def _core(pool: list[Offer], c: Craving) -> list[Offer]:
+    """The four best come from dishes that are typical for the occasion, when there are any: plain rice may count as a
+    dinner, but it should not be the "cheapest dinner" while real ones fit."""
+    if not c.sitting:
+        return pool
+    return [o for o in pool if suitability.grade(o.dish.name, c.sitting) == 2] or pool
+
+
+def _passes(o: Offer, r: Restrictions, c: Craving) -> bool:
+    """Not named by the user as unwanted. Diet and allergens are checked separately."""
+    return o.dish.id not in c.exclude_dish_ids and o.dish.restaurant.cuisine not in c.exclude_cuisines \
+        and not any(matches(w, o.dish.name) for w in c.exclude_words)
+
+
+def _place(o: Offer) -> tuple[str, str]:
+    return base_name(o.dish.name), o.dish.restaurant_id
+
+
+def _page(pool: list[Offer], s: Scorer, sort: str, offset: int, limit: int, hidden: set[tuple[str, str]],
+          shown: list[Offer]) -> dict[str, Any]:
+    """Single dishes that fit, one entry per dish and kitchen. By relevance the list is also varied: each repeat of a
+    dish, kitchen or cuisine costs a little score, so 27 matches are not 27 dosas. O(n log n + n * (offset + limit))."""
+    order = {"price": lambda o: (o.dish.price_inr, -s.score(o), o.dish.id), "rating": lambda o: (-o.dish.rating, -s.score(o), o.dish.id),
+             "time": lambda o: (o.eta, -s.score(o), o.dish.id)}.get(sort, lambda o: (-s.score(o), o.dish.id))
+    best: dict[tuple[str, str], Offer] = {}
+    for o in sorted(pool, key=order):
+        if _place(o) not in hidden:
+            best.setdefault(_place(o), o)
+    left = list(best.values())
+    total = len(left)
+    if sort == "relevance":
+        scored = [(s.score(o), o) for o in left]
+        seen: Counter[str] = Counter(k for o in shown for k in (*_place(o), o.dish.restaurant.cuisine))
+        ranked: list[Offer] = []
+        while scored and len(ranked) < offset + limit:
+            at = max(range(len(scored)), key=lambda i: scored[i][0] - 0.10 * seen[base_name(scored[i][1].dish.name)]
+                     - 0.05 * seen[scored[i][1].dish.restaurant_id] - 0.02 * seen[scored[i][1].dish.restaurant.cuisine])
+            o = scored.pop(at)[1]
+            seen.update((*_place(o), o.dish.restaurant.cuisine))
+            ranked.append(o)
+        left = ranked
+    keep = ("compatible", "blocked_reasons")
+    return {"items": [{k: v for k, v in dish_view(o.dish, None, o.eta).items() if k not in keep} |
+                      {"score": round(s.score(o), 3), "tag": suitability.tag(o.dish.name, s.c.wishes)}
+                      for o in left[offset:offset + limit]], "total": total}
+
+
+def browse(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | None = None, sort: str = "relevance",
+           offset: int = 0, limit: int = 9) -> dict[str, Any]:
+    """One page of every single dish that keeps to the same rules as a recommendation. `exclude_dish_ids` hides those
+    dishes in every size."""
+    hide = [o for o in offers if o.dish.id in c.exclude_dish_ids]
+    limits = _limits(c).values()
+    open_c = replace(c, exclude_dish_ids=())
+    pool = [o for o in offers if not check_dish(o.dish, r) and _passes(o, r, open_c) and all(ok(o) for ok in limits)]
+    if not pool:
+        return {"items": [], "total": 0}
+    return _page(pool, Scorer(pool, c, taste or Taste()), sort, offset, limit, {_place(o) for o in hide}, hide)
+
+
+def optimize(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | None = None, top: int = 6,
+             more: int = 0, more_only: bool = False) -> Plan:
+    """`more` adds a page of further matches. With `more_only` nothing is recommended: every match belongs to that page,
+    and `exclude_dish_ids` hides a dish in all its sizes."""
     taste = taste or Taste()
     limits = _limits(c)
     safe, rejected, blocked = [], Counter[str](), []
@@ -275,7 +366,7 @@ def optimize(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | No
                 reasons.update(["diet"] if "DIET_CONFLICT" in kinds else [])
             if named and len(blocked) < 3 and bad[0].message not in blocked:
                 blocked.append(bad[0].message)
-        elif o.dish.id not in c.exclude_dish_ids and not any(matches(w, o.dish.name) for w in c.exclude_words):
+        elif _passes(o, r, c):
             safe.append(o)
     pool = []
     for o in safe:
@@ -283,15 +374,28 @@ def optimize(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | No
         rejected.update(failed)
         if not failed:
             pool.append(o)
-    meals = solve(pool, c, taste)
-    plan = Plan(bool(meals), considered=len(offers), valid=len(pool), rejected=dict(rejected),
+    if more_only:
+        found = browse(offers, r, c, taste, limit=more or 9)
+        if found["items"]:
+            return Plan(True, considered=len(offers), valid=len(pool), typical=len(pool), rejected=dict(rejected), more=found)
+        seen = {_place(o) for o in offers if o.dish.id in c.exclude_dish_ids}
+        return Plan(False, considered=len(offers), rejected=dict(rejected),
+                    negotiation=negotiate(offers, [o for o in safe if _place(o) not in seen], c, taste))
+    core = _core(pool, c)
+    meals = solve(core, c, taste)
+    if not meals and len(core) < len(pool):
+        core, meals = pool, solve(pool, c, taste)
+    plan = Plan(bool(meals), considered=len(offers), valid=len(pool), typical=len(core), rejected=dict(rejected),
                 subject_total=asked, subject_blocked=asked_blocked,
                 subject_reasons=dict(reasons.most_common()), blocked_examples=blocked)
     if meals:
-        s, front = Scorer(pool, c, taste), pareto(pool)
+        s, front = Scorer(core, c, taste), pareto(core)
         plan.universes = _universes(meals)
         plan.recommendations = [s.meal([o], [c.portions]).view() | {"pareto": o.dish.id in front}
-                                for o in _distinct(pool, s, top)]
+                                for o in _distinct(core, s, top)]
+        if more:
+            chosen = list({o.dish.id: o for m in meals.values() for o in m.offers}.values())
+            plan.more = _page(pool, Scorer(pool, c, taste), "relevance", 0, more, {_place(o) for o in chosen}, chosen)
     else:
         plan.negotiation = negotiate(offers, safe, c, taste)
     return plan
@@ -302,7 +406,8 @@ def optimize(offers: list[Offer], r: Restrictions, c: Craving, taste: Taste | No
 def _drop(c: Craving, name: str) -> Craving:
     return replace(c, **{"dish": {"query": None, "wanted": ()}, "cuisine": {"cuisine": None}, "restaurant": {"restaurant_id": None},
                          "spice": {"min_spice": None, "max_spice": None}, "budget": {"max_total": None},
-                         "delivery time": {"max_eta_minutes": None}, "rating": {"min_rating": None}}[name])
+                         "delivery time": {"max_eta_minutes": None}, "rating": {"min_rating": None},
+                         "suitability": {"goal_level": 1}}[name])
 
 
 def _fit(c: Craving, name: str, meal: Meal) -> tuple[dict[str, Any], str]:
@@ -321,6 +426,10 @@ def _fit(c: Craving, name: str, meal: Meal) -> tuple[dict[str, Any], str]:
     if name == "cuisine":
         cuisine = meal.offers[0].dish.restaurant.cuisine
         return {"cuisine": cuisine}, f"Try {cuisine} instead"
+    if name == "suitability":
+        low = min(suitability.level(o.dish.name, g) for o in meal.offers for g in c.wishes)
+        short = next(g for g in c.wishes if any(suitability.level(o.dish.name, g) < suitability.NEED[g] for o in meal.offers))
+        return {"goal_level": low}, suitability.SOFTER[short]
     if name == "restaurant":
         return {"restaurant_id": None}, f"Order from {meal.offers[0].dish.restaurant.name} instead"
     dish = base_name(meal.offers[0].dish.name)
@@ -332,7 +441,11 @@ def negotiate(offers: list[Offer], safe: list[Offer], c: Craving, taste: Taste) 
 
     `safe` already excludes every dish that breaks diet or allergens, so no suggestion can.
     """
-    names = list(_limits(c))
+    # A dinner is never answered with a snack. Something sweet stays sweet while any dessert kitchen can serve it; when none
+    # can, the nearest thing is a snack, never lemon rice.
+    sweet = c.cuisine == "Desserts"
+    keep = {"occasion"} | ({"cuisine"} if sweet and any(o.dish.restaurant.cuisine == "Desserts" for o in safe) else set())
+    names = [n for n in _limits(c) if n not in keep]
     if not names or not safe:
         return []
     objective = {"budget": "VALUE", "delivery time": "VELOCITY"}
@@ -342,6 +455,8 @@ def negotiate(offers: list[Offer], safe: list[Offer], c: Craving, taste: Taste) 
         for n in dropped:
             loose = _drop(loose, n)
         pool = [o for o in safe if all(ok(o) for ok in _limits(loose).values())]
+        if sweet and "cuisine" in dropped:
+            pool = [o for o in pool if suitability.grade(o.dish.name, "snack") == 2]
         if not pool:
             return []
         s, metric = Scorer(pool, loose, taste), dropped[0]
@@ -349,6 +464,9 @@ def negotiate(offers: list[Offer], safe: list[Offer], c: Craving, taste: Taste) 
             lo, hi = c.min_spice or 0, 5 if c.max_spice is None else c.max_spice
             gap = min(max(lo - o.dish.spice_level, o.dish.spice_level - hi) for o in pool)
             pool = [o for o in pool if max(lo - o.dish.spice_level, o.dish.spice_level - hi) == gap]
+        elif metric == "suitability":  # as close to the wish as anything gets
+            most = max(suitability.fit(o.dish.name, None, c.wishes) for o in pool)
+            pool = [o for o in pool if suitability.fit(o.dish.name, None, c.wishes) == most]
         elif metric == "dish":  # stay close to what was asked for: same cuisine, then shared words
             text = c.query or " ".join(q for q, _ in c.wanted)
             cuisines = {o.dish.restaurant.cuisine for o in offers if matches(text, o.dish.name)}

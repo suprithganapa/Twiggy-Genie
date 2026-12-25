@@ -30,7 +30,7 @@ No run had a diet, allergen, restaurant or budget violation, or an order without
 
 ## Hybrid mode
 
-Measured separately, on the current build `cec6792f4b` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. Earlier runs on builds [`a866501550`](evals/results/history/hybrid-a866501550.md), [`edcc94f44c`](evals/results/history/hybrid-edcc94f44c.md), [`f1cdc06c7f`](evals/results/history/hybrid-f1cdc06c7f.md) and [`8a42851a4f`](evals/results/history/hybrid-8a42851a4f.md) gave the same scores. A time limit stopped this run after 38 of 56 cases; `--resume` finished the rest.
+Measured separately, on build `cec6792f4b` ([report](evals/results/hybrid.md)): **40 / 40 and 16 / 16**, no violations, no order without approval. Earlier runs on builds [`a866501550`](evals/results/history/hybrid-a866501550.md), [`edcc94f44c`](evals/results/history/hybrid-edcc94f44c.md), [`f1cdc06c7f`](evals/results/history/hybrid-f1cdc06c7f.md) and [`8a42851a4f`](evals/results/history/hybrid-8a42851a4f.md) gave the same scores. A time limit stopped this run after 38 of 56 cases; `--resume` finished the rest.
 
 | | Hybrid | Always on |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Measured separately, on the current build `cec6792f4b` ([report](evals/results/h
 
 The danger of hybrid is a grammar that is wrong and sure of it, because then nobody asks the model. Two sentences did that: "anything but seafood" was read as *seafood*, and "whatever gets here first" as *option one*. The grammar now also doubts itself when a "but" or "not" led to no exclusion, and when a choice of option comes with a new wish. `is_unsure()` holds the rule, and 17 tests pin which sentences go to the model and which do not.
 
-The phrasing score is from one run of the current build. Earlier runs gave 12 and [11](evals/results/history/phrasing-a866501550.json), so expect it to move by one or so.
+The phrasing score is from one run of that build and was not measured again. Earlier runs gave 12 and [11](evals/results/history/phrasing-a866501550.json), so expect it to move by one or so.
 
 ## Several instructions in one message
 
@@ -54,7 +54,7 @@ A known limitation until this build: Genie kept one instruction per message and 
 | `held_out`, not run until the code was finished | before the code | 4 of 18 | **16 of 18** | 18 of 18 |
 | `unseen`, a second fresh set | after the first fixes | | **11 of 15** | 15 of 15 |
 
-The first-run column is the honest estimate for new wording: 27 of 33. Reports: [before](evals/results/compound-before.json), [held out](evals/results/compound-held-out-first.json), [unseen](evals/results/compound-unseen-first.json), [now](evals/results/compound.json). Now: build `cec6792f4b`, 49 messages, 9 read by the model, median 249 ms, $0.0043 in total.
+The first-run column is the honest estimate for new wording: 27 of 33. Reports: [before](evals/results/compound-before.json), [held out](evals/results/compound-held-out-first.json), [unseen](evals/results/compound-unseen-first.json), [now](evals/results/compound.json). Now, with the model: build `cec6792f4b`, 49 messages, 9 read by the model, median 249 ms, $0.0043 in total. The current build scores [47 of 47 without the model](evals/results/compound-no-quota.json).
 
 No run placed an order without approval or put an unsafe dish in the cart. What failed, and what changed:
 
@@ -68,6 +68,26 @@ No run placed an order without approval or put an unsafe dish in the cart. What 
 - **"Add an idli, also a coffee"** passed, and then [failed in a later run](evals/results/history/compound-550e5f787e.json) (46 of 47). The model happened to read it as a new order, and Genie offered to replace the cart. The word "add" now outranks the model.
 
 After the first run the judge was also made to count two sizes of one dish together and to require a different second dessert.
+
+## Does the food suit the request?
+
+"I'm vegetarian, allergic to peanuts, and want a high-protein dinner under ₹300" was answered with pani puri at ₹92. Every rule held and the answer was useless. [evals/relevance.py](evals/relevance.py) asks 70 such things and checks every dish on screen, including the grid of more matches, against lists written by hand and kept apart from the code's own table.
+
+| Set | Written | Old build | First run | Now |
+| --- | --- | --- | --- | --- |
+| `first`, used while building | before the code | [10 of 34](evals/results/relevance-before.json) | | 34 of 34 |
+| `fresh`, not run until the code was finished | after the code | | [**28 of 36**](evals/results/relevance-first-run.json) | [36 of 36](evals/results/relevance.json) |
+
+28 of 36 is the honest estimate for new wording without the model, which was out of quota for these runs.
+
+**Why it happened.** Meal words were on the list of words to ignore. "Protein" and "filling" were looked up as dish names, "light" meant little chilli, and the model had no field to put any of it in. The score then compared price, speed and rating among everything edible, so cheap snacks won.
+
+**What the fresh set found.**
+
+- "Around 350" was read as a count, "back from school" as a restaurant, "no rice" was ignored, and "comforting" and "ghar jaisa" meant nothing.
+- **A dessert became lemon rice** when no dessert kitchen was open. Genie now says so and offers a snack, which needs a yes. Two cases expected a sweet dish that the city does not have; they were corrected to accept that offer, and the first-run score left as it was.
+- **The supplied intents caught a fix that went too far.** For a while such a request ended with no offer at all, and intents 20 and 34 failed.
+- **"No vada"**, with a vada in the cart, did nothing, and "without the vada" fetched a vada pav. Both now take it out.
 
 ## Failures that changed the code
 
@@ -87,8 +107,10 @@ After the first run the judge was also made to count two sizes of one dish toget
 
 ## Limits of this evaluation
 
+- **The current build has not been evaluated with the model answering.** Its runs met an exhausted daily quota: 6 of 125 messages wanted the model and fell back to the grammar. A single direct call did confirm that the model returns the new fields.
+- The current build, `ed2f7309e8`, reports `e607a48037` in a clean checkout.
 - Build ids hash the source files. The runs used a Windows working copy. The hybrid build, `cec6792f4b`, reports `c2358d1144` in a clean checkout, because git normalises line endings.
 - The code was fixed using failures from these same cases, so 40/40 is not a prediction for unseen requests.
 - Models vary between runs. This is one complete run of the final build.
-- Our 16 scenarios and 47 compound requests were written by the same hands as the code.
+- Our 16 scenarios, 47 compound requests and 70 relevance cases were written by the same hands as the code.
 - Latency is from one local machine.

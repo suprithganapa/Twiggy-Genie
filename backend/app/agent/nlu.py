@@ -8,15 +8,16 @@ and enforced again by the Shield.
 import re
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ..accounts import Diet
 from ..allergens import canonical_set, find_mentions
 from ..catalog import CUISINES, stem
+from ..suitability import GOALS, OCCASIONS, Goal, Occasion
 
 Intent = Literal["order", "browse", "refine", "add", "swap", "remove", "set_quantity", "show_cart", "clear_cart",
                  "checkout", "confirm", "deny", "pick", "track", "cancel_order", "usual", "help", "override", "keep",
-                 "change_restaurant", "unknown"]
+                 "change_restaurant", "more", "unknown"]
 
 
 class Wanted(BaseModel):
@@ -41,7 +42,11 @@ class Turn(BaseModel):
     feast: bool = False
     exclude_allergens: list[str] = Field(default_factory=list)
     exclude_words: list[str] = Field(default_factory=list, description="Foods to avoid that are not allergens")
+    exclude_cuisines: list[str] = Field(default_factory=list, description="Cuisines ruled out: 'nothing sweet' is Desserts")
     diet: Diet | None = None
+    occasion: Occasion | None = Field(None, description="Which meal the food is for; meal = just hungry")
+    goals: list[Goal] = Field(default_factory=list, description="What the food should be like: 'for the gym' is "
+                              "high_protein, 'nothing heavy' is light, 'starving' is filling")
     target: str | None = Field(None, max_length=60, description="Cart item being changed")
     option: int | None = Field(None, ge=1, le=10)
     prefer: Literal["VELOCITY", "VALUE", "INDULGENCE"] | None = None
@@ -54,11 +59,23 @@ class Turn(BaseModel):
     notes: list[str] = Field(default_factory=list)
     unexplained: list[str] = Field(default_factory=list)
 
+    @field_validator("occasion", mode="before")
+    @classmethod
+    def _known_occasion(cls, v: object) -> object:
+        return v if v in OCCASIONS else None      # an odd value from a model costs that value, not the whole reading
+
+    @field_validator("goals", mode="before")
+    @classmethod
+    def _known_goals(cls, v: object) -> object:
+        return [g for g in dict.fromkeys(v) if g in GOALS] if isinstance(v, list) else []
+
     @property
     def has_request(self) -> bool:
+        """Enough to search on. "Dinner" alone is not: almost everything here is dinner, so that gets a question."""
         return any(v is not None for v in (self.query, self.cuisine, self.restaurant, self.min_spice, self.max_spice,
                                            self.max_total, self.max_eta_minutes, self.diet, self.prefer)) \
-            or bool(self.exclude_allergens or self.exclude_words or self.dishes) or self.delegated or self.feast
+            or bool(self.exclude_allergens or self.exclude_words or self.exclude_cuisines or self.dishes or self.goals) \
+            or self.occasion in ("breakfast", "snack") or self.delegated or self.feast
 
 
 # Words that appear in dataset dish names; kept in sync by tests/test_agent.py.
@@ -78,10 +95,107 @@ SPELLING = {"idly": "idli", "dosai": "dosa", "biriyani": "biryani", "briyani": "
 CUISINE_WORDS = {
     "south indian": "South Indian", "north indian": "North Indian", "punjabi": "North Indian",
     "mughlai": "North Indian", "indo chinese": "Chinese", "indo-chinese": "Chinese", "chinese": "Chinese",
-    "street food": "Street Food", "chaats": "Street Food", "snacks": "Street Food", "snack": "Street Food",
-    "nashta": "Street Food", "healthy": "Healthy", "desserts": "Desserts", "dessert": "Desserts",
+    "street food": "Street Food", "chaats": "Street Food", "desserts": "Desserts", "dessert": "Desserts",
     "sweet dish": "Desserts", "sweets": "Desserts", "sweet": "Desserts", "mithai": "Desserts", "meetha": "Desserts",
     "seafood": "Seafood", "sea food": "Seafood"}
+# ---- what the food is for, and what it should be like (see suitability.py)
+_HOW = r"(?:(?:too|so|very|that|really|super|much|bahut|zyada|jyada) )*"
+_WEIGHTY = r"(?:heavy|oily|oil|greasy|deep[- ]?fried|fried(?! rice| noodle)|rich|bhaari|bhari)"
+FIGURES = re.compile(r"\b(?:(?:with|under|below|less than|within|at least|atleast|minimum|min|max|maximum|over|above|more than|"
+                     r"up ?to|around|about|roughly|of) )*(?:\d{1,4} ?(?:-|to) ?)?\d{1,4} ?-?(?:(?P<energy>k?cals?\b|(?:kilo)?calories?\b)|"
+                     r"(?:g|gm|gms|gram|grams)\b(?: of)? (?P<macro>protein|carbs?|fats?|fib(?:re|er)|sugar)\b)(?: (?:or|and) (?:less|more|under|above))?")
+NO_FIGURES = "The menus list no calories or grams, so I can't hold a dish to a number. I went by the kind of dish instead."
+MEDICAL = re.compile(r"\b(?:keto|low[- ]?carbs?|(?P<sugar>diabet\w*|sugar[- ]free|no sugar|low[- ]?(?:sugar|sodium|salt)))\b(?: friendly)?")
+NO_LABEL = "The menus have no nutrition labels, so I can't promise that a dish is {0}. I can only go by the kind of dish."
+ALREADY = re.compile(r"\b(?:(?:just |already |i |we )*(?:had|ate|eaten|finished|done with|skipped|missed)|after|before|post) "
+                     r"(?:my |our |the |a |having )?(?:big |heavy |light |late )?(?:breakfast|brunch|lunch|dinner|supper)\b(?: already)?")
+UNWELL = re.compile(r"\b(?:(?:have|having|got|running|with|down with) )?(?:a |an |the )?(?:(?:mild|high|bad|slight) )?(?:fever|unwell|nause\w+|"
+                    r"hang ?over|hungover|stomach ?ache|loose motions?|bimaa?r|(?:upset|bad|sensitive) (?:stomach|tummy)|sick(?! of)|"
+                    r"(?:stomach|tummy) (?:is )?(?:upset|bad|pain|ache|bug)|tabiyat (?:kharab|theek nahi)|pet (?:kharab|dard))\b(?: hai)?")
+GOAL_WORDS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("light", re.compile(
+        rf"\b(?:not|nothing|no|without|avoid|isn'?t|don'?t want (?:anything |something )?|bina|less) {_HOW}{_WEIGHTY}\b"
+        rf"(?:(?: ?, ?| or | and | nor |/){_HOW}(?:{_WEIGHTY}|filling)\b)*(?: (?:food|stuff|things?))?|"
+        rf"\b{_HOW}{_WEIGHTY} (?:nahi|nahin|na ho|mat)\b|"
+        r"\blight(?:er|ish)?\b(?!(?:ly)? (?:on )?(?:the )?spic)(?:[- ]?weight)?|\bhalk[aie]\b(?! (?:sa |si )?(?:spicy|teekh|tikh|masal))(?: (?:sa|si|phulka)\b)?|"
+        r"\blow[- ]?(?:cal\w*|fat|oil)\b|\b(?:weight[- ]loss|(?:to |trying to )?(?:lose|losing|reduce) weight|(?:i'?m |i am |am )?on a diet|dieting|diet food)\b|"
+        r"\b(?:easy|gentle|light) on (?:the |my )?(?:stomach|tummy|pet)\b|\b(?:easily digest\w*|easy to digest|digestible|bland)\b")),
+    ("high_protein", re.compile(
+        r"\b(?:(?:high|rich|good|great|decent|extra|more|max(?:imum)?|enough|some|lots?|plenty|loads|full|packed|loaded|high amount|source|sources) "
+        r"?(?:in |of |on |with )?(?:the |my )?-?)*protein(?:s|[- ]?(?:rich|heavy|packed|loaded|filled|wal[aie]|dense|based|goals?|intake|meal|bowl))*\b|"
+        r"\b(?:at |from |to |after |post |pre |before |hitting |hit )*(?:the |a |my )?-?(?:gym|work[- ]?out|leg day)(?: (?:session|meal|food|day))?\b|"
+        r"\b(?:to )?(?:build|gain|building|gaining)? ?muscles?\b|\bbulking\b|\bbody ?building\b|\bmacros\b")),
+    ("healthy", re.compile(r"\b(?:health(?:y|ier|iest|ily)|nutritious|nourishing|wholesome|(?:eat|eating) clean(?:er)?|clean (?:food|eating)|"
+                           r"guilt[- ]?free|good for me|junk[- ]?free|(?:no|not|avoid(?:ing)?|without|less) (?:any )?junk(?: food)?)\b")),
+    ("filling", re.compile(
+        r"\b(?:comfort(?:ing)?(?: food)?|(?:really |very |super |so |bahut |zor(?:o|on)? (?:ki|se) )(?:hungry|bhookh?a?|bhook[ie])|starving|starved|famished|ravenous|filling|"
+        r"hearty|heavy|substantial|fill me up|fills? (?:you|me) up|pet bhar\w*(?: ke)?(?: (?:khana|wal[aie]))?|bhar ?pet|bhaari|(?:big|large|huge|proper) "
+        r"(?=(?:\w+ ){0,2}(?:meal|dinner|lunch|breakfast|brunch)\b))\b|\b(?:big|huge) appetite\b")))
+OCCASION_WORDS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("snack", re.compile(r"\b(?:(?:evening|shaam|sham|midnight|tea[- ]?time|chai) (?:ka |ke |ki )?(?:saath |liye |time )?(?:ka |ke )?"
+                         r"(?:nashta|naashta|tiffin|snacks?|bites?|munchies)|snack(?:s|ing|y)?|munch(?:ies|ing|y)?|nibbles?|"
+                         r"(?:light |small |quick )?bites?|finger food|tea[- ]?time|(?:with|along with) (?:my )?(?:tea|chai)|chai ke saath)\b")),
+    ("breakfast", re.compile(r"\b(?:breakfast|brunch|na+shta|na+shte|tiffin|subah (?:ka |ke |ki )(?:khan[ae]|liye)?)\b")),
+    ("lunch", re.compile(r"\b(?:lunch(?:time)?|dopah[ae]r(?: (?:ka|ke|ki|ko))?(?: khan[ae])?)\b")),
+    ("dinner", re.compile(r"\b(?:dinner(?:time)?|supper|raat (?:ka|ke|ko)(?: (?:khan[ae]|liye))?)\b")),
+    ("meal", re.compile(r"\b(?:meals?|hungry|bhookh?a?|bhook[ie]|khan[ae](?! (?:hai|he|h|tha|chaht\w*|ka mann)\b))\b")))
+
+
+# "but no rice": a food that is on the menus and is not an allergen. A biryani is rice too.
+_FOOD = "|".join(sorted({*DISH_WORDS, *SPELLING} - {"butter", "masala", "special", "veg"}, key=len, reverse=True))
+NOT_FOOD = re.compile(rf"\b(?:no|without|(?<!all )(?<!everything )except|avoid|avoiding|anything but|nothing with|not) (?:any )?((?:{_FOOD})s?(?:(?: ?, ?| or | and | nor )(?:{_FOOD})s?)*)\b")
+ALSO_MEANS = {"rice": ("rice", "biryani")}
+
+
+class Wishes(BaseModel):
+    goals: list[Goal] = Field(default_factory=list)
+    occasion: Occasion | None = None
+    exclude_cuisines: list[str] = Field(default_factory=list)
+    gentle: bool = False
+    notes: list[str] = Field(default_factory=list)
+
+
+def wishes(text: str) -> tuple[Wishes, str]:
+    """What the food is for and should be like, and the text without those words, so that "protein" is not searched for
+    as the name of a dish and "500 calories" is not read as ₹500."""
+    w, rest = Wishes(), text
+
+    def take(pattern: re.Pattern[str]) -> re.Match[str] | None:
+        nonlocal rest
+        first = pattern.search(rest)
+        rest = pattern.sub(" , ", rest) if first else rest
+        return first
+
+    goals: list[str] = []
+    if m := take(FIGURES):
+        w.notes.append(NO_FIGURES)
+        goals.append("high_protein" if m["macro"] == "protein" else "light")
+    if m := take(MEDICAL):
+        w.notes.append(NO_LABEL.format(m[0].replace("no sugar", "sugar-free").replace("diabetic friendly", "right for diabetes")
+                                       .replace("diabetic", "right for diabetes")))
+        goals.append("healthy" if m["sugar"] else "high_protein")
+    take(ALREADY)
+    if take(UNWELL):
+        goals, w.gentle = [*goals, "light"], True
+    out = re.compile(r"\b(?:no|not|nothing|without|except|avoid|avoiding|don'?t want|anything but|tired of|bored of|sick of|fed up of|"
+                     rf"other than|no more|koi) (?:any |more |another |a )?{_HOW}(" + "|".join(sorted(map(re.escape, CUISINE_WORDS), key=len, reverse=True))
+                     + r")\b(?: (?:food|stuff|again|today|please|dish|dishes))*|\b(" + "|".join(map(re.escape, CUISINE_WORDS)) + r") (?:nahi|nahin|mat)\b")
+    for m in out.finditer(rest):
+        if m[0].startswith("koi") and "nahi" not in rest[m.end():m.end() + 6]:
+            continue
+        w.exclude_cuisines.append(CUISINE_WORDS[m[1] or m[2]])
+        rest = rest.replace(m[0], " , ", 1)
+    for goal, pattern in GOAL_WORDS:
+        if take(pattern):
+            goals.append(goal)
+    for occasion, pattern in OCCASION_WORDS:
+        if take(pattern) and not w.occasion:
+            w.occasion = occasion  # type: ignore[assignment]
+    w.goals = list(dict.fromkeys(goals))  # type: ignore[arg-type]
+    w.exclude_cuisines = list(dict.fromkeys(w.exclude_cuisines))
+    return w, re.sub(r"\s+", " ", re.sub(r"(?:\s*,\s*)+", " , ", rest)).strip(" ,") if rest != text else rest
+
+
 NO_CATEGORY = r"\b(drinks?|beverages?|juices?|coffee|tea|chai|lassi|cokes?|cola|soda|water|milkshakes?|shakes?|beers?)\b"
 NUMBERS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())} | {
@@ -106,7 +220,8 @@ STOP = set("""a an the i im am me my mine we us our you your it its is are be wa
  mangao mangwado manga order kar karo karna karde de do dedo dena dikha dikhao wala wali wale ka ki ke ko se mein me par
  andar tak kam zyada jyada thoda thodi bahut bilkul ekdum jaldi sasta sasti accha acha achha mast badhiya khana khane
  khaana isko usko iska uska mujhe mera meri hum hamein hume humko liye logon log aur bhi ya bas abhi aaj raat subah shaam
- teekha tikha teekhi tikhi chatpata mirch mirchi masaledar spicier milder okay ok sure thanks thank""".split())
+ nothing should shall might must idea ideas choice choices fancy pick after before already tired day long craving cravings
+ options option ghar jaisa jaise homely sunday saturday friday monday lazy week weekend these days matches results suggestions else sirf only plus side teekha tikha teekhi tikhi chatpata mirch mirchi masaledar spicier milder okay ok sure thanks thank""".split())
 
 
 def _num(text: str) -> int:
@@ -255,6 +370,13 @@ ANOTHER_KITCHEN = re.compile(
     r"\b(?:somewhere|someplace) else\b|\bkahin aur se\b")
 
 
+# "Show me more options": the same request again, further down the list.
+MORE = re.compile(r"\b(?:more|other|further|additional|aur|different|extra) (?:\w+ )?(?:options?|choices?|dishes|matches|results|suggestions?|ideas?|"
+                  r"recommendations?|items|of (?:these|those|them)|like (?:this|these|that|those))\b|\b(?:show|give|see|load|dikha\w*)(?: me| us)? "
+                  r"(?:some )?(?:more|others)\b|\b(?:what|anything|something) else\b|\bkuch aur\b|\baur (?:kya|kuch|dikha\w*)\b|\balternatives?\b|"
+                  r"^(?:more|next|aur)(?: please| one| ones)?$")
+
+
 def parse(text: str) -> Turn:
     t = tidy(text)
     t = re.sub(r"\s+", " ", re.sub(r"[!?.\"“”]+(?=\s|$)", " ", t)).strip()
@@ -272,6 +394,16 @@ def parse(text: str) -> Turn:
     turn.exclude_allergens, spans, turn.exclude_words = _exclusions(t)
     for a, b in reversed(spans):
         rest = rest[:a] + " " * (b - a) + rest[b:]
+
+    # ---- what it is for and what it should be like
+    asked, rest = wishes(rest)
+    turn.goals, turn.occasion, turn.exclude_cuisines = asked.goals, asked.occasion, asked.exclude_cuisines
+    turn.notes += asked.notes
+    for m in NOT_FOOD.finditer(rest):
+        for w in re.findall(r"[a-z]+", m[1]):
+            food = [stem(x) for x in SPELLING.get(w, w).split() if stem(x) in DISH_WORDS]
+            turn.exclude_words += [x for f in food for x in ALSO_MEANS.get(f, (f,)) if x not in turn.exclude_words]
+    rest, turn.exclude_words = NOT_FOOD.sub(" , ", rest), turn.exclude_words[:5]
 
     # ---- numbers with a unit
     if m := re.search(rf"\b{NUM}\s*-?\s*(min|mins|minute|minutes)\b", rest):
@@ -292,6 +424,7 @@ def parse(text: str) -> Turn:
              rf"\b(\d{{2,6}})\s*(?:{_MONEY}\b|/-)",
              r"\b(\d{2,6})\s*(?:ke andar|ke under|se kam|tak\b|ke neeche|max\b)",
              r"\b(\d{2,6})\s*(?:ka |is my |as my |is the )?budget\b",
+             r"\b(?:around|about|approx(?:imately)?|roughly|nearly|say|~) ?(?:₹|rs\.?|inr)?\s*(\d{3,6})\b",
              r"\b(\d{3,6})\s*(?:mein\b|me\b|on me\b|with me\b|left\b|to spend\b|in my\b)",
              r"\b(?:have|got)\s+(?:only\s+|just\s+)?(\d{3,6})(?=\s*(?:,|$|for\b|and\b))")
     for pattern in money:
@@ -302,17 +435,19 @@ def parse(text: str) -> Turn:
             break
 
     # ---- taste
-    if re.search(r"\b(less|kam|not (?:so|too|very|that))\s+(spicy|teekh[ai]|tikh[ai]|hot|mirchi?|masaledar)|milder|"
+    if re.search(r"\b(less|kam|(?:not|nothing|isn'?t) (?:so|too|very|that))\s+(spicy|teekh[ai]|tikh[ai]|hot|mirchi?|masaledar)|milder|"
                  r"(spicy|teekh[ai]|tikh[ai]) kam", rest):
         turn.spice_shift, turn.max_spice = "less", 2
     elif re.search(r"\b(more|zyada|jyada)\s+(spicy|teekh[ai]|tikh[ai])|spicier", rest):
         turn.spice_shift, turn.min_spice = "more", 4
-    elif re.search(r"\b(mild|not spicy|non[- ]spicy|no spice|bina mirchi?|light|halka)\b", rest):
+    elif re.search(r"\b(mild|not spicy|non[- ]spicy|no spice|bina mirchi?|light(?:ly)? (?:on )?(?:the )?spic\w*|halk[ai] (?:sa |si )?(?:spicy|teekh[ai]|tikh[ai]|masala))\b", rest):
         turn.max_spice = 2
     elif re.search(r"\b(very|extra|super|really|bahut|ekdum)\s+(spicy|teekh[ai]|tikh[ai]|hot)\b", rest):
         turn.min_spice = 4
     elif re.search(r"\b(spicy|teekh[ai]|tikh[ai]|chatpat[ai]|masaledar|fiery)\b", rest):
         turn.min_spice = 3
+    elif asked.gentle:
+        turn.max_spice = 2
     if re.search(r"\b(quick|quickly|fast|fastest|asap|jaldi|soonest|hurry)\b", rest):
         turn.prefer = "VELOCITY"
     elif re.search(r"\b(cheap|cheapest|cheaper|sast[aie]|affordable|lowest price|budget friendly)\b", rest):
@@ -344,10 +479,10 @@ def parse(text: str) -> Turn:
     if moving := ANOTHER_KITCHEN.search(rest):
         turn.restaurant = (moving["name"] or "").strip()[:60] or None
         rest = rest[:moving.start()] + " " + rest[moving.end():]
-    elif m := re.search(r"\b(?:from|at)\s+((?!my\b|the usual|(?:the |my )?(?:door|gate|reception|lobby|security))[a-z][\w' ]*?\d{0,3})(?=\s*(?:,|$|whatever|under|with|for\b))",
+    elif m := re.search(r"\b(?:from|at)\s+((?!my\b|the usual|(?:school|work|office|college|tuition|class|home|playing)\b|(?:the |my )?(?:door|gate|reception|lobby|security))[a-z][\w' ]*?\d{0,3})(?=\s*(?:,|$|whatever|under|with|for\b))",
                       rest):
         name = m[1].strip()
-        if name and not re.fullmatch(r"(there|here|home|same place|anywhere|somewhere|least|any restaurant)", name):
+        if name and not re.fullmatch(r"(there|here|home|same place|anywhere|somewhere|least|the|any restaurant|work|office|college|school|night|the moment|hostel)", name):
             turn.restaurant, rest = name[:60], rest[:m.start()] + " " + rest[m.end():]
 
     leave = None if moving else LEAVE.search(rest)
@@ -395,8 +530,8 @@ def parse(text: str) -> Turn:
     # ---- what kind of turn is it
     swap = re.search(r"\b(?:swap|replace|exchange|change)\s+(?:out\s+)?(?:the |my |that )?(.*?)\s+(?:for|with|to|by)\s+(.+)",
                      rest) or re.search(r"(.+?)\s+(?:ki jagah|ke badle|hata ke)\s+(.+)", rest)
-    removing = re.search(r"\b(?:remove|delete|take (?:out|off|away)|get rid of|drop|skip|ditch|lose|leave out|"
-                         r"no more(?! than)|hata(?:o| do| de| dena)?|nikal(?:o| do| de)?)\b(.*)", rest)
+    removing = re.search(r"(?:^(?:no,? )?not the\b|\b(?:remove|delete|take (?:out|off|away)|get rid of|drop|skip|ditch|lose|leave out|"
+                         r"no more(?! than)|hata(?:o| do| de| dena)?|nikal(?:o| do| de)?)\b)(.*)", rest)
     if not removing and (m := re.search(r"\b(?:cancel|(?:don'?t|do not) (?:want|need))\b(?!.*\border\b)(.*)", rest)) \
             and dish_words(m[1]):
         removing = m
@@ -475,14 +610,16 @@ def parse(text: str) -> Turn:
                              r"alternatives?|something else|kuch aur|suggest)\b", t)
         verb = re.search(r"\b(order|get|give|want|need|have|bring|mangwa\w*|manga\w*|chahiye|craving|book|buy|khana)\b", t)
         limits_only = not (turn.query or turn.dishes or turn.cuisine or turn.restaurant or turn.delegated or turn.feast)
-        if adding and (turn.query or turn.dishes or turn.cuisine or turn.unavailable):
+        if MORE.search(t) and not turn.has_request:
+            turn.intent = "more"
+        elif adding and (turn.goals or turn.occasion or turn.query or turn.dishes or turn.cuisine or turn.unavailable):
             turn.intent = "add"
         elif re.match(r"(?:please |and |also |can you |could you |then )*add\b", bare) and not turn.has_request:
             turn.intent = "add"   # something this grammar has no word for, such as "add two rotis"
         elif turn.has_request:
             turn.intent = "browse" if browsing and not turn.spice_shift else \
                 "refine" if limits_only and not verb else "order"
-        elif verb or turn.people or turn.quantity:
+        elif verb or turn.people or turn.quantity or turn.occasion:
             turn.intent = "order"
         elif browsing:
             turn.intent = "browse"
@@ -521,7 +658,8 @@ def sanitize(turn: Turn) -> Turn:
     if len(turn.dishes) == 1:
         turn.query, turn.quantity = turn.query or turn.dishes[0].query, turn.quantity or turn.dishes[0].quantity
         turn.dishes = []
-    turn.query = _dish_words(turn.query or "")
+    turn.query = _dish_words(wishes((turn.query or "").lower())[1])
+    turn.exclude_cuisines = [c for c in CUISINES if c in turn.exclude_cuisines]
     turn.min_spice, turn.max_spice = turn.min_spice or None, None if turn.max_spice == 5 else turn.max_spice
     turn.said, turn.own_budget = "", False
     turn.exclude_words = [w for w in turn.exclude_words if re.fullmatch(r"[a-z ]{2,20}", w)][:5]
@@ -539,7 +677,8 @@ def is_unsure(text: str, turn: Turn) -> bool:
         return True
     negation_understood = turn.exclude_allergens or turn.exclude_words or turn.max_spice is not None or turn.max_total \
         or turn.max_eta_minutes
-    return bool(NEGATION.search(text)) and turn.has_request and not negation_understood
+    left = re.sub(r"\bbut\s*(?:,|$)", "", wishes(tidy(text))[1])     # "but nothing oily" is already a goal
+    return bool(NEGATION.search(left)) and turn.has_request and not negation_understood
 
 
 def combine(grammar: Turn, model: Turn) -> Turn:
@@ -548,14 +687,25 @@ def combine(grammar: Turn, model: Turn) -> Turn:
     A model can therefore add caution or meaning, but it cannot lose a limit the grammar saw, invent a head count,
     or cancel or empty anything on its own word.
     """
-    says_something = model.has_request or model.spice_shift or model.people
+    says_something = model.has_request or model.spice_shift or model.people or model.occasion
     if model.intent in ("unknown", "order", "browse", "refine") and not says_something:
-        # An empty reading never erases a real one: "thoda kam spicy wala dikha".
+        # An empty reading never erases a real one: "thoda kam spicy wala dikha". A word only taken for a dish because
+        # nothing else explained it ("what should I") is not a real one.
+        if grammar.query and not any(stem(w) in DISH_WORDS for w in grammar.query.split()) and grammar.occasion:
+            grammar.query = None
         return grammar
     out = model.model_copy(deep=True)
     out.notes, out.unavailable, out.unexplained = grammar.notes, grammar.unavailable, []
     out.exclude_allergens = sorted({*grammar.exclude_allergens, *model.exclude_allergens})
     out.exclude_words = list(dict.fromkeys([*grammar.exclude_words, *model.exclude_words]))
+    out.exclude_cuisines = list(dict.fromkeys([*grammar.exclude_cuisines, *model.exclude_cuisines]))
+    out.goals = list(dict.fromkeys([*grammar.goals, *model.goals]))
+    out.occasion = grammar.occasion or model.occasion
+    if out.cuisine in out.exclude_cuisines or not grammar.cuisine and (out.cuisine == "Healthy" and "healthy" in out.goals or
+                                                                      out.cuisine == "Street Food" and out.occasion == "snack"):
+        out.cuisine = None      # "healthy" describes the food; it does not name a kind of kitchen
+    if NO_FIGURES in grammar.notes and grammar.max_total is None:
+        out.max_total = None    # "500 calories" is not ₹500
     for limit in ("max_total", "max_eta_minutes", "diet"):
         if (seen := getattr(grammar, limit)) is not None:
             setattr(out, limit, seen)

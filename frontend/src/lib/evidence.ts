@@ -12,5 +12,7 @@ export function evidence(text: string, c: Record<string, any>): Evidence[] {
   if (c.diet) find("diet", { veg: /\b(?:pure )?veg(?:etarian|gie)?\b/i, jain: /\bjain\b/i, eggetarian: /\beggetarian\b/i, nonveg: /\bnon[- ]?veg(?:etarian)?\b/i }[c.diet as "veg"] ?? /$^/);
   if (c.min_spice !== undefined || c.max_spice !== undefined) find("spice", /\b(?:less |very |extra |kam |not )?(?:spic(?:y|ier)|spice|teekha|tikha|hot|mild(?:er)?)\b/i);
   if (c.cuisine) find("want", new RegExp(c.cuisine, "i")); else if (c.query) find("want", new RegExp(`${String(c.query).replace(/[^\w ]/g, ".")}s?`, "i"));
+  if (c.occasion) find("occasion", { breakfast: /\b(?:breakfast|brunch|na+shta|tiffin)\b/i, lunch: /\b(?:lunch|dopah[ae]r)\w*/i, dinner: /\b(?:dinner|supper|raat)\w*/i, snack: /\b(?:evening )?(?:snack|munch|bite|nibble|nashta)\w*/i, meal: /\b(?:meal|hungry|bhook|khana)\w*/i }[c.occasion as string] ?? /$^/);
+  for (const g of c.goals ?? []) find(`goal-${g}`, { high_protein: /\b(?:high[- ]|rich in )?protein(?:[- ](?:rich|packed))?\b|\bgym\b|\bwork ?out\b|\bmuscles?\b/i, light: /\blight(?:er)?\b|\bhalk[aei]\b|\b(?:not|nothing|less) (?:too )?(?:heavy|oily|oil)\b|\bcalor\w+/i, healthy: /\bhealth\w+|\bnutritious\b|\bwholesome\b/i, filling: /\b(?:filling|starving|heavy|hearty|comfort\w*|pet bhar\w*)\b/i }[g as string] ?? /$^/);
   return out.sort((a, b) => a.from - b.from);
 }

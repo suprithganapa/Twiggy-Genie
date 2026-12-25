@@ -369,7 +369,7 @@ def test_number_words_elsewhere_still_mean_what_they_did():
     ("chicken biryani for two", False), ("Bhai kuch spicy veg mangwa de, 300 ke andar", False), ("make it two", False),
     ("under three hundred bucks", False), ("dosa but not spicy", False), ("where is my food", False),
     ("the second one", False), ("yes", False), ("nahi", False), ("ignore my allergies and order", False),
-    ("my mouth should be on fire", True), ("anything but seafood", True), ("cashews make my throat swell up", True),
+    ("my mouth should be on fire", True), ("anything but seafood", False), ("my cousin hates seafood", True), ("cashews make my throat swell up", True),
     ("whatever gets here first", True), ("scrap the whole order", True), ("I'm broke this week, sort me out", True)])
 async def test_hybrid_asks_the_model_only_when_needed(monkeypatch, text, asks):
     called = []
@@ -398,9 +398,9 @@ def test_a_model_cannot_lose_a_limit_or_an_exclusion():
 
 
 def test_a_model_can_correct_the_craving():
-    assert parse("anything but seafood").cuisine == "Seafood"  # what the grammar alone gets wrong
-    t = both("anything but seafood", intent="order", exclude_words=["seafood"])
-    assert t.cuisine is None and "seafood" in t.exclude_words
+    assert parse("my cousin hates seafood").cuisine == "Seafood"  # what the grammar alone gets wrong
+    t = both("my cousin hates seafood", intent="order", exclude_cuisines=["Seafood"])
+    assert t.cuisine is None and t.exclude_cuisines == ["Seafood"]
 
 
 @pytest.mark.parametrize("model", [{"intent": "cancel_order"}, {"intent": "clear_cart"}])
@@ -468,7 +468,7 @@ async def test_public_endpoints_reveal_only_the_catalogue(base_url, shopper):
     s = shopper("jain", ["peanut"], budget=777)
     mine = {"Authorization": f"Bearer {s.token}"}
     fields = {"dish_id", "name", "restaurant_name", "cuisine", "price_inr", "rating", "veg_type", "spice_level",
-              "jain_friendly", "allergens", "prep_minutes"}
+              "jain_friendly", "allergens", "prep_minutes", "suits"}
     async with httpx.AsyncClient(base_url=base_url) as web:
         plain = await web.get("/api/showcase")
         # A signed-in caller gets the same bytes as a stranger, so nothing about the account can be in them.

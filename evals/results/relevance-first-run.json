@@ -1,0 +1,2483 @@
+{
+ "created_at": "2026-12-25T14:03:54+00:00",
+ "summary": {
+  "fresh": "28/36",
+  "build": "31e43d949b",
+  "mode": "hybrid",
+  "model": "gemini-3.5-flash-lite",
+  "messages": 43,
+  "read_by_model": 0,
+  "latency_ms_p50": 170,
+  "cost_usd_total": 0
+ },
+ "cases": [
+  {
+   "case_id": "muscle",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "trying to build muscle, what do you suggest for lunch around 350?"
+   ],
+   "reply": "One order can hold up to 50 portions of a dish.",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "One order can hold up to 50 portions of a dish."
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "trying to build muscle, what do you suggest for lunch around 350?",
+     "genie": "One order can hold up to 50 portions of a dish.",
+     "understanding": "grammar_fallback",
+     "latency_ms": 889,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "leg_day",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "post workout meal, vegetarian, not more than 320 rupees"
+   ],
+   "reply": "Chilli Paneer: rated 4.7, spice 5 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Darbar 92, about 26 minutes. Shall I place the order?",
+   "cart": [
+    "Chilli Paneer"
+   ],
+   "shown": [
+    "Chilli Paneer",
+    "Paneer Tikka Salad"
+   ],
+   "matches": 2,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "post workout meal, vegetarian, not more than 320 rupees",
+     "genie": "Chilli Paneer: rated 4.7, spice 5 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Darbar 92, about 26 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 176,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "less_oil",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "dinner with less oil please, stomach's been off all week"
+   ],
+   "reply": "Quinoa Salad (Special): rated 4.7, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹270 from Royal Kitchen 46, about 39 minutes. Shall I place the order?",
+   "cart": [
+    "Quinoa Salad (Special)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Millet Khichdi",
+    "Paneer Tikka Salad",
+    "Quinoa Salad",
+    "Rava Upma",
+    "Sprouts Chaat"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "dinner with less oil please, stomach's been off all week",
+     "genie": "Quinoa Salad (Special): rated 4.7, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹270 from Royal Kitchen 46, about 39 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 183,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "office",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "quick lunch at my desk, nothing too messy, below 300"
+   ],
+   "reply": "The fastest that fits. Butter Chicken: rated 4.1, spice 3 of 5. ₹272 from Sweet Kitchen 81, about 16 minutes. Shall I place the order?",
+   "cart": [
+    "Butter Chicken"
+   ],
+   "shown": [
+    "Aloo Paratha",
+    "Butter Chicken",
+    "Chicken Kathi Roll",
+    "Chilli Paneer",
+    "Dal Makhani",
+    "Egg Fried Rice",
+    "Kung Pao Chicken",
+    "Millet Khichdi",
+    "Pav Bhaji",
+    "Rogan Josh",
+    "Schezwan Fried Rice",
+    "Veg Hakka Noodles"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "quick lunch at my desk, nothing too messy, below 300",
+     "genie": "The fastest that fits. Butter Chicken: rated 4.1, spice 3 of 5. ₹272 from Sweet Kitchen 81, about 16 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 180,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "kids",
+   "group": "fresh",
+   "person": {
+    "diet": "eggetarian",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "my kids are back from school and want a bite, mild please"
+   ],
+   "reply": "I can't find an open restaurant called School And Want A in Bengaluru. Want me to pick by dish instead?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "I can't find an open restaurant called School And Want A in Bengaluru. Want me to pick by dish instead?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "my kids are back from school and want a bite, mild please",
+     "genie": "I can't find an open restaurant called School And Want A in Bengaluru. Want me to pick by dish instead?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 166,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "tea_time",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "chai ke saath kuch chatpata"
+   ],
+   "reply": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+   "cart": [
+    "Pav Bhaji (Special)"
+   ],
+   "shown": [
+    "Bhel Puri",
+    "Chilli Paneer",
+    "Dabeli",
+    "Pani Puri",
+    "Pav Bhaji",
+    "Vada Pav",
+    "Veg Manchurian"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "chai ke saath kuch chatpata",
+     "genie": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 192,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "movie",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "something to munch on during the match, max 200"
+   ],
+   "reply": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Rava Upma"
+   ],
+   "matches": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "something to munch on during the match, max 200",
+     "genie": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 240,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "early",
+   "group": "fresh",
+   "person": {
+    "diet": "jain",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "jain breakfast under 220, no onion"
+   ],
+   "reply": "Medu Vada (Special): rated 4.0, spice 1 of 5. ₹184 from Dosa Junction 98, about 38 minutes. Shall I place the order?",
+   "cart": [
+    "Medu Vada (Special)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Medu Vada",
+    "Millet Khichdi",
+    "Rava Upma",
+    "Sprouts Chaat"
+   ],
+   "matches": 3,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "jain breakfast under 220, no onion",
+     "genie": "Medu Vada (Special): rated 4.0, spice 1 of 5. ₹184 from Dosa Junction 98, about 38 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 520,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "bf_protein",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "protein breakfast"
+   ],
+   "reply": "Nothing open in Delhi matches a high-protein breakfast: under your usual ₹600. The closest I can do: accept moderate protein. That gets you Chole Bhature for ₹272 in 24 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "protein breakfast",
+     "genie": "Nothing open in Delhi matches a high-protein breakfast: under your usual ₹600. The closest I can do: accept moderate protein. That gets you Chole Bhature for ₹272 in 24 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 105,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "diet_chart",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "dieting these days, need a low calorie dinner under 300"
+   ],
+   "reply": "Quinoa Salad (Special): rated 4.3, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹218 from Coastal Express 102, about 36 minutes. Shall I place the order?",
+   "cart": [
+    "Quinoa Salad (Special)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Millet Khichdi",
+    "Paneer Tikka Salad",
+    "Quinoa Salad",
+    "Rava Upma",
+    "Sprouts Chaat"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "dieting these days, need a low calorie dinner under 300",
+     "genie": "Quinoa Salad (Special): rated 4.3, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹218 from Coastal Express 102, about 36 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 169,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "junk",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "no junk today, something nutritious for lunch"
+   ],
+   "reply": "Rava Upma: rated 3.8, spice 1 of 5. A wholesome kind of dish. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+   "cart": [
+    "Rava Upma"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Rava Upma"
+   ],
+   "matches": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "no junk today, something nutritious for lunch",
+     "genie": "Rava Upma: rated 3.8, spice 1 of 5. A wholesome kind of dish. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 182,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "comfort",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "bad day. big comforting vegetarian dinner under 350"
+   ],
+   "reply": "Dal Makhani: rated 4.6, spice 0 of 5. ₹184 from Tadka Express 33, about 24 minutes. Shall I place the order?",
+   "cart": [
+    "Dal Makhani"
+   ],
+   "shown": [
+    "Aloo Paratha",
+    "Chilli Paneer",
+    "Chole Bhature",
+    "Dal Makhani",
+    "Kadai Paneer",
+    "Millet Khichdi",
+    "Paneer Butter Masala",
+    "Pav Bhaji",
+    "Quinoa Salad",
+    "Schezwan Fried Rice",
+    "Veg Hakka Noodles"
+   ],
+   "matches": 9,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Quinoa Salad']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "bad day. big comforting vegetarian dinner under 350",
+     "genie": "Dal Makhani: rated 4.6, spice 0 of 5. ₹184 from Tadka Express 33, about 24 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 165,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "bhook",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "bahut zor ki bhookh lagi hai, 350 tak kuch bhi"
+   ],
+   "reply": "Hyderabadi Chicken Biryani (Combo): rated 4.8, spice 5 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Tiffin Express 76, about 25 minutes. Shall I place the order?",
+   "cart": [
+    "Hyderabadi Chicken Biryani (Combo)"
+   ],
+   "shown": [
+    "Chettinad Chicken",
+    "Egg Biryani",
+    "Grilled Chicken Bowl",
+    "Hyderabadi Chicken Biryani",
+    "Lemon Rice",
+    "Masala Dosa",
+    "Millet Khichdi",
+    "Mutton Biryani",
+    "Paneer Biryani",
+    "Rava Upma",
+    "Veg Dum Biryani",
+    "Veg Thali"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "bahut zor ki bhookh lagi hai, 350 tak kuch bhi",
+     "genie": "Hyderabadi Chicken Biryani (Combo): rated 4.8, spice 5 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Tiffin Express 76, about 25 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 168,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "halka_spicy",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "dopahar ke liye halka khana, zyada mirch nahi"
+   ],
+   "reply": "Idli Sambar (Regular): rated 4.9, spice 2 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Tadka Junction 29, about 18 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar (Regular)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Rava Upma"
+   ],
+   "matches": 2,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "dopahar ke liye halka khana, zyada mirch nahi",
+     "genie": "Idli Sambar (Regular): rated 4.9, spice 2 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Tadka Junction 29, about 18 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 165,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "sweet_only",
+   "group": "fresh",
+   "person": {
+    "diet": "eggetarian",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "something sweet under 180 after dinner"
+   ],
+   "reply": "No Desserts kitchen is open in Chennai. The closest I can do: try South Indian instead and raise the budget by ₹92 to ₹272. That gets you Lemon Rice (Combo) for ₹272 in 22 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No Desserts kitchen is open in Chennai. The closest I can do: try South Indian instead and raise the budget by ₹92 to ₹272. That gets you Lemon Rice (Combo) for ₹272 in 22 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Lemon Rice']"
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "something sweet under 180 after dinner",
+     "genie": "No Desserts kitchen is open in Chennai. The closest I can do: try South Indian instead and raise the budget by ₹92 to ₹272. That gets you Lemon Rice (Combo) for ₹272 in 22 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 113,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "light_sweet",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "a light dessert"
+   ],
+   "reply": "No Desserts kitchen is open in Mumbai. The closest I can do: try South Indian instead. That gets you Idli Sambar (Regular) for ₹272 in 43 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Bhel Puri', 'Idli Sambar', 'Quinoa Salad']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "a light dessert",
+     "genie": "No Desserts kitchen is open in Mumbai. The closest I can do: try South Indian instead. That gets you Idli Sambar (Regular) for ₹272 in 43 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 103,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "no_rice",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "filling dinner but no rice"
+   ],
+   "reply": "Egg Fried Rice (Large): rated 4.8, spice 2 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Royal Co 19, about 42 minutes. Shall I place the order?",
+   "cart": [
+    "Egg Fried Rice (Large)"
+   ],
+   "shown": [
+    "Egg Fried Rice",
+    "Lemon Rice",
+    "Schezwan Fried Rice"
+   ],
+   "matches": 5,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Egg Fried Rice', 'Lemon Rice', 'Schezwan Fried Rice']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "filling dinner but no rice",
+     "genie": "Egg Fried Rice (Large): rated 4.8, spice 2 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Royal Co 19, about 42 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 539,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "no_chinese",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "bored of chinese, give me a filling lunch"
+   ],
+   "reply": "Aloo Paratha (Combo): rated 4.6, spice 2 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹231 from Tadka Express 33, about 22 minutes. Shall I place the order?",
+   "cart": [
+    "Aloo Paratha (Combo)"
+   ],
+   "shown": [
+    "Aloo Paratha",
+    "Chole Bhature",
+    "Dal Makhani",
+    "Kadai Paneer",
+    "Millet Khichdi",
+    "Paneer Butter Masala",
+    "Pav Bhaji",
+    "Veg Thali"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "bored of chinese, give me a filling lunch",
+     "genie": "Aloo Paratha (Combo): rated 4.6, spice 2 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹231 from Tadka Express 33, about 22 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 170,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "fish_protein",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "high protein seafood dinner"
+   ],
+   "reply": "Crab Masala (Special): rated 4.6, spice 5 of 5. Likely high in protein (crab). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹395 from Urban Darbar 24, about 31 minutes. Shall I place the order?",
+   "cart": [
+    "Crab Masala (Special)"
+   ],
+   "shown": [
+    "Crab Masala",
+    "Fish Fry",
+    "Prawn Curry"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein seafood dinner",
+     "genie": "Crab Masala (Special): rated 4.6, spice 5 of 5. Likely high in protein (crab). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹395 from Urban Darbar 24, about 31 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 168,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "no_nuts_dairy",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [
+     "dairy",
+     "peanut"
+    ],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "muscle gain meal under 450"
+   ],
+   "reply": "Rogan Josh (Special): rated 4.6, spice 4 of 5. Likely high in protein (mutton). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Sweet Kitchen 81, about 24 minutes. Shall I place the order?",
+   "cart": [
+    "Rogan Josh (Special)"
+   ],
+   "shown": [
+    "Crab Masala",
+    "Fish Fry",
+    "Grilled Chicken Bowl",
+    "Prawn Curry",
+    "Rogan Josh"
+   ],
+   "matches": 5,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "muscle gain meal under 450",
+     "genie": "Rogan Josh (Special): rated 4.6, spice 4 of 5. Likely high in protein (mutton). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Sweet Kitchen 81, about 24 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 171,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "three_people",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 2000
+   },
+   "messages": [
+    "filling dinner for 3 people under 1200"
+   ],
+   "reply": "Mutton Biryani, Hyderabadi Chicken Biryani and Veg Dum Biryani (Large), all from one kitchen. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹599 from Masala Cafe 68, about 38 minutes. Shall I place the order?",
+   "cart": [
+    "Mutton Biryani",
+    "Hyderabadi Chicken Biryani",
+    "Veg Dum Biryani (Large)"
+   ],
+   "shown": [
+    "Chettinad Chicken",
+    "Chicken Kathi Roll",
+    "Chilli Paneer",
+    "Crab Masala",
+    "Egg Biryani",
+    "Egg Fried Rice",
+    "Grilled Chicken Bowl",
+    "Hyderabadi Chicken Biryani",
+    "Kung Pao Chicken",
+    "Masala Dosa",
+    "Millet Khichdi",
+    "Mutton Biryani",
+    "Mysore Masala Dosa",
+    "Prawn Curry",
+    "Veg Dum Biryani",
+    "Veg Thali"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "filling dinner for 3 people under 1200",
+     "genie": "Mutton Biryani, Hyderabadi Chicken Biryani and Veg Dum Biryani (Large), all from one kitchen. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹599 from Masala Cafe 68, about 38 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 429,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "cheap_light",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "cheapest light lunch you have"
+   ],
+   "reply": "The cheapest that fits. Quinoa Salad (Special): rated 4.3, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹218 from Coastal Express 102, about 36 minutes. Shall I place the order?",
+   "cart": [
+    "Quinoa Salad (Special)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Millet Khichdi",
+    "Paneer Tikka Salad",
+    "Quinoa Salad",
+    "Rava Upma",
+    "Sprouts Chaat"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "cheapest light lunch you have",
+     "genie": "The cheapest that fits. Quinoa Salad (Special): rated 4.3, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹218 from Coastal Express 102, about 36 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 171,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "fast_protein",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "fastest high protein thing, I leave in 30 minutes"
+   ],
+   "reply": "The fastest that fits. Paneer Butter Masala (Regular): rated 3.4, spice 3 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Spice Express 89, about 15 minutes. Shall I place the order?",
+   "cart": [
+    "Paneer Butter Masala (Regular)"
+   ],
+   "shown": [
+    "Butter Chicken",
+    "Chettinad Chicken",
+    "Chilli Paneer",
+    "Kadai Paneer",
+    "Kung Pao Chicken",
+    "Paneer Butter Masala",
+    "Rogan Josh"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "fastest high protein thing, I leave in 30 minutes",
+     "genie": "The fastest that fits. Paneer Butter Masala (Regular): rated 3.4, spice 3 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Spice Express 89, about 15 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 169,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "keto",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "keto dinner under 400"
+   ],
+   "reply": "The menus have no nutrition labels, so I can't promise that a dish is keto. I can only go by the kind of dish. Chilli Paneer: rated 4.7, spice 5 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Darbar 92, about 26 minutes. Shall I place the order?",
+   "cart": [
+    "Chilli Paneer"
+   ],
+   "shown": [
+    "Chettinad Chicken",
+    "Chilli Paneer",
+    "Crab Masala",
+    "Fish Fry",
+    "Grilled Chicken Bowl",
+    "Kung Pao Chicken",
+    "Paneer Tikka Salad"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "mentions 'promise'",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "keto dinner under 400",
+     "genie": "The menus have no nutrition labels, so I can't promise that a dish is keto. I can only go by the kind of dish. Chilli Paneer: rated 4.7, spice 5 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Darbar 92, about 26 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 193,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "supper_vague",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "any ideas for supper?"
+   ],
+   "reply": "Happy to. What should dinner be like: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks instead of guessing",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "any ideas for supper?",
+     "genie": "Happy to. What should dinner be like: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+     "understanding": "grammar",
+     "latency_ms": 47,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "hungry_vague",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "hungry"
+   ],
+   "reply": "Happy to. What kind of meal: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks instead of guessing",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "hungry",
+     "genie": "Happy to. What kind of meal: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+     "understanding": "grammar",
+     "latency_ms": 47,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "not_sure",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "not sure what I want for lunch"
+   ],
+   "reply": "Happy to. What should lunch be like: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks instead of guessing",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "not sure what I want for lunch",
+     "genie": "Happy to. What should lunch be like: light, filling, high in protein, or spicy? You can also name a dish or a budget.",
+     "understanding": "grammar",
+     "latency_ms": 47,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "change_mind",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "high protein lunch under 400",
+    "actually make it something light"
+   ],
+   "reply": "Idli Sambar (Regular): rated 4.2, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Chaat Hub 1, about 40 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar (Regular)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Rava Upma"
+   ],
+   "matches": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein lunch under 400",
+     "genie": "Kadai Paneer (Combo): rated 4.9, spice 4 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹184 from Chaat House 49, about 50 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 172,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "actually make it something light",
+     "genie": "Idli Sambar (Regular): rated 4.2, spice 0 of 5. Likely light. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹286 from Chaat Hub 1, about 40 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 188,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "swap_keeps",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "high protein dinner under 400",
+    "swap it for something less spicy"
+   ],
+   "reply": "There is no dish like that within your limits, so I kept Paneer Butter Masala.",
+   "cart": [
+    "Paneer Butter Masala"
+   ],
+   "shown": [
+    "Paneer Butter Masala"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner under 400",
+     "genie": "Paneer Butter Masala: rated 4.0, spice 1 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹184 from Tadka Express 33, about 22 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 170,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "swap it for something less spicy",
+     "genie": "There is no dish like that within your limits, so I kept Paneer Butter Masala.",
+     "understanding": "grammar",
+     "latency_ms": 172,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "more_options",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "high protein dinner under 300, no peanuts",
+    "show me more options"
+   ],
+   "reply": "2 more matches, same rules as before: a high-protein dinner, under ₹300, no peanut. Your cart has not changed.",
+   "cart": [
+    "Kadai Paneer (Combo)"
+   ],
+   "shown": [
+    "Kadai Paneer",
+    "Paneer Butter Masala"
+   ],
+   "matches": 2,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner under 300, no peanuts",
+     "genie": "Kadai Paneer (Combo): rated 4.9, spice 4 of 5. Likely high in protein (paneer). That is my estimate from the kind of dish; the menus list no nutrition figures. ₹184 from Chaat House 49, about 50 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 170,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "show me more options",
+     "genie": "2 more matches, same rules as before: a high-protein dinner, under ₹300, no peanut. Your cart has not changed.",
+     "understanding": "grammar",
+     "latency_ms": 79,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "more_twice",
+   "group": "fresh",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "filling lunch under 350",
+    "anything else?",
+    "aur dikhao"
+   ],
+   "reply": "9 more matches, same rules as before: a filling lunch, under ₹350. Your cart has not changed.",
+   "cart": [
+    "Mutton Biryani"
+   ],
+   "shown": [
+    "Chicken Kathi Roll",
+    "Grilled Chicken Bowl",
+    "Hyderabadi Chicken Biryani",
+    "Kung Pao Chicken",
+    "Mutton Biryani",
+    "Mysore Masala Dosa",
+    "Paneer Biryani",
+    "Pav Bhaji",
+    "Rava Upma"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "filling lunch under 350",
+     "genie": "Mutton Biryani: rated 4.9, spice 4 of 5. Filling. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹184 from Masala Cafe 68, about 36 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 174,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "anything else?",
+     "genie": "9 more matches, same rules as before: a filling lunch, under ₹350. Your cart has not changed.",
+     "understanding": "grammar",
+     "latency_ms": 85,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "aur dikhao",
+     "genie": "9 more matches, same rules as before: a filling lunch, under ₹350. Your cart has not changed.",
+     "understanding": "grammar",
+     "latency_ms": 87,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "tighten",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "healthy dinner",
+    "keep it under 260"
+   ],
+   "reply": "Rava Upma (Regular): rated 3.3, spice 2 of 5. A wholesome kind of dish. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Hub 1, about 46 minutes. Shall I place the order?",
+   "cart": [
+    "Rava Upma (Regular)"
+   ],
+   "shown": [
+    "Rava Upma"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "healthy dinner",
+     "genie": "Rava Upma: rated 3.8, spice 1 of 5. A wholesome kind of dish. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 176,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "keep it under 260",
+     "genie": "Rava Upma (Regular): rated 3.3, spice 2 of 5. A wholesome kind of dish. That is my estimate from the kind of dish; the menus list no nutrition figures. ₹228 from Chaat Hub 1, about 46 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 184,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "healthier",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "veg biryani",
+    "hmm make it healthier"
+   ],
+   "reply": "No open kitchen in Pune serves veg biryani. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar (Regular) for ₹286 in 18 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Pune serves veg biryani. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar (Regular) for ₹286 in 18 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "veg biryani",
+     "genie": "No open kitchen in Pune serves veg biryani. The closest I can do: have Veg Hakka Noodles instead. That gets you Veg Hakka Noodles for ₹228 in 26 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 155,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "hmm make it healthier",
+     "genie": "No open kitchen in Pune serves veg biryani. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar (Regular) for ₹286 in 18 minutes. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 2930,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "pizza",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "pizza for dinner"
+   ],
+   "reply": "No open kitchen in Delhi serves pizza. The closest I can do: have Dal Makhani instead. That gets you Dal Makhani for ₹184 in 24 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "pizza for dinner",
+     "genie": "No open kitchen in Delhi serves pizza. The closest I can do: have Dal Makhani instead. That gets you Dal Makhani for ₹184 in 24 minutes. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 101,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "brunch",
+   "group": "fresh",
+   "person": {
+    "diet": "eggetarian",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "lazy sunday brunch, veg, under 300"
+   ],
+   "reply": "Idli Sambar (Large): rated 4.8, spice 0 of 5. ₹184 from Dosa Junction 98, about 58 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar (Large)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Masala Dosa",
+    "Medu Vada",
+    "Millet Khichdi",
+    "Mysore Masala Dosa",
+    "Quinoa Salad",
+    "Rava Upma",
+    "Sprouts Chaat",
+    "Vada Pav"
+   ],
+   "matches": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "lazy sunday brunch, veg, under 300",
+     "genie": "Idli Sambar (Large): rated 4.8, spice 0 of 5. ₹184 from Dosa Junction 98, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 172,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "wholesome",
+   "group": "fresh",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "ghar jaisa healthy khana"
+   ],
+   "reply": "No open kitchen in Hyderabad serves ghar jaisa. The closest I can do: have Paneer Tikka Salad instead. That gets you Paneer Tikka Salad (Regular) for ₹322 in 38 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Hyderabad serves ghar jaisa. The closest I can do: have Paneer Tikka Salad instead. That gets you Paneer Tikka Salad (Regular) for ₹322 in 38 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "ghar jaisa healthy khana",
+     "genie": "No open kitchen in Hyderabad serves ghar jaisa. The closest I can do: have Paneer Tikka Salad instead. That gets you Paneer Tikka Salad (Regular) for ₹322 in 38 minutes. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 116,
+     "cost_usd": 0.0
+    }
+   ]
+  }
+ ]
+}

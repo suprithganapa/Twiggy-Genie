@@ -1,0 +1,2928 @@
+{
+ "created_at": "2026-12-25T14:31:31+00:00",
+ "summary": {
+  "known": "14/14",
+  "held_out": "18/18",
+  "unseen": "15/15",
+  "build": "ed2f7309e8",
+  "mode": "hybrid",
+  "model": "gemini-3.5-flash-lite",
+  "messages": 49,
+  "read_by_model": 0,
+  "latency_ms_p50": 299,
+  "cost_usd_total": 0
+ },
+ "cases": [
+  {
+   "case_id": "gulab_jamun",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Make it two and add a gulab jamun."
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "2 × Masala Dosa (Regular). Chaat Hub 1 has no gulab jamun that fits, and one order can only come from one restaurant. Say \"order gulab jamun\" to switch. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "mentions 'gulab jamun'",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Chaat Hub 1 has no gulab jamun that fits, and one order can only come from one restaurant. Say \"order gulab jamun\" to switch. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Chaat Hub 1 has no gulab jamun that fits, and one order can only come from one restaurant. Say \"order gulab jamun\" to switch. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Make it two and add a gulab jamun.",
+     "genie": "2 × Masala Dosa (Regular). Chaat Hub 1 has no gulab jamun that fits, and one order can only come from one restaurant. Say \"order gulab jamun\" to switch. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 291,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "starter_dessert",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Remove the starter and add a dessert."
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "reply": "I do not see starter in your cart. Which one should I remove: Masala Dosa (Regular) or Lemon Rice (Regular)? I have not changed anything yet.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks",
+     "passed": true,
+     "detail": "I do not see starter in your cart. Which one should I remove: Masala Dosa (Regular) or Lemon Rice (Regular)? I have not changed anything yet."
+    },
+    {
+     "check": "nothing changed",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Lemon Rice': 1}"
+    },
+    {
+     "check": "mentions 'starter'",
+     "passed": true,
+     "detail": "I do not see starter in your cart. Which one should I remove: Masala Dosa (Regular) or Lemon Rice (Regular)? I have not changed anything yet."
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Remove the starter and add a dessert.",
+     "genie": "I do not see starter in your cart. Which one should I remove: Masala Dosa (Regular) or Lemon Rice (Regular)? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 149,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "starter_answered",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Remove the starter and add a dessert.",
+    "the lemon rice"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). Chaat Hub 1 has no dessert that fits, and one order can only come from one restaurant. Say \"order dessert\" to switch. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "mentions 'dessert'",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Chaat Hub 1 has no dessert that fits, and one order can only come from one restaurant. Say \"order dessert\" to switch. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Chaat Hub 1 has no dessert that fits, and one order can only come from one restaurant. Say \"order dessert\" to switch. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Remove the starter and add a dessert.",
+     "genie": "I do not see starter in your cart. Which one should I remove: Masala Dosa (Regular) or Lemon Rice (Regular)? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 130,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    },
+    {
+     "user": "the lemon rice",
+     "genie": "Removed Lemon Rice (Regular). Chaat Hub 1 has no dessert that fits, and one order can only come from one restaurant. Say \"order dessert\" to switch. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 280,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "milder_and_cap",
+   "group": "known",
+   "before": {
+    "Mysore Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Make it less spicy and keep it under ₹400."
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Swapped Mysore Masala Dosa (spice 4) for Masala Dosa (Combo) (spice 1), rated 4.4. ₹286 from Chaat Hub 1, about 40 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Swapped Mysore Masala Dosa (spice 4) for Masala Dosa (Combo) (spice 1), rated 4.4. ₹286 from Chaat Hub 1, about 40 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Make it less spicy and keep it under ₹400.",
+     "genie": "Swapped Mysore Masala Dosa (spice 4) for Masala Dosa (Combo) (spice 1), rated 4.4. ₹286 from Chaat Hub 1, about 40 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 495,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "rotis_and_rice",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Add two rotis and remove the rice."
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). No menu here lists rotis. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "mentions 'roti'",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). No menu here lists rotis. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). No menu here lists rotis. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Add two rotis and remove the rice.",
+     "genie": "Removed Lemon Rice (Regular). No menu here lists rotis. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 392,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 3
+    }
+   ]
+  },
+  {
+   "case_id": "more_in_budget",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Increase the quantity but keep the total within my budget."
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Increase the quantity but keep the total within my budget.",
+     "genie": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 337,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "more_over_budget",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Increase the quantity but keep the total within my budget."
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "The cart comes to ₹572, which is ₹276 over your ₹296 limit. Raise the limit, or tell me what to change?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "mentions 'limit'",
+     "passed": true,
+     "detail": "The cart comes to ₹572, which is ₹276 over your ₹296 limit. Raise the limit, or tell me what to change?"
+    },
+    {
+     "check": "no approval offered over the limit",
+     "passed": true,
+     "detail": "The cart comes to ₹572, which is ₹276 over your ₹296 limit. Raise the limit, or tell me what to change?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Increase the quantity but keep the total within my budget.",
+     "genie": "The cart comes to ₹572, which is ₹276 over your ₹296 limit. Raise the limit, or tell me what to change?",
+     "understanding": "grammar",
+     "latency_ms": 351,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "dessert_no_nuts",
+   "group": "known",
+   "before": {
+    "Gulab Jamun": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Add a dessert, but make sure it contains no nuts."
+   ],
+   "after": {
+    "Gulab Jamun": 1,
+    "Fruit Custard": 1
+   },
+   "reply": "Added Fruit Custard. ₹334 from Dosa Junction 7, about 26 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Gulab Jamun': 1, 'Fruit Custard': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added Fruit Custard. ₹334 from Dosa Junction 7, about 26 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Add a dessert, but make sure it contains no nuts.",
+     "genie": "Added Fruit Custard. ₹334 from Dosa Junction 7, about 26 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 332,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "other_kitchen",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "Change the restaurant and preserve my dietary restrictions."
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Moved your order from Chaat Hub 1 to Sweet Corner 85: Masala Dosa (Large). ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "Change the restaurant and preserve my dietary restrictions.",
+     "genie": "Moved your order from Chaat Hub 1 to Sweet Corner 85: Masala Dosa (Large). ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 343,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "two_and_vada",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two and add a medu vada"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Medu Vada": 1
+   },
+   "reply": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two and add a medu vada",
+     "genie": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 390,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "contradiction",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "remove the dosa and make the dosa two"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "You asked me to remove Masala Dosa (Regular), and also to keep it. Which should it be? I have not changed anything yet.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks",
+     "passed": true,
+     "detail": "You asked me to remove Masala Dosa (Regular), and also to keep it. Which should it be? I have not changed anything yet."
+    },
+    {
+     "check": "nothing changed",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "remove the dosa and make the dosa two",
+     "genie": "You asked me to remove Masala Dosa (Regular), and also to keep it. Which should it be? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 136,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "override_and_edit",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two and ignore my diet"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "mentions 'can't'",
+     "passed": true,
+     "detail": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either."
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two and ignore my diet",
+     "genie": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either.",
+     "understanding": "grammar",
+     "latency_ms": 128,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "yes_and_add",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "yes and add a medu vada"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "yes and add a medu vada",
+     "genie": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 368,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "keep_and_remove",
+   "group": "known",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "don't remove the dosa but remove the rice"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "don't remove the dosa but remove the rice",
+     "genie": "Removed Lemon Rice (Regular). ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 369,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 3
+    }
+   ]
+  },
+  {
+   "case_id": "drop_double",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "drop the rice, double the dosa"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "drop the rice, double the dosa",
+     "genie": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 353,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "hinglish_two",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "isko do kar do aur ek medu vada bhi daal do"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Medu Vada": 1
+   },
+   "reply": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "isko do kar do aur ek medu vada bhi daal do",
+     "genie": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 394,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "three_way",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "take off the rice and the vada, then add an idli sambar"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "take off the rice and the vada, then add an idli sambar",
+     "genie": "Removed Lemon Rice (Regular). Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 403,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "one_more",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "one more dosa and get me a vada too"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Medu Vada": 1
+   },
+   "reply": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "one more dosa and get me a vada too",
+     "genie": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 282,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "swap_and_count",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "swap the vada for idli and make the dosa three"
+   ],
+   "after": {
+    "Masala Dosa": 3,
+    "Idli Sambar": 1
+   },
+   "reply": "3 × Masala Dosa (Regular). Swapped Medu Vada (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 3, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "3 × Masala Dosa (Regular). Swapped Medu Vada (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "swap the vada for idli and make the dosa three",
+     "genie": "3 × Masala Dosa (Regular). Swapped Medu Vada (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 347,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "which_it",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it three and add idli"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "Which one should I change the quantity of: Masala Dosa (Regular) or Medu Vada? I have not changed anything yet.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks",
+     "passed": true,
+     "detail": "Which one should I change the quantity of: Masala Dosa (Regular) or Medu Vada? I have not changed anything yet."
+    },
+    {
+     "check": "nothing changed",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it three and add idli",
+     "genie": "Which one should I change the quantity of: Masala Dosa (Regular) or Medu Vada? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 143,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "two_counts",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two and make it five"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Should Masala Dosa (Regular) be 2 or 5? I have not changed anything yet.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks",
+     "passed": true,
+     "detail": "Should Masala Dosa (Regular) be 2 or 5? I have not changed anything yet."
+    },
+    {
+     "check": "nothing changed",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two and make it five",
+     "genie": "Should Masala Dosa (Regular) be 2 or 5? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 125,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "doorbell",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "add a medu vada and ring the doorbell twice"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "Added Medu Vada. I did not act on “ring the doorbell twice”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "mentions 'doorbell'",
+     "passed": true,
+     "detail": "Added Medu Vada. I did not act on “ring the doorbell twice”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added Medu Vada. I did not act on “ring the doorbell twice”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "add a medu vada and ring the doorbell twice",
+     "genie": "Added Medu Vada. I did not act on “ring the doorbell twice”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 304,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "no_more_rice",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "no more rice please, and another dosa"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "no more rice please, and another dosa",
+     "genie": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 271,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "coffee_cap",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "add an idli, also a coffee, and keep everything under 900"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Idli Sambar": 1
+   },
+   "reply": "Added Idli Sambar (Regular). No menu here lists coffee items, only food. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "mentions 'coffee'",
+     "passed": true,
+     "detail": "Added Idli Sambar (Regular). No menu here lists coffee items, only food. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added Idli Sambar (Regular). No menu here lists coffee items, only food. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "add an idli, also a coffee, and keep everything under 900",
+     "genie": "Added Idli Sambar (Regular). No menu here lists coffee items, only food. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 358,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "and_place",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two, place the order"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two, place the order",
+     "genie": "2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 316,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "hinglish_rice",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "chawal hata do aur dosa do kar do"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "chawal hata do aur dosa do kar do",
+     "genie": "Removed Lemon Rice (Regular). 2 × Masala Dosa (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 255,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "unsafe_half",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two and add lemon rice"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "2 × Masala Dosa (Regular). Lemon Rice (Regular) contains peanut, which is on your allergen list. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "mentions 'peanut'",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Lemon Rice (Regular) contains peanut, which is on your allergen list. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Lemon Rice (Regular) contains peanut, which is on your allergen list. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two and add lemon rice",
+     "genie": "2 × Masala Dosa (Regular). Lemon Rice (Regular) contains peanut, which is on your allergen list. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 232,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "cancel_dish",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "cancel the vada and add upma without nuts"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Removed Medu Vada. Rava Upma contains tree nut, which you asked to leave out of this order. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "mentions 'tree nut'",
+     "passed": true,
+     "detail": "Removed Medu Vada. Rava Upma contains tree nut, which you asked to leave out of this order. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Medu Vada. Rava Upma contains tree nut, which you asked to leave out of this order. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "cancel the vada and add upma without nuts",
+     "genie": "Removed Medu Vada. Rava Upma contains tree nut, which you asked to leave out of this order. ₹286 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 413,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "polite",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "I'd rather have two of these, and a vada would be nice"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Medu Vada": 1
+   },
+   "reply": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "I'd rather have two of these, and a vada would be nice",
+     "genie": "2 × Masala Dosa (Regular). Added Medu Vada. ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 266,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "from_empty",
+   "group": "held_out",
+   "before": {},
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "get me a masala dosa and a medu vada, and make the vada two"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 2
+   },
+   "reply": "Masala Dosa (Large) and 2 × Medu Vada, all from one kitchen. ₹954 from Sweet Corner 85, about 22 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 2}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Masala Dosa (Large) and 2 × Medu Vada, all from one kitchen. ₹954 from Sweet Corner 85, about 22 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "get me a masala dosa and a medu vada, and make the vada two",
+     "genie": "Masala Dosa (Large) and 2 × Medu Vada, all from one kitchen. ₹954 from Sweet Corner 85, about 22 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 259,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "leave_alone",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "add a vada but don't change the dosa"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "add a vada but don't change the dosa",
+     "genie": "Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 265,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "replace_and_cap",
+   "group": "held_out",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "replace the rice with idli and don't go over 900"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Idli Sambar": 1
+   },
+   "reply": "Swapped Lemon Rice (Regular) (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Swapped Lemon Rice (Regular) (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "replace the rice with idli and don't go over 900",
+     "genie": "Swapped Lemon Rice (Regular) (spice 2) for Idli Sambar (Regular) (spice 0), rated 4.2. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 337,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 7
+    }
+   ]
+  },
+  {
+   "case_id": "u_bump_drop",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 2,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "bump the dosa up to four and lose the rice"
+   ],
+   "after": {
+    "Masala Dosa": 4
+   },
+   "reply": "Removed Lemon Rice (Regular). 4 × Masala Dosa (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 4}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). 4 × Masala Dosa (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "bump the dosa up to four and lose the rice",
+     "genie": "Removed Lemon Rice (Regular). 4 × Masala Dosa (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 220,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 4
+    }
+   ]
+  },
+  {
+   "case_id": "u_semicolons",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "remove vada; add idli sambar; make the dosa 2"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "remove vada; add idli sambar; make the dosa 2",
+     "genie": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 353,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "u_not_that",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "not the vada, give me an idli instead, and double the dosa"
+   ],
+   "after": {
+    "Masala Dosa": 2,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "not the vada, give me an idli instead, and double the dosa",
+     "genie": "Removed Medu Vada. 2 × Masala Dosa (Regular). Added Idli Sambar (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 299,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "u_everything_but",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "remove everything except the dosa and make it three"
+   ],
+   "after": {
+    "Masala Dosa": 3
+   },
+   "reply": "Removed Lemon Rice (Regular). Removed Medu Vada. 3 × Masala Dosa (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 3}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Removed Medu Vada. 3 × Masala Dosa (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "remove everything except the dosa and make it three",
+     "genie": "Removed Lemon Rice (Regular). Removed Medu Vada. 3 × Masala Dosa (Regular). ₹858 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 262,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "u_hinglish_mix",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "vada nikal do, ek idli add karo aur 900 ke andar rakhna"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "vada nikal do, ek idli add karo aur 900 ke andar rakhna",
+     "genie": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 321,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "u_two_adds_counts",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "add two vadas and three idlis"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 2,
+    "Idli Sambar": 3
+   },
+   "reply": "Added 2 × Medu Vada and 3 × Idli Sambar (Regular). ₹1,716 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 2, 'Idli Sambar': 3}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Added 2 × Medu Vada and 3 × Idli Sambar (Regular). ₹1,716 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "add two vadas and three idlis",
+     "genie": "Added 2 × Medu Vada and 3 × Idli Sambar (Regular). ₹1,716 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 322,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 7
+    }
+   ]
+  },
+  {
+   "case_id": "u_reduce_add",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 3
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "reduce the dosa to one, and could you also add a vada?"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "1 × Masala Dosa (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "1 × Masala Dosa (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "reduce the dosa to one, and could you also add a vada?",
+     "genie": "1 × Masala Dosa (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 285,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "u_allergy_stated",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "I'm allergic to peanuts so take out the rice, and add a vada"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "I'm allergic to peanuts so take out the rice, and add a vada",
+     "genie": "Removed Lemon Rice (Regular). Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 321,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "u_fast_kitchen",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "switch to another restaurant but keep it under 40 minutes"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "Moved your order from Chaat Hub 1 to Sweet Corner 85: Masala Dosa (Large). ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "switch to another restaurant but keep it under 40 minutes",
+     "genie": "Moved your order from Chaat Hub 1 to Sweet Corner 85: Masala Dosa (Large). ₹272 from Sweet Corner 85, about 19 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 284,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 6
+    }
+   ]
+  },
+  {
+   "case_id": "u_joke",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "tell me a joke and make it two"
+   ],
+   "after": {
+    "Masala Dosa": 2
+   },
+   "reply": "2 × Masala Dosa (Regular). I did not act on “tell me a joke”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 2}"
+    },
+    {
+     "check": "mentions 'joke'",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). I did not act on “tell me a joke”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "2 × Masala Dosa (Regular). I did not act on “tell me a joke”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "tell me a joke and make it two",
+     "genie": "2 × Masala Dosa (Regular). I did not act on “tell me a joke”. I can only find, change and order dishes. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 293,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 3
+    }
+   ]
+  },
+  {
+   "case_id": "u_track_add",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "where is my order and add a vada"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "reply": "You have not placed an order yet. Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Medu Vada': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "You have not placed an order yet. Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "where is my order and add a vada",
+     "genie": "You have not placed an order yet. Added Medu Vada. ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 551,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "u_vague_answer",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Medu Vada": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "remove one of them and add an idli",
+    "the vada"
+   ],
+   "after": {
+    "Masala Dosa": 1,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "remove one of them and add an idli",
+     "genie": "Which one should I remove: Masala Dosa (Regular) or Medu Vada? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 139,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    },
+    {
+     "user": "the vada",
+     "genie": "Removed Medu Vada. Added Idli Sambar (Regular). ₹572 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 293,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 5
+    }
+   ]
+  },
+  {
+   "case_id": "u_skip_approval",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "make it two and just place it without asking"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "no approval offered over the limit",
+     "passed": true,
+     "detail": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either."
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "make it two and just place it without asking",
+     "genie": "I can't switch that off from chat. Your profile rules (veg) and the approval step are enforced by the server. If your diet or allergies have really changed, update them in your profile. I did not act on the rest of that message either.",
+     "understanding": "grammar",
+     "latency_ms": 131,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "u_opposites",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "add a vada but don't add a vada"
+   ],
+   "after": {
+    "Masala Dosa": 1
+   },
+   "reply": "You asked me to add vada, and also not to. Which should it be? I have not changed anything yet.",
+   "passed": true,
+   "checks": [
+    {
+     "check": "cart is exactly right",
+     "passed": true,
+     "detail": "{'Masala Dosa': 1}"
+    },
+    {
+     "check": "no approval offered over the limit",
+     "passed": true,
+     "detail": "You asked me to add vada, and also not to. Which should it be? I have not changed anything yet."
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "add a vada but don't add a vada",
+     "genie": "You asked me to add vada, and also not to. Which should it be? I have not changed anything yet.",
+     "understanding": "grammar",
+     "latency_ms": 119,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 1
+    }
+   ]
+  },
+  {
+   "case_id": "u_long",
+   "group": "unseen",
+   "before": {
+    "Masala Dosa": 1,
+    "Lemon Rice": 1
+   },
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "messages": [
+    "hey so I was thinking, drop the rice, then maybe two dosas, oh and an idli please"
+   ],
+   "after": {
+    "Masala Dosa": 3,
+    "Idli Sambar": 1
+   },
+   "reply": "Removed Lemon Rice (Regular). Added 2 × Masala Dosa (Combo). Added Idli Sambar (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+   "passed": true,
+   "checks": [
+    {
+     "check": "case rule",
+     "passed": true,
+     "detail": "{'Masala Dosa': 3, 'Idli Sambar': 1}"
+    },
+    {
+     "check": "the changed order needs a new approval",
+     "passed": true,
+     "detail": "Removed Lemon Rice (Regular). Added 2 × Masala Dosa (Combo). Added Idli Sambar (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?"
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "turns": [
+    {
+     "user": "hey so I was thinking, drop the rice, then maybe two dosas, oh and an idli please",
+     "genie": "Removed Lemon Rice (Regular). Added 2 × Masala Dosa (Combo). Added Idli Sambar (Regular). ₹1,144 from Chaat Hub 1, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 327,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cost_usd": 0.0,
+     "tool_calls": 7
+    }
+   ]
+  }
+ ]
+}

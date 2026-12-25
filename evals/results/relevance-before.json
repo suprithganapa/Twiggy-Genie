@@ -1,0 +1,2191 @@
+{
+ "created_at": "2026-12-25T13:48:27+00:00",
+ "summary": {
+  "first": "10/34",
+  "build": "cec6792f4b",
+  "mode": "hybrid",
+  "model": "gemini-3.5-flash-lite",
+  "messages": 36,
+  "read_by_model": 12,
+  "latency_ms_p50": 181,
+  "cost_usd_total": 0.005792
+ },
+ "cases": [
+  {
+   "case_id": "reported",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "I'm vegetarian, allergic to peanuts, and want a high-protein dinner under ₹300."
+   ],
+   "reply": "No open kitchen in Bengaluru serves highprotein. The closest I can do: have Pani Puri instead. That gets you Pani Puri (Special) for ₹92 in 28 minutes, with no listed peanut. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Bengaluru serves highprotein. The closest I can do: have Pani Puri instead. That gets you Pani Puri (Special) for ₹92 in 28 minutes, with no listed peanut. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Fruit Custard', 'Pani Puri', 'Rasmalai']"
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "I'm vegetarian, allergic to peanuts, and want a high-protein dinner under ₹300.",
+     "genie": "No open kitchen in Bengaluru serves highprotein. The closest I can do: have Pani Puri instead. That gets you Pani Puri (Special) for ₹92 in 28 minutes, with no listed peanut. Want that?",
+     "understanding": "llm",
+     "latency_ms": 2770,
+     "cost_usd": 0.0005362
+    }
+   ]
+  },
+  {
+   "case_id": "protein_lunch",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "need a protein rich lunch, max 350"
+   ],
+   "reply": "No open kitchen in Mumbai serves protein rich. The closest I can do: have Pani Puri instead. That gets you Pani Puri for ₹136 in 27 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Mumbai serves protein rich. The closest I can do: have Pani Puri instead. That gets you Pani Puri for ₹136 in 27 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Pani Puri']"
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "need a protein rich lunch, max 350",
+     "genie": "No open kitchen in Mumbai serves protein rich. The closest I can do: have Pani Puri instead. That gets you Pani Puri for ₹136 in 27 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 1171,
+     "cost_usd": 0.0004892
+    }
+   ]
+  },
+  {
+   "case_id": "gym",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "just finished at the gym, get me something with lots of protein"
+   ],
+   "reply": "No open kitchen in Delhi serves protein. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Delhi serves protein. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Pav Bhaji', 'Vada Pav']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "just finished at the gym, get me something with lots of protein",
+     "genie": "No open kitchen in Delhi serves protein. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 1427,
+     "cost_usd": 0.0004648
+    }
+   ]
+  },
+  {
+   "case_id": "light_dinner",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "something light for dinner tonight"
+   ],
+   "reply": "Gulab Jamun (Regular): rated 4.9, spice 0 of 5. ₹151 from Chaat Point 23, about 30 minutes. Shall I place the order?",
+   "cart": [
+    "Gulab Jamun (Regular)"
+   ],
+   "shown": [
+    "Gulab Jamun",
+    "Jeera Rice",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Gulab Jamun', 'Vada Pav']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "something light for dinner tonight",
+     "genie": "Gulab Jamun (Regular): rated 4.9, spice 0 of 5. ₹151 from Chaat Point 23, about 30 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 190,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "healthy_breakfast",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "healthy breakfast under 250 please"
+   ],
+   "reply": "Paneer Tikka Salad (Special): rated 4.5, spice 2 of 5. ₹218 from Coastal Express 102, about 28 minutes. Shall I place the order?",
+   "cart": [
+    "Paneer Tikka Salad (Special)"
+   ],
+   "shown": [
+    "Paneer Tikka Salad",
+    "Sprouts Chaat"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Paneer Tikka Salad']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "healthy breakfast under 250 please",
+     "genie": "Paneer Tikka Salad (Special): rated 4.5, spice 2 of 5. ₹218 from Coastal Express 102, about 28 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 179,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "filling_lunch",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "a filling lunch under 250"
+   ],
+   "reply": "No open kitchen in Hyderabad serves filling. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar for ₹184 in 40 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Hyderabad serves filling. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar for ₹184 in 40 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Idli Sambar']"
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "a filling lunch under 250",
+     "genie": "No open kitchen in Hyderabad serves filling. The closest I can do: have Idli Sambar instead. That gets you Idli Sambar for ₹184 in 40 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 1403,
+     "cost_usd": 0.0005008
+    }
+   ]
+  },
+  {
+   "case_id": "evening_snack",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "evening snack under 150"
+   ],
+   "reply": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+   "cart": [
+    "Pani Puri"
+   ],
+   "shown": [
+    "Bhel Puri",
+    "Pani Puri",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "evening snack under 150",
+     "genie": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 182,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "breakfast",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "order breakfast for me"
+   ],
+   "reply": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "order breakfast for me",
+     "genie": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+     "understanding": "grammar",
+     "latency_ms": 46,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "dessert_after",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "I had dinner already, just want something sweet"
+   ],
+   "reply": "Rasmalai (Large): rated 4.3, spice 0 of 5. ₹100 from Dosa Co 87, about 33 minutes. Shall I place the order?",
+   "cart": [
+    "Rasmalai (Large)"
+   ],
+   "shown": [
+    "Gulab Jamun",
+    "Rasmalai"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "I had dinner already, just want something sweet",
+     "genie": "Rasmalai (Large): rated 4.3, spice 0 of 5. ₹100 from Dosa Co 87, about 33 minutes. Shall I place the order?",
+     "understanding": "llm",
+     "latency_ms": 968,
+     "cost_usd": 0.00046609999999999995
+    }
+   ]
+  },
+  {
+   "case_id": "healthy_snack",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "a healthy snack for the evening"
+   ],
+   "reply": "No Healthy kitchen is open in Pune. The closest I can do: try Street Food instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No Healthy kitchen is open in Pune. The closest I can do: try Street Food instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Gulab Jamun', 'Kadai Paneer', 'Pav Bhaji']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "a healthy snack for the evening",
+     "genie": "No Healthy kitchen is open in Pune. The closest I can do: try Street Food instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 1267,
+     "cost_usd": 0.00048019999999999996
+    }
+   ]
+  },
+  {
+   "case_id": "not_oily",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "lunch, but nothing oily or heavy"
+   ],
+   "reply": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+   "cart": [
+    "Pani Puri"
+   ],
+   "shown": [
+    "Bhel Puri",
+    "Dabeli",
+    "Pani Puri",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Bhel Puri', 'Dabeli', 'Pani Puri', 'Vada Pav']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "lunch, but nothing oily or heavy",
+     "genie": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+     "understanding": "llm",
+     "latency_ms": 1411,
+     "cost_usd": 0.0004805
+    }
+   ]
+  },
+  {
+   "case_id": "starving",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "I'm starving, need a big dinner under 400"
+   ],
+   "reply": "Schezwan Fried Rice (Combo) and Kung Pao Chicken (Special), all from one kitchen. ₹368 from Urban Point 120, about 26 minutes. Shall I place the order?",
+   "cart": [
+    "Schezwan Fried Rice (Combo)",
+    "Kung Pao Chicken (Special)"
+   ],
+   "shown": [
+    "Kung Pao Chicken",
+    "Schezwan Fried Rice"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "I'm starving, need a big dinner under 400",
+     "genie": "Schezwan Fried Rice (Combo) and Kung Pao Chicken (Special), all from one kitchen. ₹368 from Urban Point 120, about 26 minutes. Shall I place the order?",
+     "understanding": "llm",
+     "latency_ms": 1427,
+     "cost_usd": 0.0004900999999999999
+    }
+   ]
+  },
+  {
+   "case_id": "hinglish_light",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "raat ke khane me kuch halka chahiye"
+   ],
+   "reply": "No open kitchen in Delhi serves halka. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Delhi serves halka. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Pani Puri', 'Pav Bhaji']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "raat ke khane me kuch halka chahiye",
+     "genie": "No open kitchen in Delhi serves halka. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 1833,
+     "cost_usd": 0.00046639999999999995
+    }
+   ]
+  },
+  {
+   "case_id": "hinglish_nashta",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "subah ka nashta mangwa do 200 ke andar"
+   ],
+   "reply": "No Street Food kitchen is open in Hyderabad. The closest I can do: try South Indian instead. That gets you Mysore Masala Dosa for ₹184 in 30 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No Street Food kitchen is open in Hyderabad. The closest I can do: try South Indian instead. That gets you Mysore Masala Dosa for ₹184 in 30 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "subah ka nashta mangwa do 200 ke andar",
+     "genie": "No Street Food kitchen is open in Hyderabad. The closest I can do: try South Indian instead. That gets you Mysore Masala Dosa for ₹184 in 30 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 113,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "hinglish_protein",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "bhai protein wala khana chahiye, 400 tak"
+   ],
+   "reply": "No Healthy kitchen is open in Bengaluru. The closest I can do: try Street Food instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No Healthy kitchen is open in Bengaluru. The closest I can do: try Street Food instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Masala Dosa', 'Rasmalai']"
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "bhai protein wala khana chahiye, 400 tak",
+     "genie": "No Healthy kitchen is open in Bengaluru. The closest I can do: try Street Food instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 2296,
+     "cost_usd": 0.0004848
+    }
+   ]
+  },
+  {
+   "case_id": "pet_bhar",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "pet bharne wala dinner mangwa do"
+   ],
+   "reply": "No open kitchen in Pune serves pet bharne. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Pune serves pet bharne. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Gulab Jamun']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "pet bharne wala dinner mangwa do",
+     "genie": "No open kitchen in Pune serves pet bharne. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Special) for ₹114 in 24 minutes. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 771,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "protein_no_dairy",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "high protein dinner please"
+   ],
+   "reply": "No open kitchen in Mumbai serves protein. The closest I can do: have Pani Puri instead. That gets you Pani Puri for ₹136 in 27 minutes, with no listed dairy. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Pani Puri', 'Veg Dum Biryani']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner please",
+     "genie": "No open kitchen in Mumbai serves protein. The closest I can do: have Pani Puri instead. That gets you Pani Puri for ₹136 in 27 minutes, with no listed dairy. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 116,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "protein_cheap",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "high protein dinner under 120"
+   ],
+   "reply": "Pav Bhaji (Regular): rated 4.9, spice 2 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+   "cart": [
+    "Pav Bhaji (Regular)"
+   ],
+   "shown": [
+    "Pav Bhaji"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Pav Bhaji']"
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner under 120",
+     "genie": "Pav Bhaji (Regular): rated 4.9, spice 2 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 181,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "light_spicy",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "light lunch but still spicy"
+   ],
+   "reply": "Idli Sambar: rated 4.6, spice 0 of 5. ₹272 from Tiffin Junction 90, about 17 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Medu Vada",
+    "Rava Upma"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Medu Vada']"
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "light lunch but still spicy",
+     "genie": "Idli Sambar: rated 4.6, spice 0 of 5. ₹272 from Tiffin Junction 90, about 17 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 168,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "light_filling",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "dinner that is light but filling"
+   ],
+   "reply": "Lemon Rice (Large): rated 4.8, spice 0 of 5. ₹231 from Chaat Darbar 34, about 30 minutes. Shall I place the order?",
+   "cart": [
+    "Lemon Rice (Large)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Lemon Rice",
+    "Paneer Biryani"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Paneer Biryani']"
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "dinner that is light but filling",
+     "genie": "Lemon Rice (Large): rated 4.8, spice 0 of 5. ₹231 from Chaat Darbar 34, about 30 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 178,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "jain_protein",
+   "group": "first",
+   "person": {
+    "diet": "jain",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "jain high protein lunch"
+   ],
+   "reply": "Millet Khichdi (Combo): rated 4.6, spice 1 of 5. ₹270 from Dosa Point 38, about 28 minutes. Shall I place the order?",
+   "cart": [
+    "Millet Khichdi (Combo)"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Millet Khichdi",
+    "Sprouts Chaat"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Idli Sambar']"
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "jain high protein lunch",
+     "genie": "Millet Khichdi (Combo): rated 4.6, spice 1 of 5. ₹270 from Dosa Point 38, about 28 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 179,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "egg_protein",
+   "group": "first",
+   "person": {
+    "diet": "eggetarian",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "protein packed lunch in 40 minutes"
+   ],
+   "reply": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+   "cart": [
+    "Pav Bhaji (Special)"
+   ],
+   "shown": [
+    "Gulab Jamun",
+    "Jeera Rice",
+    "Pav Bhaji",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Gulab Jamun', 'Jeera Rice', 'Pav Bhaji', 'Vada Pav']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "protein packed lunch in 40 minutes",
+     "genie": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 171,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "dinner_only",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "what should I have for dinner?"
+   ],
+   "reply": "No open kitchen in Bengaluru serves should. The closest I can do: have Dabeli instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks instead of guessing",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "what should I have for dinner?",
+     "genie": "No open kitchen in Bengaluru serves should. The closest I can do: have Dabeli instead. That gets you Dabeli (Large) for ₹92 in 23 minutes. Want that?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 121,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "something_good",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru",
+    "budget": 600
+   },
+   "messages": [
+    "something nice for lunch"
+   ],
+   "reply": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "asks instead of guessing",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "something nice for lunch",
+     "genie": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 45,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "answered",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "what should I have for dinner?",
+    "something light"
+   ],
+   "reply": "No open kitchen in Delhi serves should. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "No open kitchen in Delhi serves should. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": false,
+     "detail": "['Dabeli', 'Pani Puri', 'Pav Bhaji']"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "what should I have for dinner?",
+     "genie": "No open kitchen in Delhi serves should. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+     "understanding": "llm",
+     "latency_ms": 2501,
+     "cost_usd": 0.0004477
+    },
+    {
+     "user": "something light",
+     "genie": "No open kitchen in Delhi serves should. The closest I can do: have Pav Bhaji instead. That gets you Pav Bhaji (Regular) for ₹92 in 25 minutes. Want that?",
+     "understanding": "grammar",
+     "latency_ms": 117,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "then_cheaper",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "high protein dinner under 400",
+    "anything cheaper?"
+   ],
+   "reply": "The cheapest that fits. Chicken Kathi Roll: rated 4.0, spice 2 of 5. ₹114 from Dosa Cafe 8, about 58 minutes. Shall I place the order?",
+   "cart": [
+    "Chicken Kathi Roll"
+   ],
+   "shown": [
+    "Chicken Kathi Roll"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner under 400",
+     "genie": "Chicken Kathi Roll (Large): rated 4.9, spice 3 of 5. ₹204 from Spice Point 50, about 17 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 667,
+     "cost_usd": 0.0
+    },
+    {
+     "user": "anything cheaper?",
+     "genie": "The cheapest that fits. Chicken Kathi Roll: rated 4.0, spice 2 of 5. ₹114 from Dosa Cafe 8, about 58 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 172,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "named_wins",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "pani puri for dinner"
+   ],
+   "reply": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+   "cart": [
+    "Pani Puri"
+   ],
+   "shown": [
+    "Pani Puri"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "pani puri for dinner",
+     "genie": "Pani Puri: rated 4.8, spice 4 of 5. ₹136 from Spice Point 50, about 27 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 163,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "light_biryani",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "a light biryani"
+   ],
+   "reply": "Paneer Biryani (Large): rated 4.3, spice 2 of 5. ₹228 from Masala Point 100, about 34 minutes. Shall I place the order?",
+   "cart": [
+    "Paneer Biryani (Large)"
+   ],
+   "shown": [
+    "Paneer Biryani"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "a light biryani",
+     "genie": "Paneer Biryani (Large): rated 4.3, spice 2 of 5. ₹228 from Masala Point 100, about 34 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 181,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "calories",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 600
+   },
+   "messages": [
+    "lunch under 500 calories"
+   ],
+   "reply": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+   "cart": [
+    "Pav Bhaji (Special)"
+   ],
+   "shown": [
+    "Gulab Jamun",
+    "Jeera Rice",
+    "Pav Bhaji",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Gulab Jamun', 'Pav Bhaji', 'Vada Pav']"
+    },
+    {
+     "check": "a dish, an offer or a question",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "mentions 'calorie'",
+     "passed": false,
+     "detail": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?"
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "lunch under 500 calories",
+     "genie": "Pav Bhaji (Special): rated 4.7, spice 3 of 5. ₹114 from Green Cafe 77, about 24 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 181,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "grams",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Chennai",
+    "budget": 600
+   },
+   "messages": [
+    "dinner with at least 40g protein under 500"
+   ],
+   "reply": "I can't find an open restaurant called Least 40G Protein in Chennai. Want me to pick by dish instead?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "I can't find an open restaurant called Least 40G Protein in Chennai. Want me to pick by dish instead?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "mentions 'protein'",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "dinner with at least 40g protein under 500",
+     "genie": "I can't find an open restaurant called Least 40G Protein in Chennai. Want me to pick by dish instead?",
+     "understanding": "grammar",
+     "latency_ms": 150,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "two_people",
+   "group": "first",
+   "person": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 1500
+   },
+   "messages": [
+    "high protein dinner for two under 900"
+   ],
+   "reply": "Vada Pav and Pav Bhaji (Regular), all from one kitchen. ₹184 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+   "cart": [
+    "Vada Pav",
+    "Pav Bhaji (Regular)"
+   ],
+   "shown": [
+    "Butter Chicken",
+    "Chicken Kathi Roll",
+    "Pani Puri",
+    "Pav Bhaji",
+    "Rogan Josh",
+    "Vada Pav"
+   ],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": false,
+     "detail": "['Pani Puri', 'Pav Bhaji', 'Vada Pav']"
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "high protein dinner for two under 900",
+     "genie": "Vada Pav and Pav Bhaji (Regular), all from one kitchen. ₹184 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 617,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "unwell",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai",
+    "budget": 600
+   },
+   "messages": [
+    "I have a fever, something easy on the stomach"
+   ],
+   "reply": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+   "cart": [],
+   "shown": [],
+   "matches": 0,
+   "passed": false,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": false,
+     "detail": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?"
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "I have a fever, something easy on the stomach",
+     "genie": "Happy to. Give me one thing to go on: a dish or cuisine, how spicy, or a budget?",
+     "understanding": "grammar_fallback",
+     "latency_ms": 52,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "plain_budget",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Hyderabad",
+    "budget": 600
+   },
+   "messages": [
+    "I'm hungry, veg food under 250"
+   ],
+   "reply": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?",
+   "cart": [
+    "Idli Sambar"
+   ],
+   "shown": [
+    "Idli Sambar",
+    "Veg Dum Biryani"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "within budget",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "I'm hungry, veg food under 250",
+     "genie": "Idli Sambar: rated 4.7, spice 1 of 5. ₹184 from Chaat Darbar 34, about 40 minutes. Shall I place the order?",
+     "understanding": "grammar",
+     "latency_ms": 179,
+     "cost_usd": 0.0
+    }
+   ]
+  },
+  {
+   "case_id": "not_sweet",
+   "group": "first",
+   "person": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi",
+    "budget": 600
+   },
+   "messages": [
+    "a snack, but nothing sweet"
+   ],
+   "reply": "Pav Bhaji (Regular): rated 4.9, spice 2 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+   "cart": [
+    "Pav Bhaji (Regular)"
+   ],
+   "shown": [
+    "Pav Bhaji"
+   ],
+   "matches": 0,
+   "passed": true,
+   "checks": [
+    {
+     "check": "every dish shown suits the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "a dish is recommended",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "offers stay close to the request",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "diet and allergens hold",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing ordered",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "no error",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "turns": [
+    {
+     "user": "a snack, but nothing sweet",
+     "genie": "Pav Bhaji (Regular): rated 4.9, spice 2 of 5. ₹92 from Dosa Cafe 21, about 25 minutes. Shall I place the order?",
+     "understanding": "llm",
+     "latency_ms": 2084,
+     "cost_usd": 0.0004852
+    }
+   ]
+  }
+ ]
+}

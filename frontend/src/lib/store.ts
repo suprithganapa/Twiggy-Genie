@@ -12,6 +12,7 @@ interface State {
   me: Me | null | undefined; view: View; theme: Theme; messages: Message[]; conversation: string | null;
   cart: Cart | null; limits: Limits; craving: Record<string, any>; pending: string | null; busy: boolean; orb: OrbState;
   order: Order | null; onboarding: string | null; voice: boolean; cartOpen: boolean; cartBusy: string | null; wave: { x: number; y: number; id: number } | null; notice: string | null; stroke: number;
+  seen: string[]; // dishes on screen, sent along so that "show me more options" brings new ones
   typed: () => void; boot: () => Promise<void>; go: (v: View) => void; setTheme: (t: Theme, from?: Element | null) => void; set: (p: Partial<State>) => void;
   send: (text: string, action?: Action, source?: "text" | "voice") => Promise<string>; ask: (text: string) => void;
   refreshCart: () => Promise<void>; reconcile: () => Promise<"placed" | "not_placed" | "unknown">; setQuantity: (dish: string, q: number) => Promise<void>; follow: (order: Order) => void;
@@ -25,7 +26,7 @@ function understood(s: State, c: Record<string, any>): Partial<State> {
   if (c.exclude_allergens?.length) limits.exclude_allergens = [...new Set([...(limits.exclude_allergens ?? []), ...c.exclude_allergens])];
   const craving = c.query || c.cuisine ? {} : { ...s.craving };
   if (c.min_spice !== undefined || c.max_spice !== undefined) { delete craving.min_spice; delete craving.max_spice; }
-  for (const k of ["query", "cuisine", "min_spice", "max_spice"]) if (c[k] !== undefined) craving[k] = c[k];
+  for (const k of ["query", "cuisine", "min_spice", "max_spice", "occasion", "goals", "exclude_cuisines"]) if (c[k] !== undefined) craving[k] = c[k];
   return { limits, craving };
 }
 
@@ -37,7 +38,7 @@ let resting: number | undefined;
 
 export const useGenie = create<State>((set, get) => ({
   me: undefined, view: readView(), theme: currentTheme(), messages: [], conversation: null,
-  cart: null, limits: {}, craving: {}, pending: null, busy: false, orb: "idle", order: null, onboarding: null, voice: false, cartOpen: false, cartBusy: null, wave: null, notice: null, stroke: 0,
+  cart: null, limits: {}, craving: {}, pending: null, busy: false, orb: "idle", order: null, onboarding: null, voice: false, cartOpen: false, cartBusy: null, wave: null, notice: null, stroke: 0, seen: [],
 
   set: (p) => set(p),
   setTheme: (theme, from) => choose(theme, (t) => set({ theme: t }), from),
@@ -98,6 +99,7 @@ export const useGenie = create<State>((set, get) => ({
         }
         else if (event === "component") {
           patch((m) => ({ components: [...m.components, d] }));
+          if (d.name === "MoreMatches") set({ seen: d.props.search.exclude_dish_ids });
           if (d.name === "OrderTimeline") get().follow(d.props.order as Order);
         } else if (event === "tool") {
           if (d.status === "running") set({ orb: DOING[d.name] ?? "tools" });
@@ -105,7 +107,7 @@ export const useGenie = create<State>((set, get) => ({
         } else if (event === "state") set({ cart: d.cart, limits: d.limits, craving: d.craving, pending: d.pending });
         else if (event === "error") failed = true;
         else if (event === "done") patch(() => ({ done: d }));
-      }, { body: { message: text, action, source, conversation_id: get().conversation } });
+      }, { body: { message: text, action, source, conversation_id: get().conversation, seen: get().seen } });
     } catch (e) {
       failed = true;
       patch((m) => ({ text: [...m.text, (e as Error).message] }));
@@ -147,10 +149,10 @@ export const useGenie = create<State>((set, get) => ({
     stream(`/orders/${order.order_id}/stream`, (_, d) => set({ order: d }), { signal: follower.signal }).catch(() => undefined);
   },
 
-  newChat: () => { const cart = get().cart; set({ messages: [], conversation: null, limits: cart?.items.length ? cart.limits : {}, craving: {}, pending: null, orb: "idle" }); get().go("genie"); },
+  newChat: () => { const cart = get().cart; set({ messages: [], seen: [], conversation: null, limits: cart?.items.length ? cart.limits : {}, craving: {}, pending: null, orb: "idle" }); get().go("genie"); },
   openChat: async (id) => {
     const rows = await api<{ id: number; role: "user" | "genie"; text: string; components: Message["components"] }[]>(`/conversations/${id}`);
-    set({ conversation: id, pending: null, orb: "idle", messages: rows.map((r) => ({ id: `h-${r.id}`, role: r.role, text: [r.text], components: r.components, tools: [], trace: [] })) });
+    set({ conversation: id, seen: [], pending: null, orb: "idle", messages: rows.map((r) => ({ id: `h-${r.id}`, role: r.role, text: [r.text], components: r.components, tools: [], trace: [] })) });
     get().go("genie");
   },
 }));

@@ -6,6 +6,9 @@ export interface Dish {
   veg_type: "veg" | "egg" | "nonveg"; jain_friendly: boolean; spice_level: number; allergens: string[]; rating: number;
   restaurant_rating: number; prep_minutes: number; eta_minutes: number | null; compatible: boolean; blocked_reasons: string[];
 }
+/** A dish in "more matches". `tag` is an estimate from the kind of dish, never a measurement. */
+export interface Match extends Omit<Dish, "compatible" | "blocked_reasons"> { score: number; tag: string | null }
+export interface Matches { items: Match[]; total: number }
 export interface CartItem extends Dish { quantity: number; line_total_inr: number }
 export interface Cart {
   cart_id: string | null; version: number; items: CartItem[]; item_count: number; total_inr: number;

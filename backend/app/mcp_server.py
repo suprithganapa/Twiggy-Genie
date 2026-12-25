@@ -23,6 +23,7 @@ from .errors import DomainError
 from .optimizer import Craving, optimize
 from .security import limiter, resolve_token
 from .shield import restrictions_of
+from .suitability import Goal, Occasion
 from .telemetry import audit, record_tool
 
 log = logging.getLogger("twiggy.mcp")
@@ -177,12 +178,14 @@ class OptimizeOut(Out):
     recommendations: list[dict[str, Any]]
     considered: int
     valid: int
+    typical: int = Field(description="Of the valid dishes, those typical for the occasion; the universes are chosen from these")
     rejected: dict[str, int]
     subject_total: int = Field(description="Dishes matching the dish, cuisine or restaurant asked for")
     subject_blocked: int = Field(description="Of those, ruled out by this user's diet or allergens")
     subject_reasons: dict[str, int] = Field(description="Allergen, or 'diet', to number of those dishes it rules out")
     blocked_examples: list[str]
     negotiation: list[dict[str, Any]]
+    more: dict[str, Any] = Field(description="Further single dishes that fit, varied, and how many there are in total")
 
 
 class ConstraintsOut(Out):
@@ -356,6 +359,13 @@ async def optimize_meal(
     exclude_dish_ids: Annotated[list[str] | None, Field(max_length=100)] = None,
     exclude_words: Annotated[list[str] | None, Field(max_length=5, description="Skip dishes named with these")] = None,
     exclude_restaurant_ids: Annotated[list[str] | None, Field(max_length=20)] = None,
+    exclude_cuisines: Annotated[list[str] | None, Field(max_length=8)] = None,
+    occasion: Annotated[Occasion | None, Field(description="Only dishes that suit it")] = None,
+    goals: Annotated[list[Goal] | None, Field(max_length=4, description="Only kinds of dish that are likely to be so. "
+                                              "An estimate: the menus have no nutrition figures")] = None,
+    goal_level: Annotated[int | None, Field(ge=1, le=3, description="Lower bar for goals, from a negotiation")] = None,
+    more: Annotated[int, Field(ge=0, le=12, description="Also return this many further dishes that fit")] = 0,
+    more_only: Annotated[bool, Field(description="Only the further dishes, without exclude_dish_ids in any size")] = False,
 ) -> Annotated[CallToolResult, OptimizeOut]:
     """Best valid meals under the constraints (fastest, cheapest, top rated, balanced). If nothing fits, returns the
     smallest changes that would work. Never proposes relaxing diet or allergens."""
@@ -368,10 +378,11 @@ async def optimize_meal(
         craving = Craving(query, known, restaurant_id, min_spice, max_spice, max_total or limits.get("max_total"),
                           max_eta_minutes or limits.get("max_eta_minutes"), min_rating, portions, dish_count,
                           tuple(exclude_dish_ids or ()), tuple(exclude_words or ()),
-                          tuple((d.query, d.quantity) for d in dishes or ()))
+                          tuple((d.query, d.quantity) for d in dishes or ()), occasion, tuple(dict.fromkeys(goals or ())),
+                          goal_level, tuple(exclude_cuisines or ()))
         offers = [o for o in await catalog.city_offers(db, u) if o.dish.restaurant_id not in (exclude_restaurant_ids or ())]
         return optimize(offers, restrictions_of(u, limits), craving,
-                        await memory.taste(db, u)).view()
+                        await memory.taste(db, u), more=more, more_only=more_only).view()
     return await run("optimize_meal", ctx, go, OptimizeOut)
 
 

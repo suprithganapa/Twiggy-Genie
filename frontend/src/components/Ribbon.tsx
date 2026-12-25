@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock } from "lucide-react";
 import { useState } from "react";
-import { DIETS, inr, nice } from "../lib/api";
+import { DIETS, GOAL, inr, nice, OCCASION } from "../lib/api";
 import { ease, spring } from "../lib/motion/tokens";
 import { useGenie } from "../lib/store";
 import { Popover } from "./motion/surfaces";
@@ -14,7 +14,8 @@ export function Ribbon() {
   const spice = hi != null && lo == null ? `Spice up to ${hi}` : lo ? `Spice ${lo} or more` : null;
   const extra = (limits.exclude_allergens ?? []).filter((a) => !me.allergens.includes(a)), own = limits.diet && limits.diet !== me.diet;
   const locked: [string, string][] = [[own ? "home-diet" : "diet", DIETS[me.diet]], ...me.allergens.map((a) => [`no-${a}`, `No ${nice(a)}`] as [string, string])];
-  const plain: [string, string][] = [...(own ? [["diet", `${DIETS[limits.diet!]} this time`] as [string, string]] : []), ...extra.map((a) => [`no-${a}`, `No ${nice(a)} this time`] as [string, string]), ...(want ? [["want", want] as [string, string]] : []), ...(spice ? [["spice", spice] as [string, string]] : [])];
+  const plain: [string, string][] = [...(own ? [["diet", `${DIETS[limits.diet!]} this time`] as [string, string]] : []), ...extra.map((a) => [`no-${a}`, `No ${nice(a)} this time`] as [string, string]), ...(want ? [["want", want] as [string, string]] : []), ...(spice ? [["spice", spice] as [string, string]] : []),
+    ...(craving.occasion ? [["occasion", OCCASION[craving.occasion]] as [string, string]] : []), ...(craving.goals ?? []).map((g: string) => [`goal-${g}`, GOAL[g]] as [string, string]), ...(craving.exclude_cuisines ?? []).map((c: string) => [`not-${c}`, `No ${c}`] as [string, string])];
   const tell = (text: string) => { if (view !== "genie") go("genie"); void send(text); };
   const pill = "inline-flex items-center gap-1.5 px-3 min-h-8 text-sm rounded-md whitespace-nowrap", edit = `${pill} border border-line hover:border-ember aria-expanded:border-ember`;
   const chip = (k: string, label: string, body: React.ReactNode) => <motion.span layout key={`${k}-${label}`} data-chip={k} className="shrink-0" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ ...spring("snappy"), opacity: ease("micro") }}>{body}</motion.span>;

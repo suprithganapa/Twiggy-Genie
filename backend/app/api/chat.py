@@ -44,6 +44,7 @@ class ChatIn(BaseModel):
     action: Action | None = None
     conversation_id: str | None = None
     source: Literal["text", "voice"] = "text"
+    seen: list[str] = Field(default_factory=list, max_length=100)     # dish ids already on screen, for "show me more"
 
     @model_validator(mode="after")
     def _something(self) -> "ChatIn":
@@ -102,7 +103,8 @@ async def run_turn(user: UserContext, body: ChatIn, conv_id: str, state: dict[st
             token = await issue_token(db, user.user_id, "agent", timedelta(minutes=5))
         async with http_client(token) as http, mcp_client(http) as client:
             toolbox = Toolbox(client, emit)
-            deps = Deps(user, toolbox, emit, past, body.source, body.action.model_dump() if body.action else None)
+            deps = Deps(user, toolbox, emit, past, body.source, body.action.model_dump() if body.action else None,
+                    seen=body.seen)
             out = await genie.ainvoke({**state, "text": body.message}, context=deps)
         async with Session.begin() as db:
             row = await db.get(ConversationState, conv_id)
@@ -113,7 +115,8 @@ async def run_turn(user: UserContext, body: ChatIn, conv_id: str, state: dict[st
         async with Session() as db:
             cart = await carts.view(db, user)
         emit("state", {"cart": cart, "limits": out.get("limits") or {}, "craving": {
-            k: v for k, v in (out.get("craving") or {}).items() if k in ("query", "cuisine", "min_spice", "max_spice")},
+            k: v for k, v in (out.get("craving") or {}).items() if v and k in
+            ("query", "cuisine", "min_spice", "max_spice", "occasion", "goals", "exclude_cuisines") or k == "max_spice"},
             "pending": (out.get("pending") or {}).get("kind")})
     except DomainError as e:
         emit("text", {"text": e.message})

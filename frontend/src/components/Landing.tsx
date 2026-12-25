@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, Dices, Flame, IndianRupee, Leaf, RotateCcw, ShieldBan, Timer, Users, Utensils, type LucideIcon } from "lucide-react";
+import { Clock, Dices, Flame, IndianRupee, Leaf, RotateCcw, Salad, ShieldBan, Timer, Users, Utensils, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { api, inr } from "../lib/api";
@@ -18,7 +18,7 @@ import { Wordmark } from "./Wordmark";
 
 const STARTERS: [string, LucideIcon][] = [["Something spicy", Flame], ["Under ₹200", IndianRupee], ["Something quick", Timer], ["Surprise me", Dices]];
 const EXAMPLE = { wide: "Something spicy and vegetarian under ₹300, no peanuts", narrow: "Spicy veg under ₹300, no nuts", tight: "Spicy veg under ₹300" };
-const ICON: Record<Token["kind"], LucideIcon> = { diet: Leaf, allergen: ShieldBan, budget: IndianRupee, spice: Flame, time: Timer, food: Utensils };
+const ICON: Record<Token["kind"], LucideIcon> = { diet: Leaf, allergen: ShieldBan, budget: IndianRupee, spice: Flame, time: Timer, food: Utensils, goal: Salad };
 
 /** Types an example once into the empty input. Anyone who starts writing, or prefers less motion, gets it whole. */
 function useTypewriter(text: string, off: boolean) {
